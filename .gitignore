@@ -1,6 +1,11 @@
-dist/
 node_modules/
+dist/
 .vercel/
 .env*
 *.log
 .DS_Store
+*.tsbuildinfo
+test-results/
+playwright-report/
+.vscode/
+.local/
