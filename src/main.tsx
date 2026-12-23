@@ -17,6 +17,8 @@ import {
   FileImage,
   FileText,
   FileJson,
+  Monitor,
+  X,
 } from 'lucide-react'
 import '@fontsource-variable/inter/index.css'
 import '@fontsource/caveat/latin-600.css'
@@ -88,7 +90,23 @@ function App() {
     mq.addEventListener('change', sync)
     return () => mq.removeEventListener('change', sync)
   }, [])
+  useEffect(() => {
+    const mq = matchMedia('(max-width:740px), (max-height:500px)')
+    const sync = () => setSmallScreen(mq.matches)
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
   const [fold, collapse] = useState(innerWidth <= 980),
+    [smallScreen, setSmallScreen] = useState(() =>
+      matchMedia('(max-width:740px), (max-height:500px)').matches,
+    ),
+    [noticeClosed, setNoticeClosed] = useState(() => {
+      try {
+        return sessionStorage.getItem('slate-display-notice') === '1'
+      } catch {
+        return false
+      }
+    }),
     [present, focus] = useState(false)
   const [modal, open] = useState<string | Form>(''),
     [message, say] = useState('')
@@ -477,6 +495,28 @@ function App() {
           <span>Present</span>
         </button>
       </header>
+      {smallScreen && !noticeClosed && !present && (
+        <div className="display-notice" role="status">
+          <Monitor aria-hidden="true" />
+          <span>
+            Use a higher-resolution display (laptop, tablet, or desktop) for a better experience.
+          </span>
+          <button
+            aria-label="Dismiss display recommendation"
+            title="Dismiss"
+            onClick={() => {
+              setNoticeClosed(true)
+              try {
+                sessionStorage.setItem('slate-display-notice', '1')
+              } catch {
+                /* ignore storage restrictions */
+              }
+            }}
+          >
+            <X />
+          </button>
+        </div>
+      )}
       <div className="workspace">
         <div className="center">
           {!present && <Library model={b.model} drop={drop} />}

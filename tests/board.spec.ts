@@ -203,6 +203,29 @@ test('responsive workspaces and presentation', async ({ page: p }) => {
   await p.keyboard.press('Escape')
   await expect(p.locator('header')).toBeVisible()
 })
+test('mobile layout fits header, playback and full-width code with display notice', async ({
+  page: p,
+}) => {
+  const notice = p.locator('.display-notice')
+  await expect(notice).toHaveCount(0)
+  await p.setViewportSize({ width: 390, height: 844 })
+  await expect(notice).toBeVisible()
+  await expect(notice).toContainText(/higher-resolution display/i)
+  await expect(p.locator('.paper.pad')).toHaveAttribute('data-full-code', '')
+  const present = (await button(p, 'Presentation mode').boundingBox())!
+  expect(present.x + present.width).toBeLessThanOrEqual(390)
+  const playbar = (await p.locator('.playback').boundingBox())!
+  expect(playbar.x + playbar.width).toBeLessThanOrEqual(390)
+  await p.setViewportSize({ width: 360, height: 800 })
+  const presentSmall = (await button(p, 'Presentation mode').boundingBox())!
+  expect(presentSmall.x + presentSmall.width).toBeLessThanOrEqual(360)
+  await p.getByLabel('Dismiss display recommendation').click()
+  await expect(notice).toHaveCount(0)
+  await button(p, 'Hide code').click()
+  await expect(p.locator('[data-dry-run]')).toHaveCount(0)
+  await button(p, 'Show code').click()
+  await expect(p.locator('[data-dry-run]')).toBeVisible()
+})
 test('pen and touch events, pan, shapes, playback pause and grid controls', async ({ page: p }) => {
   const client = await p.context().newCDPSession(p)
   await button(p, 'Pencil').click()

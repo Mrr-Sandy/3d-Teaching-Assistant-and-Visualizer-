@@ -1216,3 +1216,236 @@ main:has([data-dry-run]) .exit {
     gap: 0;
   }
 }
+.display-notice {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px 5px 12px;
+  background: #fff5ee;
+  border-bottom: 1px solid #f6d5c2;
+  color: #7e3418;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.display-notice > .lucide {
+  width: 15px;
+  height: 15px;
+  color: #e25a24;
+  flex: none;
+}
+.display-notice span {
+  flex: 1;
+  min-width: 0;
+}
+.display-notice button {
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0;
+  color: #7e3418;
+}
+.display-notice button:hover {
+  background: #ffe6d6;
+}
+.display-notice button .lucide {
+  width: 15px;
+  height: 15px;
+}
+@media (max-width: 560px) {
+  header {
+    height: 52px;
+    padding: 0 4px;
+    gap: 0;
+    overflow: hidden;
+  }
+  .brand {
+    padding-right: 4px;
+    margin-right: 2px;
+  }
+  .brand img {
+    width: 26px;
+  }
+  .crumb {
+    min-width: 0;
+    flex-shrink: 1;
+  }
+  .selector {
+    min-width: 0;
+    padding: 0 2px;
+    gap: 1px;
+    font-size: 11.5px;
+    max-width: 66px;
+  }
+  .selector span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  header button {
+    min-width: 28px;
+    min-height: 30px;
+    padding: 0 3px;
+  }
+  header button[title='Fullscreen'] {
+    display: none;
+  }
+  header .black {
+    padding: 0 7px;
+  }
+  header .lucide {
+    width: 16px;
+    height: 16px;
+  }
+  nav {
+    height: 56px;
+    padding: 0 4px;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar {
+    display: none;
+  }
+  nav button {
+    width: 58px;
+    font-size: 11px;
+  }
+  .rail {
+    left: 4px;
+    padding: 3px;
+    width: 38px;
+  }
+  .rail button {
+    width: 30px;
+    min-width: 30px;
+  }
+  .rail .lucide {
+    width: 16px;
+    height: 16px;
+  }
+  .lesson {
+    left: 48px;
+    top: 8px;
+  }
+  h1 {
+    font-size: 18px;
+  }
+  .subtitle {
+    font-size: 11.5px;
+    max-width: 170px;
+  }
+  .camera {
+    right: 6px;
+    top: 8px;
+    width: 120px;
+  }
+  .show {
+    right: 6px;
+  }
+  .playback {
+    max-width: calc(100% - 52px);
+    left: calc(50% + 20px);
+    gap: 0;
+    padding: 3px 4px;
+    font-size: 12px;
+  }
+  .playback button {
+    min-width: 26px;
+    min-height: 30px;
+    padding: 0 2px;
+  }
+  .playback .play {
+    width: 30px;
+    height: 30px;
+  }
+  .timeline {
+    width: 44px;
+    margin: 0 6px;
+  }
+  .playback span {
+    padding-right: 4px;
+    font-size: 11px;
+  }
+  .speed {
+    min-width: 32px;
+    padding: 0 2px;
+    font-size: 11px;
+  }
+  .padtitle,
+  .zoom {
+    left: 52px;
+  }
+  .padtitle {
+    top: 7px;
+    font-size: 12.5px;
+    gap: 5px;
+  }
+  .paper[data-full-code] .padtitle {
+    left: 58px;
+    top: 6px;
+  }
+  .paper[data-full-code] .code-toggle {
+    margin-left: 6px;
+    font-size: 12px;
+    gap: 4px;
+    padding: 0 8px;
+    min-height: 26px;
+  }
+  .paper[data-full-code] .zoom,
+  .paper[data-full-code] .clear,
+  main:has([data-full-code]) .corner {
+    display: none;
+  }
+  .clear {
+    right: 8px;
+  }
+  .corner {
+    right: 48px;
+  }
+}
+@media (max-height: 500px) {
+  header {
+    height: 46px;
+  }
+  nav {
+    height: 48px;
+  }
+  .lesson {
+    top: 6px;
+  }
+  h1 {
+    font-size: 17px;
+  }
+  .subtitle {
+    display: none;
+  }
+  .playback {
+    bottom: 8px;
+    padding: 3px 6px;
+  }
+  .padtitle {
+    top: 6px;
+    font-size: 0;
+    gap: 2px;
+  }
+  .padtitle .code-toggle {
+    font-size: 12px;
+    min-height: 26px;
+    padding: 0 7px;
+  }
+  .zoom {
+    bottom: 6px;
+    height: 30px;
+    padding: 0 3px;
+  }
+  .zoom button {
+    min-height: 26px;
+    min-width: 24px;
+    font-size: 12px;
+  }
+  .clear,
+  .corner {
+    bottom: 6px;
+    min-height: 30px;
+  }
+  main:has([data-dry-run]) .corner {
+    display: none;
+  }
+}

@@ -62,9 +62,16 @@ export function Paper({
     { tool, color, size } = tools
   const dry = useDryRun(b, f, width, height, !scene, stop)
   function displayedMark(m: Mark) {
-    if (m.type !== 'Sketch' || m.w !== 335 || m.x !== 148 || m.y !== 58 || !dry.visible) return m
-    const factor = clamp((dry.left - 102) / 400, 0.2, 1)
-    return { ...m, x: 88 + 60 * factor, w: m.w * factor, h: m.h * factor }
+    if (m.type !== 'Sketch' || m.w !== 335 || m.x !== 148 || m.y !== 58) return m
+    if (dry.visible && !dry.stacked) {
+      const factor = clamp((dry.left - 102) / 400, 0.2, 1)
+      return { ...m, x: 88 + 60 * factor, w: m.w * factor, h: m.h * factor }
+    }
+    if (!scene && width < 560) {
+      const factor = clamp((width - 78) / 370, 0.5, 1)
+      return { ...m, x: 56 + 10 * factor, y: 54, w: m.w * factor, h: m.h * factor }
+    }
+    return m
   }
   const scaleFactor = scene ? inkScale(b, f, width, height) : 1
   useLayoutEffect(() => setOrbit(false), [tool, b.depth])
@@ -254,7 +261,10 @@ export function Paper({
     )
   }
   return (
-    <div className={'paper ' + layer}>
+    <div
+      className={'paper ' + layer}
+      data-full-code={!scene && dry.visible && dry.stacked ? '' : undefined}
+    >
       <svg
         id={layer}
         ref={svg}
@@ -301,6 +311,7 @@ export function Paper({
             {b.marks.map((item, i) => {
               if (
                 item.layer !== layer ||
+                (dry.visible && dry.stacked && !scene) ||
                 (item.type === 'Sketch' && b.op !== 'search') ||
                 (draft?.type === 'Eraser' && draft.pts?.some((p) => p[0] === i))
               )
