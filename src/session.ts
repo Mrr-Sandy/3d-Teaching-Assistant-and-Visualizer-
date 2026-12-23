@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { linePosition } from './algorithms'
 import { initial, type Topic } from './syllabus'
 import { capacity, modes, models, names, type Op } from './catalog'
 
@@ -68,6 +69,9 @@ const board = z
     indices: z.boolean(),
     addresses: z.boolean(),
     enabled: z.boolean(),
+    showCode: z.boolean().optional(),
+    reference: z.boolean().optional(),
+    lineSteps: z.boolean().optional(),
   })
   .refine(
     (b) =>
@@ -75,6 +79,9 @@ const board = z
       b.a.length <= capacity(b.model) &&
       b.edges.every((e) => e.every((i) => i < b.a.length)) &&
       (b.model === 'Notes' ? !b.enabled : modes[b.model].some((o) => o === b.op)),
+  )
+  .transform((b) =>
+    b.lineSteps === undefined ? { ...b, lineSteps: true, pos: linePosition(b, b.pos) } : b,
   )
 export type Board = z.infer<typeof board>
 export const schema = z
@@ -134,7 +141,8 @@ export function fresh(t: Topic, starter = false): Board {
     variant: !!t.variant,
     target: 31,
     value: 15,
-    pos: starter ? 2 : 0,
+    pos: starter ? 5 : 0, // third comparison of the starter example
+    lineSteps: true,
     depth: true,
     indices: m !== 'Trees' && m !== 'Graphs',
     addresses: false,

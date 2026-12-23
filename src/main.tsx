@@ -23,7 +23,7 @@ import '@fontsource/caveat/latin-600.css'
 import './board.css'
 import { type Board, type Layer, type Session, restore, schema, storageKey, fresh } from './session'
 import { type Course, operationFrom } from './syllabus'
-import { createSteps, graphEdges } from './algorithms'
+import { createSteps, graphEdges, linePosition } from './algorithms'
 import { names, modes, numbers, capacity, clamp, indexMax, type Op } from './catalog'
 import { download, exportBoard } from './files'
 import { Syllabus, Editor, Dialog, type Form } from './Dialogs'
@@ -99,8 +99,8 @@ function App() {
     timer.current = window.setTimeout(() => say(''), 3500)
   }
   const steps = useMemo(
-    () => createSteps(b),
-    [b.a, b.op, b.model, b.value, b.target, b.index, b.variant, b.edges],
+    () => createSteps(b, b.lineSteps !== false),
+    [b.a, b.op, b.model, b.value, b.target, b.index, b.variant, b.edges, b.lineSteps],
   )
   const count = steps.length,
     pos = Math.min(count - 1, b.pos),
@@ -135,8 +135,11 @@ function App() {
         board.target === b.target &&
         board.variant === b.variant &&
         board.edges === b.edges
-      const { a, op, index, value, target, variant, edges, marks, pos } = board
-      change(sameData ? { marks } : { a, op, index, value, target, variant, edges, marks, pos }, false)
+      const { a, op, index, value, target, variant, edges, marks, pos, lineSteps } = board
+      change(
+        sameData ? { marks } : { a, op, index, value, target, variant, edges, marks, pos, lineSteps },
+        false,
+      )
     }
   }
   const history = {
@@ -299,7 +302,12 @@ function App() {
         const a = b.a.slice()
         a.splice(i, 0, single(text))
         numbers(a.join(','), cap, unique)
-        change({ ...data(a), ...(b.model === 'Arrays' ? { op: 'traverse' as Op, pos: i } : {}) })
+        change({
+          ...data(a),
+          ...(b.model === 'Arrays'
+            ? { op: 'traverse' as Op, pos: b.lineSteps === false ? i : i * 2 + 1 }
+            : {}),
+        })
       },
     })
   }
@@ -339,7 +347,8 @@ function App() {
     }
     const point = coordinates(
       el,
-      x ?? rect.left + rect.width * 0.62,
+      x ??
+        rect.left + rect.width * (layer === 'pad' && el.querySelector('[data-dry-run]') ? 0.32 : 0.62),
       y ?? rect.top + rect.height * 0.48,
     )
     const add = (text?: string) => {
@@ -585,6 +594,13 @@ function App() {
         <Dialog title="Board settings" close={close}>
           {config('Dotted grid', s.grid, (grid) => set({ ...s, grid }))}
           {config('3D objects', b.depth, (depth) => change({ depth }, false))}
+          {b.model !== 'Notes' &&
+            config('Step through code line by line', b.lineSteps !== false, (lineSteps) => {
+              const index = lineSteps
+                ? linePosition(b, pos)
+                : steps.slice(0, pos + 1).filter((frame) => !frame.detail).length - 1
+              change({ lineSteps, pos: Math.max(0, index ?? 0) }, false)
+            })}
           {topic.subtopics.length > 0 && (
             <>
               <h3>Subtopics</h3>
@@ -647,6 +663,11 @@ function App() {
           <p>
             Press Space to play or pause. Use ← and → to step. Writing over the model pauses playback.
             Apply result commits the final values.
+          </p>
+          <p>
+            Code in Class notes shows the selected Python function body. The arrow follows playback. Use
+            the divider to reveal more lines. Hide code for extra writing space, or switch to key steps
+            in Settings. Writing over code pauses playback.
           </p>
           <p>
             In linear search, lavender blocks have been visited, orange marks the current comparison and

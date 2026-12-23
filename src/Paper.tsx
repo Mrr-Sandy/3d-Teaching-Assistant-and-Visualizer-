@@ -4,7 +4,8 @@ import { type Board, type Layer, type Mark, type Point, angles, camera } from '.
 import { clamp } from './catalog'
 import { type ToolState, Drawing, drag, Zoom } from './tools'
 import { Model, inkScale } from './Model'
-import { PencilLine, Rotate3D, Trash2, Scan, Minus, Plus } from 'lucide-react'
+import { useDryRun } from './DryRun'
+import { CodeXml, PencilLine, Rotate3D, Trash2, Scan, Minus, Plus } from 'lucide-react'
 
 export type Selection = number | 'none' | { block: number }
 export type Change = (patch: Partial<Board>, remember?: boolean) => void
@@ -59,6 +60,12 @@ export function Paper({
   const scene = layer === 'scene',
     view = b[layer],
     { tool, color, size } = tools
+  const dry = useDryRun(b, f, width, height, !scene, stop)
+  function displayedMark(m: Mark) {
+    if (m.type !== 'Sketch' || m.w !== 335 || m.x !== 148 || m.y !== 58 || !dry.visible) return m
+    const factor = clamp((dry.left - 102) / 400, 0.2, 1)
+    return { ...m, x: 88 + 60 * factor, w: m.w * factor, h: m.h * factor }
+  }
   const scaleFactor = scene ? inkScale(b, f, width, height) : 1
   useLayoutEffect(() => setOrbit(false), [tool, b.depth])
   const moving = ['Select', 'Move'].includes(tool)
@@ -129,7 +136,7 @@ export function Paper({
       )
       return
     }
-    if (scene) stop()
+    if (scene || (dry.visible && e.clientX - canvas.getBoundingClientRect().left >= dry.left)) stop()
     if (moving) {
       if (scene && b.depth) rotate(e)
       return
@@ -221,7 +228,7 @@ export function Paper({
     e.stopPropagation()
     if (scene) stop()
     select(index)
-    const m = b.marks[index]
+    const m = displayedMark(b.marks[index])
     let next = m
     drag(
       e,
@@ -277,6 +284,7 @@ export function Paper({
           zoom(view.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1), e.clientX - r.left, e.clientY - r.top)
         }}
       >
+        {!scene && dry.pane}
         <g transform={`translate(${ox + view.x} ${oy + view.y}) scale(${view.zoom})`}>
           {scene && (
             <Model
@@ -298,7 +306,7 @@ export function Paper({
               )
                 return null
               const chosen = selection === i
-              const m = chosen && draft && moving ? draft : item
+              const m = chosen && draft && moving ? draft : displayedMark(item)
               return (
                 <g
                   key={i}
@@ -402,7 +410,21 @@ export function Paper({
         <>
           <div className="padtitle">
             <PencilLine /> Class notes
+            {b.model !== 'Notes' && (
+              <button
+                className="code-toggle"
+                aria-pressed={dry.visible}
+                title={dry.visible ? 'Hide code' : 'Show code'}
+                onClick={() =>
+                  change(b.enabled ? { showCode: !dry.visible } : { reference: !dry.visible }, false)
+                }
+              >
+                <CodeXml />
+                Code
+              </button>
+            )}
           </div>
+          {dry.controls}
           <Zoom value={view.zoom} zoom={zoom} reset={() => change({ pad: camera }, false)} />
           <button
             className="clear"

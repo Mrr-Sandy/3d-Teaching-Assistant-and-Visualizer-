@@ -1155,3 +1155,64 @@ dialog .row {
     animation: none !important;
   }
 }
+.code-toggle {
+  pointer-events: auto;
+  margin-left: 8px;
+  min-height: 28px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid #dcded9;
+  background: #fff;
+  gap: 5px;
+}
+.code-toggle[aria-pressed='true'] {
+  color: #ae4319;
+  border-color: #ffccb6;
+  background: #fff1e7;
+}
+.code-scroll {
+  position: absolute;
+  right: 10px;
+  display: flex;
+  gap: 1px;
+}
+.code-scroll button {
+  padding: 0;
+  min-height: 29px;
+  min-width: 30px;
+}
+.code-scroll svg {
+  width: 17px;
+}
+main:has([data-dry-run]) {
+  --code-space: min(46%, 620px);
+}
+main:has([data-dry-run]) .clear {
+  right: calc(var(--code-space) + 12px);
+}
+main:has([data-dry-run]) .corner {
+  right: calc(var(--code-space) + 134px);
+}
+main:has([data-dry-run]) .exit {
+  bottom: auto;
+  top: 74px;
+  right: 18px;
+}
+@media (max-width: 1160px) {
+  main:has([data-dry-run]) .clear span {
+    display: none;
+  }
+  main:has([data-dry-run]) .corner {
+    right: calc(var(--code-space) + 54px);
+  }
+}
+@media (max-width: 700px) {
+  main:has([data-dry-run]) .corner {
+    display: none;
+  }
+  .code-toggle {
+    margin-left: 1px;
+    font-size: 0;
+    gap: 0;
+  }
+}

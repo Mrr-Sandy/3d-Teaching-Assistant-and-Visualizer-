@@ -138,7 +138,14 @@ export function Playback({
       </span>
       <label className="speed">
         {speed}× <ChevronDown />
-        <select aria-label="Playback speed" value={speed} onChange={(e) => setSpeed(+e.target.value)}>
+        <select
+          aria-label="Playback speed"
+          value={speed}
+          onChange={(e) => {
+            setSpeed(+e.target.value)
+            e.currentTarget.blur()
+          }}
+        >
           {[0.25, 0.5, 1, 1.5, 2, 3].map((x) => (
             <option key={x} value={x}>
               {x}×
@@ -255,12 +262,13 @@ export function Inspector({ b, steps, pos, change, editData, hide, stop }: Props
               <select
                 value={op}
                 aria-label="Operation"
-                onChange={(e) =>
+                onChange={(e) => {
+                  e.currentTarget.blur()
                   update({
                     op: e.target.value as Op,
                     index: clamp(b.index, 0, indexMax({ ...b, op: e.target.value as Op })),
                   })
-                }
+                }}
               >
                 {modes[model].map((o) => (
                   <option key={o} value={o}>
