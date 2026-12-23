@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Teach arrays, stacks and queues with animated steps and a writable classroom board.">
+<title>Slate · DSA teaching board</title>
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<header>
+<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="#21211f" stroke-width="2" stroke-linejoin="round"><path d="M3 20 19 12 33 18 17 27Z" fill="#282824" transform="translate(0 5)"/><path d="M3 19 19 10 33 17 17 26Z" fill="#fff"/><path d="M3 13 19 4 33 11 17 20Z" fill="#ff7041"/></svg>Slate</div>
+<div class="crumb"><button id="course">DSA</button><span>/</span><button id="unit">Unit 1</button><span>/</span><button id="topic">Arrays <i data-i="down"></i></button></div>
+<div class="spacer"></div>
+<button id="help" aria-label="Board guide" title="Board guide">?</button>
+<button id="syllabus" aria-label="Syllabus"><i data-i="book"></i><span>Syllabus</span></button>
+<button class="black" id="present" aria-label="Presentation mode"><i data-i="screen"></i><span>Present</span></button>
+</header>
+<nav id="shelf" aria-label="Elements"></nav>
+<div class="workspace">
+<main>
+<div class="paper" id="scene">
+<div class="scenehead"><div><h1 id="lesson">Linear search</h1><div id="subtitle"></div></div>
+<div class="view"><button id="flat" title="Flat view">2D</button><button id="solid" class="selected" title="Depth view">3D</button></div>
+</div>
+<div id="figure"><svg id="model" aria-label="Algorithm model"></svg></div>
+<div id="transport">
+<button id="reset" title="Restart"><i data-i="reset"></i></button>
+<button id="prev" title="Previous step"><i data-i="prev"></i></button>
+<button id="play" title="Play"><i data-i="play"></i></button>
+<button id="next" title="Next step"><i data-i="next"></i></button>
+<div id="track"></div><span id="count"></span>
+<button id="speed" title="Change playback speed">1×</button>
+</div>
+</div>
+<div id="split" role="separator" aria-label="Resize writing area"><b></b></div>
+<div class="paper" id="pad">
+<div class="padhead"><i data-i="pen"></i> Class notes</div>
+<div id="bottom"><button id="clear" title="Clear class notes"><i data-i="trash"></i><span>Clear notes</span></button></div>
+</div>
+<div id="rail"></div>
+<div id="colours" hidden></div>
+<button id="showpanel" title="Visualizations"><i data-i="panel"></i></button>
+<div id="objectmenu" hidden><button id="edit" title="Edit"><i data-i="pen"></i></button><button id="remove" title="Delete"><i data-i="trash"></i></button></div>
+</main>
+<aside>
+<div class="panelhead"><strong>Visualization</strong><button id="switch" role="switch" aria-checked="true" aria-label="Toggle visualization"></button><button id="hidepanel" title="Collapse panel"><i data-i="panel"></i></button></div>
+<section class="modebox"><div class="label">Operation</div><div id="modes"></div></section>
+<section id="settings"></section>
+<section id="explain" aria-live="polite"></section>
+</aside>
+</div>
+<div id="toast" role="status" hidden></div>
+<dialog id="syll"><form method="dialog"><button class="close" title="Close"><i data-i="close"></i></button></form>
+<h2>Course syllabus</h2><p>Import a text-based PDF or TXT file, or paste a unit outline.</p>
+<label class="upload"><i data-i="upload"></i><span id="filename">Choose syllabus</span><input id="file" type="file" accept=".pdf,.txt,.md"></label>
+<textarea id="outline" aria-label="Syllabus text" rows="5">Unit 1: Arrays, traversal, insertion, deletion, linear search, binary search, sorting
+Unit 2: Stacks and queues
+Unit 3: Linked lists, trees, graphs</textarea>
+<div class="row"><button id="extract" class="black">Extract topics</button><span id="result" role="status"></span></div>
+<div id="topics"></div>
+</dialog>
+<dialog id="editor">
+<form id="editform"><h2 id="edtitle"></h2><p id="edhint"></p><input id="entry" autocomplete="off" aria-label="Value" required maxlength="130"><p id="err" role="alert"></p><div class="row"><button type="button" id="cancel">Cancel</button><button class="black" id="save">Apply</button></div></form>
+</dialog>
+<dialog id="guide">
+<form method="dialog"><button class="close" title="Close"><i data-i="close"></i></button></form>
+<h2>Teaching with Slate</h2>
+<ul>
+<li>Use <b>Edit data</b> to start with your own numbers. Drag blocks sideways to reorder them or vertically to tilt the view.</li>
+<li>Pick an operation, then use <b>Space</b> to play or pause. The left and right arrow keys step through the example.</li>
+<li>Select the pen to write on the diagram or write directly in Class notes. Drag the centre divider to resize your notes.</li>
+<li>Use <b>Syllabus</b> to switch lessons. Each topic keeps its notes until the page reloads.</li>
+</ul>
+</dialog>
+<script src="algorithms.js"></script>
+<script src="board.js"></script>
+</body></html>

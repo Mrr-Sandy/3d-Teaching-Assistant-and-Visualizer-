@@ -1,0 +1,10 @@
+{
+  "name": "slate-dsa-board",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive DSA teaching board for classroom displays",
+  "scripts": {
+    "test": "node --check board.js && node --test algorithms.test.js",
+    "build": "node build.js"
+  }
+}
