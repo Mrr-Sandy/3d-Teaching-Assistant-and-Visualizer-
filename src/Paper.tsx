@@ -37,6 +37,7 @@ type Props = {
   edit: (v: Selection) => void
   drop: (type: string, x: number, y: number) => void
   reorder: (i: number, j: number) => void
+  diagram?: (width: number, height: number) => React.ReactNode
   children?: React.ReactNode
 }
 export function Paper({
@@ -52,6 +53,7 @@ export function Paper({
   drop,
   reorder,
   children,
+  diagram,
 }: Props) {
   const svg = useRef<SVGSVGElement>(null)
   const [[width, height], resize] = useState([800, 400])
@@ -296,7 +298,8 @@ export function Paper({
       >
         {!scene && dry.pane}
         <g transform={`translate(${ox + view.x} ${oy + view.y}) scale(${view.zoom})`}>
-          {scene && (
+          {scene && diagram && diagram(width, height)}
+          {scene && !diagram && (
             <Model
               b={b}
               f={f}

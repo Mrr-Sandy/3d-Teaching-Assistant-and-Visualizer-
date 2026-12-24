@@ -1449,3 +1449,64 @@ main:has([data-dry-run]) .exit {
     display: none;
   }
 }
+
+/* Course teaching stays inside the model canvas. */
+.course-playground nav button[title='Add Arrow'],
+.course-playground nav button[title='Add Label'],
+.course-playground nav button[title='Add Highlight'] {
+  display: none;
+}
+.course-playground main {
+  position: relative;
+}
+.course-playground main > .upper {
+  width: 100%;
+  height: 100% !important;
+  min-height: 0;
+  max-height: none;
+}
+.course-playground main > .split {
+  display: none;
+}
+.course-playground main > .pad {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  flex: none;
+  background: transparent;
+}
+.course-playground main.model-active > .pad {
+  pointer-events: none;
+}
+.course-playground main.model-active > .pad > svg {
+  pointer-events: auto;
+}
+.course-playground main.model-active > .pad .zoom,
+.course-playground main.model-active > .pad .clear {
+  pointer-events: auto;
+}
+.course-playground main.notes-active > .pad,
+.course-playground main.notes-active > .pad > svg {
+  pointer-events: auto;
+}
+.course-playground .upper .camera,
+.course-playground .upper .playback {
+  z-index: 4;
+}
+.course-playground .padtitle {
+  top: 68px;
+  left: clamp(88px, 7.6vw, 136px);
+  padding: 4px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: #fbfbf9e8;
+}
+.course-playground .lesson {
+  left: clamp(88px, 7.6vw, 136px);
+  max-width: calc(100% - 340px);
+}
+.course-playground .lesson .subtitle {
+  display: none;
+}

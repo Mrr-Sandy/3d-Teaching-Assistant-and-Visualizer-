@@ -1,5 +1,13 @@
 import { type Model, type Op, names } from './catalog'
-export type Topic = { title: string; model: Model; subtopics: string[]; op?: Op; variant?: boolean }
+export type Topic = {
+  lessonId?: number
+  unitOneTopic?: number
+  title: string
+  model: Model
+  subtopics: string[]
+  op?: Op
+  variant?: boolean
+}
 export type Course = { title: string; units: { title: string; topics: Topic[] }[] }
 export const example = `Data Structures and Algorithms
 Unit 1: Arrays, Searching, Sorting

@@ -1,7 +1,6 @@
 import { useState, useRef, useMemo, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  BookOpen,
   ChevronDown,
   ChevronRight,
   Presentation,
@@ -23,6 +22,11 @@ import {
 import '@fontsource-variable/inter/index.css'
 import '@fontsource/caveat/latin-600.css'
 import './board.css'
+import { tmcCourse, definition } from './tmcCourse'
+import { CourseIndex, CourseTabs, readRoute, atRoute, href, type CourseView } from './coursePages'
+import { TopicReading } from './TopicReading'
+import { CourseDiagram } from './CourseDiagram'
+import { UnitOneLesson, type LessonParts } from './UnitOneLesson'
 import { type Board, type Layer, type Session, restore, schema, storageKey, fresh } from './session'
 import { type Course, operationFrom } from './syllabus'
 import { createSteps, graphEdges, linePosition } from './algorithms'
@@ -54,6 +58,9 @@ function Selector({
             {o}
           </option>
         ))}
+        {label === 'Subject' && !options.includes(tmcCourse.title) && (
+          <option value="-2">{tmcCourse.title}</option>
+        )}
         {label === 'Subject' && <option value="-1">Add course…</option>}
       </select>
     </label>
@@ -69,12 +76,50 @@ function load() {
 }
 const initial = load()
 function App() {
-  const [s, set] = useState(initial.session)
+  const [s, set] = useState(() => {
+    const route = readRoute(location.hash)
+    return route ? atRoute(initial.session, route) : initial.session
+  })
+  const [view, setView] = useState<CourseView>(() => readRoute(location.hash)?.view ?? 'playground')
+  const lessonControls = useRef<LessonParts | undefined>(undefined)
+  useEffect(() => {
+    function sync() {
+      const route = readRoute(location.hash)
+      run(false)
+      open('')
+      select('none')
+      focus(false)
+      if (route) {
+        setView(route.view)
+        set((prev) => atRoute(prev, route))
+        return
+      }
+      if (!location.hash || location.hash === '#/board') {
+        set((prev) => {
+          const course = prev.courses[0]
+          const current: Session['current'] = [0, 0, 0]
+          return {
+            ...prev,
+            current,
+            boards: {
+              ...prev.boards,
+              '0.0.0': prev.boards['0.0.0'] ?? fresh(course.units[0].topics[0]),
+            },
+          }
+        })
+        setView('playground')
+      }
+    }
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
   const [failed, fail] = useState(initial.failed)
   const [c, u, t] = s.current,
     course = s.courses[c],
     unit = course.units[u],
     topic = unit.topics[t]
+  const isCourse = topic.unitOneTopic !== undefined || topic.lessonId !== undefined
+  const playground = isCourse && view === 'playground'
   const key = s.current.join('.'),
     b = s.boards[key]
   const histories = useRef(new Map<string, HistoryState>())
@@ -97,8 +142,8 @@ function App() {
     return () => mq.removeEventListener('change', sync)
   }, [])
   const [fold, collapse] = useState(innerWidth <= 980),
-    [smallScreen, setSmallScreen] = useState(() =>
-      matchMedia('(max-width:740px), (max-height:500px)').matches,
+    [smallScreen, setSmallScreen] = useState(
+      () => matchMedia('(max-width:740px), (max-height:500px)').matches,
     ),
     [noticeClosed, setNoticeClosed] = useState(() => {
       try {
@@ -201,9 +246,20 @@ function App() {
       window.removeEventListener('pagehide', save)
     }
   }, [s])
+  function historyURL(url: string) {
+    window.history.pushState(null, '', url)
+  }
   function go(current: Session['current'], courses = s.courses) {
     stop()
     close()
+    if (
+      courses[current[0]].units[current[1]].topics[current[2]].unitOneTopic !== undefined ||
+      courses[current[0]].units[current[1]].topics[current[2]].lessonId !== undefined
+    ) {
+      const next = href('playground', current[1], current[2])
+      if (location.hash !== next) historyURL(next)
+      setView('playground')
+    } else if (location.hash.startsWith('#/data-structure')) historyURL('#/board')
     select('none')
     const [i, j, l] = current,
       id = current.join('.')
@@ -336,10 +392,26 @@ function App() {
     change(data(a))
   }
   function drop(type: string, x?: number, y?: number) {
+    const lessonValues = lessonControls.current?.values
+    if (playground && type === 'Block' && lessonValues) {
+      lessonControls.current?.pause()
+      const visible = lessonControls.current?.frame?.cells[0]
+      const current = visible && /^-?\d+(?: → -?\d+)*$/.test(visible)
+        ? visible.split(' → ').map(Number)
+        : lessonValues.items
+      return ask({
+        title: 'Add value to array',
+        hint: 'Enter an integer from −999 to 999. The value will be added to this array.',
+        initial: '0',
+        apply: (text) => lessonValues.set([...current, single(text)]),
+      })
+    }
     const el =
       x === undefined
         ? document.querySelector<SVGSVGElement>(
-            b.enabled && ['Block', 'Node', ...structures].includes(type) ? '#scene' : '#pad',
+            (playground || b.enabled) && ['Block', 'Node', ...structures].includes(type)
+              ? '#scene'
+              : '#pad',
           )
         : document
             .elementFromPoint(x, y!)
@@ -348,7 +420,7 @@ function App() {
     if (!el) return
     const layer = el.id as Layer,
       rect = el.getBoundingClientRect()
-    if (layer === 'scene') {
+    if (layer === 'scene' && !playground) {
       stop()
       if (structures.includes(type)) return editData()
       if (['Block', 'Node'].includes(type)) {
@@ -413,6 +485,16 @@ function App() {
         select('none')
         setTools({ ...tools, tool: 'Select' })
       }
+      if (playground) {
+        if (e.code === 'Space') {
+          e.preventDefault()
+          lessonControls.current?.toggle()
+        } else if (k === 'arrowright' || k === 'arrowleft') {
+          e.preventDefault()
+          lessonControls.current?.step(k === 'arrowright' ? 1 : -1)
+        }
+        return
+      }
       if (!b.enabled) return
       if (e.code === 'Space') {
         e.preventDefault()
@@ -434,359 +516,517 @@ function App() {
       <input type="checkbox" checked={value} onChange={() => set(!value)} />
     </label>
   )
-  return (
-    <div className={'app' + (present ? ' presenting' : '')}>
-      <header>
-        <div className="brand">
-          <img src="/slate.svg" alt="" />
-          Slate
-        </div>
-        <div className="crumb">
-          <Selector
-            label="Subject"
-            options={s.courses.map((o) => o.title)}
-            value={c}
-            set={(i) => (i < 0 ? ask('syllabus') : go([i, 0, 0]))}
-          />
-          <ChevronRight />
-          <Selector
-            label="Unit"
-            options={course.units.map((o) => o.title)}
-            value={u}
-            set={(i) => go([c, i, 0])}
-          />
-          <ChevronRight />
-          <Selector
-            label="Topic"
-            options={unit.topics.map((o) => o.title)}
-            value={t}
-            set={(i) => go([c, u, i])}
-          />
-        </div>
-        <div className="spacer" />
-        <div className="history">
-          <History {...history} />
-        </div>
-        <button title="Syllabus" className="syll" onClick={() => ask('syllabus')}>
-          <BookOpen />
-          <span>Syllabus</span>
-        </button>
-        <button title="Export" onClick={() => ask('export')}>
-          <Download />
-        </button>
-        <button title="Settings" onClick={() => ask('settings')}>
-          <Settings2 />
-        </button>
-        <button
-          title="Fullscreen"
-          onClick={async () => {
-            try {
-              if (document.fullscreenElement) await document.exitFullscreen()
-              else await document.documentElement.requestFullscreen()
-            } catch {
-              toast('Fullscreen is unavailable here.')
-            }
-          }}
-        >
-          <Maximize />
-        </button>
-        <button title="Presentation mode" className="black" onClick={() => focus(true)}>
-          <Presentation />
-          <span>Present</span>
-        </button>
-      </header>
-      {smallScreen && !noticeClosed && !present && (
-        <div className="display-notice" role="status">
-          <Monitor aria-hidden="true" />
-          <span>
-            Use a higher-resolution display (laptop, tablet, or desktop) for a better experience.
-          </span>
+  useEffect(() => {
+    if (isCourse)
+      document.title =
+        (view === 'subject'
+          ? 'Data Structure'
+          : view === 'unit'
+            ? unit.title
+            : topic.title + (view === 'playground' ? ' · Playground' : '')) + ' · Slate'
+    else document.title = 'Slate'
+  }, [isCourse, unit.title, topic.title, view])
+  if (isCourse && (view === 'subject' || view === 'unit')) return <CourseIndex view={view} u={u} />
+  if (isCourse && view === 'lesson') return <TopicReading u={u} t={t} />
+  if (playground)
+    return (
+      <UnitOneLesson
+        key={key}
+        board={b}
+        topic={topic.unitOneTopic ?? t}
+        definition={topic.lessonId === undefined ? undefined : definition(topic.lessonId)}
+        save={(exercise) => change({ exercise }, false)}
+        hide={() => collapse(true)}
+        render={(parts) => {
+          lessonControls.current = parts
+          return workspace(parts)
+        }}
+      />
+    )
+  return workspace()
+  function workspace(lesson?: LessonParts) {
+    const currentSequence = lesson?.frame?.cells[0]
+    const lessonItems =
+      lesson?.values && currentSequence && /^-?\d+(?: → -?\d+)*$/.test(currentSequence)
+        ? currentSequence.split(' → ').map(Number)
+        : (lesson?.values?.items ?? [])
+    return (
+      <div className={'app' + (present ? ' presenting' : '') + (lesson ? ' course-playground' : '')}>
+        <header>
+          {isCourse ? (
+            <a className="brand course-home" href={href('subject')} title="Subject overview">
+              <img src="/slate.svg" alt="" />
+              Slate
+            </a>
+          ) : (
+            <div className="brand">
+              <img src="/slate.svg" alt="" />
+              Slate
+            </div>
+          )}
+          <div className="crumb">
+            <Selector
+              label="Subject"
+              options={s.courses.map((o) => o.title)}
+              value={c}
+              set={(i) =>
+                i === -2 || (i >= 0 && s.courses[i].units[0]?.topics[0]?.unitOneTopic === 0)
+                  ? (location.hash = href('subject'))
+                  : i < 0
+                    ? ask('syllabus')
+                    : go([i, 0, 0])
+              }
+            />
+            <ChevronRight />
+            <Selector
+              label={lesson ? 'Lesson unit' : 'Unit'}
+              options={course.units.map((o) => o.title)}
+              value={u}
+              set={(i) => go([c, i, 0])}
+            />
+            <ChevronRight />
+            <Selector
+              label={lesson ? 'Lesson topic' : 'Topic'}
+              options={unit.topics.map((o) => o.title)}
+              value={t}
+              set={(i) => go([c, u, i])}
+            />
+          </div>
+          <div className="spacer" />
+          {isCourse && <CourseTabs u={u} t={t} view={view} />}
+          <div className="history">
+            <History {...history} />
+          </div>
+
+          <button title="Export" onClick={() => ask('export')}>
+            <Download />
+          </button>
+          <button title="Settings" onClick={() => ask('settings')}>
+            <Settings2 />
+          </button>
           <button
-            aria-label="Dismiss display recommendation"
-            title="Dismiss"
-            onClick={() => {
-              setNoticeClosed(true)
+            title="Fullscreen"
+            onClick={async () => {
               try {
-                sessionStorage.setItem('slate-display-notice', '1')
+                if (document.fullscreenElement) await document.exitFullscreen()
+                else await document.documentElement.requestFullscreen()
               } catch {
-                /* ignore storage restrictions */
+                toast('Fullscreen is unavailable here.')
               }
             }}
           >
-            <X />
-          </button>
-        </div>
-      )}
-      <div className="workspace">
-        <div className="center">
-          {!present && <Library model={b.model} drop={drop} />}
-          <main className={s.grid ? 'dotted' : ''} key={key}>
-            {b.enabled && (
-              <>
-                <div className="upper" style={{ height: s.split * 100 + '%' }}>
-                  <Paper {...paper} layer="scene">
-                    <div className="lesson">
-                      <h1>{names[b.op]}</h1>
-                      <div className="subtitle">{subtitle(b)}</div>
-                    </div>
-                    <Playback {...{ pos, count, move, play, playing, speed, setSpeed }} />
-                  </Paper>
-                </div>
-                <div
-                  className="split"
-                  role="separator"
-                  aria-label="Resize writing area"
-                  onPointerDown={(e) => {
-                    const rect = e.currentTarget.parentElement!.getBoundingClientRect()
-                    drag(e, (t) =>
-                      set((prev) => ({
-                        ...prev,
-                        split: clamp(
-                          (t.clientY - rect.top) / rect.height,
-                          Math.min(0.72, 302 / rect.height),
-                          0.85,
-                        ),
-                      })),
-                    )
-                  }}
-                >
-                  <GripHorizontal />
-                </div>
-              </>
-            )}
-            <Paper {...paper} layer="pad" />
-            <Rail
-              {...tools}
-              history={history}
-              change={(v) => {
-                select('none')
-                setTools({ ...tools, ...v })
-              }}
-            />
-            <div className="corner">
-              <button
-                title="Toggle grid"
-                aria-pressed={s.grid}
-                onClick={() => set({ ...s, grid: !s.grid })}
-              >
-                <Grid2X2 />
-              </button>
-              <button title="Board guide" onClick={() => ask('guide')}>
-                <CircleHelp />
-              </button>
-            </div>
-            {selection !== 'none' && (picked || typeof selection === 'object') && (
-              <ObjectMenu
-                edit={
-                  typeof selection === 'object' || (picked?.text && picked.type !== 'Sketch')
-                    ? () => edit(selection)
-                    : undefined
-                }
-                copy={duplicate}
-                remove={remove}
-                rotate={
-                  picked && ['Block', 'Node', ...structures].includes(picked.type) && b.depth
-                    ? () =>
-                        change({
-                          marks: b.marks.map((m, i) =>
-                            selection === i
-                              ? {
-                                  ...m,
-                                  angle: (m.angle ?? 0.38) > 0.6 ? -0.72 : (m.angle ?? 0.38) + 0.28,
-                                }
-                              : m,
-                          ),
-                        })
-                    : undefined
-                }
-              />
-            )}
-            {!visible && !present && (
-              <button
-                className="show tray"
-                title="Show visualization panel"
-                onClick={() => collapse(false)}
-              >
-                <PanelRightOpen />
-              </button>
-            )}
-            {present && (
-              <button className="exit black" onClick={() => focus(false)}>
-                Exit presentation
-              </button>
-            )}
-          </main>
-        </div>
-        {visible && (
-          <Inspector
-            {...{ b, steps, pos, editData, stop }}
-            change={(patch, remember) => {
-              select('none')
-              change(patch, remember)
-            }}
-            hide={() => collapse(true)}
-          />
-        )}
-      </div>
-      {typeof modal === 'object' && <Editor form={modal} close={close} />}
-      {modal === 'syllabus' && <Syllabus save={addCourse} close={close} />}
-      {modal === 'settings' && (
-        <Dialog title="Board settings" close={close}>
-          {config('Dotted grid', s.grid, (grid) => set({ ...s, grid }))}
-          {config('3D objects', b.depth, (depth) => change({ depth }, false))}
-          {b.model !== 'Notes' &&
-            config('Step through code line by line', b.lineSteps !== false, (lineSteps) => {
-              const index = lineSteps
-                ? linePosition(b, pos)
-                : steps.slice(0, pos + 1).filter((frame) => !frame.detail).length - 1
-              change({ lineSteps, pos: Math.max(0, index ?? 0) }, false)
-            })}
-          {topic.subtopics.length > 0 && (
-            <>
-              <h3>Subtopics</h3>
-              {topic.subtopics.map((v, i) => {
-                const op = operationFrom(v)
-                return op && modes[b.model].some((o) => o === op) ? (
-                  <button
-                    key={i}
-                    onClick={() => {
-                      change({ op, pos: 0, enabled: true })
-                      close()
-                    }}
-                  >
-                    {v}
-                  </button>
-                ) : (
-                  <p key={i}>{v}</p>
-                )
-              })}
-            </>
-          )}
-          <button className="option" onClick={() => ask('guide')}>
-            <CircleHelp /> Board guide
+            <Maximize />
           </button>
           <button
-            className="option"
+            title="Presentation mode"
+            className="black"
             onClick={() => {
-              change({ marks: b.marks.filter((m) => m.layer !== 'scene') })
-              close()
-              select('none')
+              focus(true)
+              if (lesson && !document.fullscreenElement)
+                document.documentElement
+                  .requestFullscreen()
+                  .catch(() => toast('Presentation is active in this window.'))
             }}
           >
-            <Trash2 />
-            Clear model annotations
+            <Presentation />
+            <span>Present</span>
           </button>
-          <button
-            className="option"
-            onClick={() => {
-              change({ marks: [] })
-              close()
-              select('none')
-              toast('Canvas cleared. Undo to restore.')
-            }}
-          >
-            <Trash2 />
-            Clear both canvases
-          </button>
-        </Dialog>
-      )}
-      {modal === 'guide' && (
-        <Dialog title="Teaching with Slate" close={close}>
-          <p>
-            Drag a block onto the model to insert a value, or into Class notes to create a separate
-            object. Select an object to edit, duplicate or remove it. Drag the corner handle to resize.
-          </p>
-          <p>
-            Drag the empty model area to orbit in 3D. Drag blocks sideways to reorder. Use Hand to pan
-            and the wheel or zoom buttons to scale either view.
-          </p>
-          <p>
-            Press Space to play or pause. Use ← and → to step. Writing over the model pauses playback.
-            Apply result commits the final values.
-          </p>
-          <p>
-            Code in Class notes shows the selected Python function body. The arrow follows playback. Use
-            the divider to reveal more lines. Hide code for extra writing space, or switch to key steps
-            in Settings. Writing over code pauses playback.
-          </p>
-          <p>
-            In linear search, lavender blocks have been visited, orange marks the current comparison and
-            green marks a match. Example memory addresses start at 0x1000 with four bytes per integer.
-          </p>
-          <p>
-            Each topic saves locally. Use Export for a portable copy. Ctrl+Z undoes an edit,
-            Ctrl+Shift+Z redoes it. Esc exits presentation.
-          </p>
-        </Dialog>
-      )}
-      {modal === 'export' && (
-        <Dialog title="Export & import" close={close}>
-          <p>Capture the visible board or save all courses and notes as a teaching session.</p>
-          {[false, true].map((pdf) => (
+        </header>
+        {smallScreen && !noticeClosed && !present && (
+          <div className="display-notice" role="status">
+            <Monitor aria-hidden="true" />
+            <span>
+              Use a higher-resolution display (laptop, tablet, or desktop) for a better experience.
+            </span>
             <button
-              key={String(pdf)}
-              className="option"
-              onClick={async () => {
-                close()
-                select('none')
+              aria-label="Dismiss display recommendation"
+              title="Dismiss"
+              onClick={() => {
+                setNoticeClosed(true)
                 try {
-                  await exportBoard(s, pdf)
+                  sessionStorage.setItem('slate-display-notice', '1')
                 } catch {
-                  toast('Could not export the board.')
+                  /* ignore storage restrictions */
                 }
               }}
             >
-              {pdf ? <FileText /> : <FileImage />}Export board as {pdf ? 'PDF' : 'PNG'}
+              <X />
             </button>
-          ))}
-          <button
-            className="option"
-            onClick={() => {
-              download(
-                new Blob([JSON.stringify(s)], { type: 'application/json' }),
-                'Slate-session.json',
-              )
-              close()
-            }}
-          >
-            <FileJson />
-            Export teaching session
-          </button>
-          <label className="option">
-            <Upload />
-            Import teaching session
-            <input
-              hidden
-              type="file"
-              accept=".json"
-              onChange={async (e) => {
-                const file = e.target.files?.[0]
-                if (!file) return
-                e.target.value = ''
-                try {
-                  const next = schema.parse(JSON.parse(await file.text()))
-
-                  if (confirm('Replace all local courses and notes with this session?')) {
-                    histories.current.clear()
-                    select('none')
-                    fail(false)
-                    set(next)
-                    close()
-                  }
-                } catch {
-                  alert('This file is not a valid Slate session.')
+          </div>
+        )}
+        <div className="workspace">
+          <div className="center">
+            {!present && (
+              <Library
+                model={
+                  lesson
+                    ? u === 0
+                      ? t === 2 || t === 3
+                        ? 'Stacks'
+                        : t >= 5 && t <= 8
+                          ? 'Queues'
+                          : t >= 9
+                            ? 'Linked lists'
+                            : 'Arrays'
+                      : u === 1
+                        ? t >= 8
+                          ? 'Graphs'
+                          : 'Trees'
+                        : (u === 3 && t <= 4) || (u === 4 && t >= 5)
+                          ? 'Trees'
+                          : 'Arrays'
+                    : b.model
                 }
-              }}
-            />
-          </label>
-        </Dialog>
-      )}
-      {(message || failed) && (
-        <div role="status" className="toast">
-          {message || 'Auto-save unavailable. Export a session before closing.'}
+                drop={drop}
+              />
+            )}
+            <main className={[s.grid && 'dotted', lesson && 'lesson-workspace', lesson && ['Select', 'Move', 'Hand'].includes(tools.tool) ? 'model-active' : 'notes-active'].filter(Boolean).join(' ')} key={key}>
+              {(b.enabled || lesson) && (
+                <>
+                  <div className="upper" style={{ height: s.split * 100 + '%' }}>
+                    <Paper
+                      {...paper}
+                      stop={() => {
+                        stop()
+                        lesson?.pause()
+                      }}
+                      layer="scene"
+                      diagram={
+                        lesson
+                          ? (width, height) =>
+                              lesson.frame && (
+                                <CourseDiagram
+                                  editBlock={
+                                    lesson.values && ['Select', 'Move'].includes(tools.tool)
+                                      ? (i) => {
+                                          const data = lesson.values!
+                                          lesson.pause()
+                                          ask({
+                                            title: data.marks ? 'Edit marks' : 'Edit array value',
+                                            hint: data.marks
+                                              ? 'Enter marks from 0 to 100.'
+                                              : 'Enter an integer from −999 to 999.',
+                                            initial: String(lessonItems[i]),
+                                            apply: (text) => {
+                                              const value = single(text)
+                                              if (data.marks && (value < 0 || value > 100))
+                                                throw Error('Marks must be between 0 and 100.')
+                                              data.set(data.items.map((x, j) => (i === j ? value : x)))
+                                            },
+                                          })
+                                        }
+                                      : undefined
+                                  }
+                                  reorder={
+                                    lesson.values && tools.tool === 'Move'
+                                      ? (i, j) => {
+                                          const data = lesson.values!,
+                                            items = [...lessonItems]
+                                          items.splice(j, 0, items.splice(i, 1)[0])
+                                          data.set(items)
+                                        }
+                                      : undefined
+                                  }
+                                  frame={lesson.frame}
+                                  moveBlock={tools.tool === 'Move'}
+                                  previous={lesson.previous}
+                                  width={width}
+                                  height={height}
+                                  depth={b.depth}
+                                  angle={b.angle}
+                                  tilt={b.tilt}
+                                />
+                              )
+                          : undefined
+                      }
+                    >
+                      <div className="lesson">
+                        <h1>{lesson ? topic.title : names[b.op]}</h1>
+                        <div className="subtitle">{lesson ? lesson.frame?.message : subtitle(b)}</div>
+                      </div>
+                      {lesson ? (
+                        lesson.playback
+                      ) : (
+                        <Playback {...{ pos, count, move, play, playing, speed, setSpeed }} />
+                      )}
+                    </Paper>
+                  </div>
+                  <div
+                    className="split"
+                    role="separator"
+                    aria-label="Resize writing area"
+                    onPointerDown={(e) => {
+                      const rect = e.currentTarget.parentElement!.getBoundingClientRect()
+                      drag(e, (t) =>
+                        set((prev) => ({
+                          ...prev,
+                          split: clamp(
+                            (t.clientY - rect.top) / rect.height,
+                            Math.min(0.72, 302 / rect.height),
+                            0.85,
+                          ),
+                        })),
+                      )
+                    }}
+                  >
+                    <GripHorizontal />
+                  </div>
+                </>
+              )}
+              <Paper {...paper} layer="pad" />
+              <Rail
+                {...tools}
+                history={history}
+                change={(v) => {
+                  select('none')
+                  setTools({ ...tools, ...v })
+                }}
+              />
+              <div className="corner">
+                <button
+                  title="Toggle grid"
+                  aria-pressed={s.grid}
+                  onClick={() => set({ ...s, grid: !s.grid })}
+                >
+                  <Grid2X2 />
+                </button>
+                <button title="Board guide" onClick={() => ask('guide')}>
+                  <CircleHelp />
+                </button>
+              </div>
+              {selection !== 'none' && (picked || typeof selection === 'object') && (
+                <ObjectMenu
+                  edit={
+                    typeof selection === 'object' || (picked?.text && picked.type !== 'Sketch')
+                      ? () => edit(selection)
+                      : undefined
+                  }
+                  copy={duplicate}
+                  remove={remove}
+                  rotate={
+                    picked && ['Block', 'Node', ...structures].includes(picked.type) && b.depth
+                      ? () =>
+                          change({
+                            marks: b.marks.map((m, i) =>
+                              selection === i
+                                ? {
+                                    ...m,
+                                    angle: (m.angle ?? 0.38) > 0.6 ? -0.72 : (m.angle ?? 0.38) + 0.28,
+                                  }
+                                : m,
+                            ),
+                          })
+                      : undefined
+                  }
+                />
+              )}
+              {!visible && !present && (
+                <button
+                  className="show tray"
+                  title="Show visualization panel"
+                  onClick={() => collapse(false)}
+                >
+                  <PanelRightOpen />
+                </button>
+              )}
+              {present && (
+                <button
+                  className="exit black"
+                  onClick={() => {
+                    focus(false)
+                    if (lesson && document.fullscreenElement) document.exitFullscreen().catch(() => {})
+                  }}
+                >
+                  Exit presentation
+                </button>
+              )}
+            </main>
+          </div>
+          {visible &&
+            (lesson ? (
+              lesson.inspector
+            ) : (
+              <Inspector
+                {...{ b, steps, pos, editData, stop }}
+                change={(patch, remember) => {
+                  select('none')
+                  change(patch, remember)
+                }}
+                hide={() => collapse(true)}
+              />
+            ))}
         </div>
-      )}
-    </div>
-  )
+        {typeof modal === 'object' && <Editor form={modal} close={close} />}
+        {modal === 'syllabus' && <Syllabus save={addCourse} close={close} />}
+        {modal === 'settings' && (
+          <Dialog title="Board settings" close={close}>
+            {config('Dotted grid', s.grid, (grid) => set({ ...s, grid }))}
+            {config('3D objects', b.depth, (depth) => change({ depth }, false))}
+            {b.model !== 'Notes' &&
+              config('Step through code line by line', b.lineSteps !== false, (lineSteps) => {
+                const index = lineSteps
+                  ? linePosition(b, pos)
+                  : steps.slice(0, pos + 1).filter((frame) => !frame.detail).length - 1
+                change({ lineSteps, pos: Math.max(0, index ?? 0) }, false)
+              })}
+            {topic.subtopics.length > 0 && (
+              <>
+                <h3>Subtopics</h3>
+                {topic.subtopics.map((v, i) => {
+                  const op = operationFrom(v)
+                  return op && modes[b.model].some((o) => o === op) ? (
+                    <button
+                      key={i}
+                      onClick={() => {
+                        change({ op, pos: 0, enabled: true })
+                        close()
+                      }}
+                    >
+                      {v}
+                    </button>
+                  ) : (
+                    <p key={i}>{v}</p>
+                  )
+                })}
+              </>
+            )}
+            <button className="option" onClick={() => ask('guide')}>
+              <CircleHelp /> Board guide
+            </button>
+            <button
+              className="option"
+              onClick={() => {
+                change({ marks: b.marks.filter((m) => m.layer !== 'scene') })
+                close()
+                select('none')
+              }}
+            >
+              <Trash2 />
+              Clear model annotations
+            </button>
+            <button
+              className="option"
+              onClick={() => {
+                change({ marks: [] })
+                close()
+                select('none')
+                toast('Canvas cleared. Undo to restore.')
+              }}
+            >
+              <Trash2 />
+              Clear both canvases
+            </button>
+          </Dialog>
+        )}
+        {modal === 'guide' && (
+          <Dialog title="Teaching with Slate" close={close}>
+            <p>
+              Drag a block onto the model to insert a value, or into Class notes to create a separate
+              object. Select an object to edit, duplicate or remove it. Drag the corner handle to
+              resize.
+            </p>
+            <p>
+              Drag the empty model area to orbit in 3D. Drag blocks sideways to reorder. Use Hand to pan
+              and the wheel or zoom buttons to scale either view.
+            </p>
+            <p>
+              Press Space to play or pause. Use ← and → to step. Writing over the model pauses playback.
+              Apply result commits the final values.
+            </p>
+            <p>
+              Code in Class notes shows the selected Python function body. The arrow follows playback.
+              Use the divider to reveal more lines. Hide code for extra writing space, or switch to key
+              steps in Settings. Writing over code pauses playback.
+            </p>
+            <p>
+              In linear search, lavender blocks have been visited, orange marks the current comparison
+              and green marks a match. Example memory addresses start at 0x1000 with four bytes per
+              integer.
+            </p>
+            <p>
+              Each topic saves locally. Use Export for a portable copy. Ctrl+Z undoes an edit,
+              Ctrl+Shift+Z redoes it. Esc exits presentation.
+            </p>
+          </Dialog>
+        )}
+        {modal === 'export' && (
+          <Dialog title="Export & import" close={close}>
+            <p>Capture the visible board or save all courses and notes as a teaching session.</p>
+            {[false, true].map((pdf) => (
+              <button
+                key={String(pdf)}
+                className="option"
+                onClick={async () => {
+                  close()
+                  select('none')
+                  try {
+                    await exportBoard(s, pdf)
+                  } catch {
+                    toast('Could not export the board.')
+                  }
+                }}
+              >
+                {pdf ? <FileText /> : <FileImage />}Export board as {pdf ? 'PDF' : 'PNG'}
+              </button>
+            ))}
+            <button
+              className="option"
+              onClick={() => {
+                download(
+                  new Blob([JSON.stringify(s)], { type: 'application/json' }),
+                  'Slate-session.json',
+                )
+                close()
+              }}
+            >
+              <FileJson />
+              Export teaching session
+            </button>
+            <label className="option">
+              <Upload />
+              Import teaching session
+              <input
+                hidden
+                type="file"
+                accept=".json"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0]
+                  if (!file) return
+                  e.target.value = ''
+                  try {
+                    const next = schema.parse(JSON.parse(await file.text()))
+
+                    if (confirm('Replace all local courses and notes with this session?')) {
+                      histories.current.clear()
+                      select('none')
+                      fail(false)
+                      window.history.replaceState(
+                        null,
+                        '',
+                        next.courses[next.current[0]].units[next.current[1]].topics[next.current[2]]
+                          .model === 'Notes' && next.courses[next.current[0]].title === tmcCourse.title
+                          ? href('playground', next.current[1], next.current[2])
+                          : '#/board',
+                      )
+                      setView('playground')
+                      set(next)
+                      close()
+                    }
+                  } catch {
+                    alert('This file is not a valid Slate session.')
+                  }
+                }}
+              />
+            </label>
+          </Dialog>
+        )}
+        {(message || failed) && (
+          <div role="status" className="toast">
+            {message || 'Auto-save unavailable. Export a session before closing.'}
+          </div>
+        )}
+      </div>
+    )
+  }
 }
 createRoot(document.getElementById('root')!).render(<App />)

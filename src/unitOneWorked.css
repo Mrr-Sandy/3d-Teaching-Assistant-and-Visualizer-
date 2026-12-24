@@ -1,0 +1,98 @@
+.unit-worked nav,
+.worked-controls,
+.worked-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.7rem 0;
+}
+.unit-worked button,
+.unit-worked select,
+.unit-worked input,
+.unit-worked textarea {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #bfcaca;
+  border-radius: 0.5rem;
+  background: white;
+  padding: 0.45rem 0.7rem;
+  max-width: 100%;
+}
+.unit-worked button,
+.unit-worked summary {
+  cursor: pointer;
+}
+.unit-worked button[aria-pressed='true'] {
+  background: #e1eeeb;
+  border-color: #54827a;
+}
+.unit-worked button:disabled {
+  opacity: 0.45;
+}
+.unit-worked details {
+  margin: 0.9rem 0;
+}
+.unit-worked summary {
+  font-weight: 600;
+}
+.unit-worked textarea {
+  display: block;
+  width: 100%;
+}
+.unit-worked label {
+  display: block;
+  margin: 0.65rem 0;
+}
+.unit-worked code {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.worked-cells code {
+  padding: 0.3rem 0.55rem;
+  border: 1px solid #d2d9d6;
+  border-radius: 0.4rem;
+}
+.worked-change {
+  background: #edf5e9;
+}
+.worked-history {
+  padding-left: 1.7rem;
+}
+.worked-history li {
+  margin: 1rem 0;
+}
+.worked-history li > code {
+  display: block;
+  margin: 0.4rem 0;
+}
+.unit-worked canvas {
+  display: block;
+  width: min(100%, 260px);
+  height: 100px;
+  border: 1px dashed #67857f;
+  touch-action: none;
+  background: white;
+}
+.worked-reveal {
+  animation: worked-in 0.25s ease-out;
+}
+@keyframes worked-in {
+  from {
+    opacity: 0.3;
+    transform: translateY(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .worked-reveal {
+    animation: none;
+  }
+}
+.unit-worked select {
+  position: static;
+  inset: auto;
+  opacity: 1;
+  width: auto;
+  height: auto;
+  appearance: auto;
+  pointer-events: auto;
+}

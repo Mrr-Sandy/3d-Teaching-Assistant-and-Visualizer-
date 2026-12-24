@@ -50,7 +50,9 @@ export async function exportBoard(s: Session, pdf: boolean) {
     ctx.font = 'bold 17px Arial'
     ctx.fillText(
       section.id === 'scene'
-        ? names[board.op] + '   ' + (document.querySelector('.subtitle')?.textContent || '')
+        ? (document.querySelector('.lesson h1')?.textContent ?? names[board.op]) +
+            '   ' +
+            (document.querySelector('.subtitle')?.textContent || '')
         : 'Class notes',
       26,
       y + 32,

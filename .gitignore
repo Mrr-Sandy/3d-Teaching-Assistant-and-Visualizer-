@@ -9,3 +9,7 @@ test-results/
 playwright-report/
 .vscode/
 .local/
+
+# Private AI agent workflow
+.agent-workflow/
+/AGENTS.md

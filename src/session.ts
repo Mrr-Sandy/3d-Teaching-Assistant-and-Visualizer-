@@ -1,3 +1,4 @@
+import { definition, upgradeCourse } from './tmcCourse'
 import { z } from 'zod'
 import { linePosition } from './algorithms'
 import { initial, type Topic } from './syllabus'
@@ -20,6 +21,12 @@ const course = z.object({
               .object({
                 title: z.string(),
                 model,
+                lessonId: z
+                  .int()
+                  .nonnegative()
+                  .refine((id) => !!definition(id))
+                  .optional(),
+                unitOneTopic: z.int().min(0).max(12).optional(),
                 subtopics: z.string().array(),
                 op: op.optional(),
                 variant: z.boolean().optional(),
@@ -51,6 +58,9 @@ export type Point = [number, number]
 const view = z.object({ zoom: n.min(0.25).max(4), x: n, y: n })
 const board = z
   .object({
+    exercise: z
+      .object({ source: z.string().max(400), variant: z.string().max(32), step: id })
+      .optional(),
     a: integer.array(),
     op,
     model,
@@ -104,6 +114,7 @@ export const schema = z
       })
     )
   })
+  .transform((s) => ({ ...s, courses: s.courses.map(upgradeCourse) }))
 export type Session = z.infer<typeof schema>
 export const camera = { zoom: 1, x: 0, y: 0 }
 export const angles = { angle: 0.38, tilt: 0.32 }
