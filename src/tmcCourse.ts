@@ -26,7 +26,9 @@ export function definition(id: number) {
 export function upgradeCourse(course: Course): Course {
   const first = course.units[0]
   if (
-    (course.title !== unitOne.title && course.title !== 'TMC 203 · Data Structures') ||
+    (course.title !== unitOne.title &&
+      course.title !== 'Data Structure' &&
+      course.title !== 'TMC 203 · Data Structures') ||
     first.topics.length !== unitOne.units[0].topics.length ||
     !first.topics.every((t, i) => t.unitOneTopic === i && t.title === unitOne.units[0].topics[i].title)
   )

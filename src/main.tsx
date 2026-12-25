@@ -11,6 +11,7 @@ import {
   PanelRightOpen,
   Download,
   Grid2X2,
+  LayoutGrid,
   Upload,
   Trash2,
   CircleHelp,
@@ -24,15 +25,44 @@ import '@fontsource-variable/inter/index.css'
 import '@fontsource/caveat/latin-600.css'
 import './board.css'
 import { tmcCourse, definition } from './tmcCourse'
-import { CourseIndex, CourseTabs, readRoute, atRoute, href, type CourseView } from './coursePages'
+import {
+  BasicCourseIndex,
+  CourseIndex,
+  CourseTabs,
+  readBasicRoute,
+  readRoute,
+  atRoute,
+  basicHref,
+  href,
+  type BasicRoute,
+  type CourseView,
+} from './coursePages'
 import { TopicReading } from './TopicReading'
 import { CourseDiagram } from './CourseDiagram'
 import { UnitOneLesson, type LessonParts } from './UnitOneLesson'
 import { BubbleSortDemo } from './BubbleSortDemo'
+import { ArrayClassDemo } from './ArrayClassDemo'
+import { BasicTerminologyDemo } from './BasicTerminologyDemo'
+import { PointersDemo } from './PointersDemo'
+import { DynamicMemoryDemo } from './DynamicMemoryDemo'
+import { StackArrayDemo } from './StackArrayDemo'
+import { StackLinkedDemo } from './StackLinkedDemo'
+import { ExpressionsDemo } from './ExpressionsDemo'
+import { QueueArrayDemo } from './QueueArrayDemo'
+import { QueueLinkedDemo } from './QueueLinkedDemo'
+import { CircularQueueDemo } from './CircularQueueDemo'
+import { DequeDemo } from './DequeDemo'
+import { PriorityQueueDemo } from './PriorityQueueDemo'
+import { SinglyLinkedDemo } from './SinglyLinkedDemo'
+import { TwoWayHeaderDemo } from './TwoWayHeaderDemo'
+import { CircularLinkedDemo } from './CircularLinkedDemo'
+import { DoublyLinkedDemo } from './DoublyLinkedDemo'
+import { isArrayDemoOp } from './arrayDemoMeta'
+import { HomePage } from './HomePage'
 import { type Board, type Layer, type Session, restore, schema, storageKey, fresh } from './session'
-import { type Course, operationFrom } from './syllabus'
+import { type Course, isBasicCourse, operationFrom } from './syllabus'
 import { createSteps, graphEdges, linePosition } from './algorithms'
-import { names, modes, numbers, capacity, clamp, indexMax, type Op } from './catalog'
+import { names, modes, numbers, capacity, clamp, indexMax, type Model, type Op } from './catalog'
 import { download, exportBoard } from './files'
 import { Syllabus, Editor, Dialog, type Form } from './Dialogs'
 import { Inspector, Playback, subtitle } from './Lesson'
@@ -77,27 +107,48 @@ function load() {
   }
 }
 const initial = load()
+const isHomeHash = (hash: string) => !hash || hash === '#' || hash === '#/'
 function App() {
   const [s, set] = useState(() => {
     const route = readRoute(location.hash)
     return route ? atRoute(initial.session, route) : initial.session
   })
+  const [showHome, setShowHome] = useState(() => isHomeHash(location.hash))
   const [view, setView] = useState<CourseView>(() => readRoute(location.hash)?.view ?? 'playground')
+  const [basicRoute, setBasicRoute] = useState<BasicRoute | undefined>(() => readBasicRoute(location.hash))
   const lessonControls = useRef<LessonParts | undefined>(undefined)
   useEffect(() => {
     function sync() {
       const route = readRoute(location.hash)
+      const nextBasic = readBasicRoute(location.hash)
       run(false)
       open('')
       select('none')
       focus(false)
+      if (isHomeHash(location.hash)) {
+        setBasicRoute(undefined)
+        setShowHome(true)
+        return
+      }
       if (route) {
+        setShowHome(false)
+        setBasicRoute(undefined)
         setView(route.view)
         set((prev) => atRoute(prev, route))
         return
       }
-      if (!location.hash || location.hash === '#/board') {
+      if (nextBasic) {
+        setShowHome(false)
+        setBasicRoute(nextBasic)
+        return
+      }
+      if (location.hash === '#/board') {
+        setShowHome(false)
+        setBasicRoute(undefined)
         set((prev) => {
+          const curTopic = prev.courses[prev.current[0]]?.units[prev.current[1]]?.topics[prev.current[2]]
+          if (curTopic && curTopic.unitOneTopic === undefined && curTopic.lessonId === undefined)
+            return prev
           const course = prev.courses[0]
           const current: Session['current'] = [0, 0, 0]
           return {
@@ -132,6 +183,21 @@ function App() {
   const [playing, run] = useState(false),
     [speed, setSpeed] = useState(1)
   const [bubbleDemo, setBubbleDemo] = useState(true)
+  const [basicTermsDemo, setBasicTermsDemo] = useState(true)
+  const [pointersDemo, setPointersDemo] = useState(true)
+  const [unitOnePart, setUnitOnePart] = useState<'pointers' | 'dma'>('pointers')
+  const [stackArrayDemo, setStackArrayDemo] = useState(true)
+  const [stackLinkedDemo, setStackLinkedDemo] = useState(true)
+  const [expressionsDemo, setExpressionsDemo] = useState(true)
+  const [queueArrayDemo, setQueueArrayDemo] = useState(true)
+  const [queuePart, setQueuePart] = useState<'array' | 'linked'>('array')
+  const [circularQueueDemo, setCircularQueueDemo] = useState(true)
+  const [dequeDemo, setDequeDemo] = useState(true)
+  const [priorityQueueDemo, setPriorityQueueDemo] = useState(true)
+  const [singlyLinkedDemo, setSinglyLinkedDemo] = useState(true)
+  const [twoWayHeaderDemo, setTwoWayHeaderDemo] = useState(true)
+  const [circularLinkedDemo, setCircularLinkedDemo] = useState(true)
+  const [doublyLinkedDemo, setDoublyLinkedDemo] = useState(true)
   const [elementsOpen, setElementsOpen] = useState(true)
   const [blankBoard, setBlankBoard] = useState(false)
   useEffect(() => {
@@ -264,7 +330,10 @@ function App() {
       const next = href('playground', current[1], current[2])
       if (location.hash !== next) historyURL(next)
       setView('playground')
-    } else if (location.hash.startsWith('#/data-structure')) historyURL('#/board')
+    } else if (location.hash !== '#/board') historyURL('#/board')
+    setShowHome(false)
+    setBasicRoute(undefined)
+    setBlankBoard(false)
     select('none')
     const [i, j, l] = current,
       id = current.join('.')
@@ -491,6 +560,22 @@ function App() {
         setTools({ ...tools, tool: 'Select' })
       }
       if (playground) {
+        if (
+          (topic.unitOneTopic === 0 && basicTermsDemo) ||
+          (topic.unitOneTopic === 1 && pointersDemo) ||
+          (topic.unitOneTopic === 2 && stackArrayDemo) ||
+          (topic.unitOneTopic === 3 && stackLinkedDemo) ||
+          (topic.unitOneTopic === 4 && expressionsDemo) ||
+          (topic.unitOneTopic === 5 && queueArrayDemo) ||
+          (topic.unitOneTopic === 6 && circularQueueDemo) ||
+          (topic.unitOneTopic === 7 && dequeDemo) ||
+          (topic.unitOneTopic === 8 && priorityQueueDemo) ||
+          (topic.unitOneTopic === 9 && singlyLinkedDemo) ||
+          (topic.unitOneTopic === 10 && twoWayHeaderDemo) ||
+          (topic.unitOneTopic === 11 && circularLinkedDemo) ||
+          (topic.unitOneTopic === 12 && doublyLinkedDemo)
+        )
+          return
         if (e.code === 'Space') {
           e.preventDefault()
           lessonControls.current?.toggle()
@@ -522,15 +607,158 @@ function App() {
     </label>
   )
   useEffect(() => {
-    if (isCourse)
+    if (showHome) document.title = 'Slate · 3D Teaching Assistant'
+    else if (basicRoute)
+      document.title =
+        (basicRoute.view === 'subject'
+          ? 'Basic DSA'
+          : `Unit ${basicRoute.u + 1} · Basic DSA`) + ' · Slate'
+    else if (isCourse)
       document.title =
         (view === 'subject'
-          ? 'Data Structure'
+          ? 'Advanced DSA'
           : view === 'unit'
             ? unit.title
             : topic.title + (view === 'playground' ? ' · Playground' : '')) + ' · Slate'
     else document.title = 'Slate'
-  }, [isCourse, unit.title, topic.title, view])
+  }, [showHome, basicRoute, isCourse, unit.title, topic.title, view])
+  function openResumeBoard() {
+    setShowHome(false)
+    setBasicRoute(undefined)
+    setBlankBoard(false)
+    if (isCourse) {
+      const next = href('playground', u, t)
+      if (location.hash !== next) historyURL(next)
+      setView('playground')
+    } else if (location.hash !== '#/board') {
+      historyURL('#/board')
+    }
+  }
+  function openBlankBoard() {
+    setShowHome(false)
+    setBasicRoute(undefined)
+    setBlankBoard(true)
+    setTools((prev) => ({ ...prev, tool: 'Pen' }))
+    if (location.hash !== '#/board') historyURL('#/board')
+  }
+  function openQuickDemo(targetModel: Model, targetOp: Op) {
+    stop()
+    close()
+    select('none')
+    const idx = s.courses.findIndex(isBasicCourse)
+    const ci = idx >= 0 ? idx : 0
+    const targetCourse = s.courses[ci]
+    let ui = 0
+    let ti = 0
+    let found = false
+    for (let i = 0; i < targetCourse.units.length && !found; i++) {
+      const topics = targetCourse.units[i].topics
+      const preferred =
+        targetModel === 'Arrays' && (targetOp === 'search' || targetOp === 'binary')
+          ? 'Searching'
+          : targetModel === 'Arrays' && ['bubble', 'selection', 'insertion'].includes(targetOp)
+            ? 'Sorting'
+            : undefined
+      const match = topics.findIndex((item) =>
+        preferred ? item.model === targetModel && item.title === preferred : item.model === targetModel,
+      )
+      const fallback = topics.findIndex((item) => item.model === targetModel)
+      if (match >= 0 || fallback >= 0) {
+        ui = i
+        ti = match >= 0 ? match : fallback
+        found = true
+      }
+    }
+    const nextCurrent: Session['current'] = [ci, ui, ti]
+    const id = nextCurrent.join('.')
+    set((prev) => {
+      const targetTopic = prev.courses[ci].units[ui].topics[ti]
+      const base = prev.boards[id] ?? fresh(targetTopic)
+      return {
+        ...prev,
+        current: nextCurrent,
+        boards: {
+          ...prev.boards,
+          [id]: { ...base, op: targetOp, pos: 0, enabled: true },
+        },
+      }
+    })
+    setShowHome(false)
+    setBasicRoute(undefined)
+    setBlankBoard(false)
+    if (location.hash !== '#/board') historyURL('#/board')
+  }
+  const basicIndex = s.courses.findIndex(isBasicCourse)
+  if (showHome) {
+    return (
+      <>
+        <HomePage
+          courses={s.courses}
+          onOpenBoard={openResumeBoard}
+          onBlankBoard={openBlankBoard}
+          onQuickDemo={openQuickDemo}
+          onOpenCourse={(idx) => go([idx, 0, 0])}
+          onImportSyllabus={() => ask('syllabus')}
+          onExportImport={() => ask('export')}
+        />
+        {modal === 'syllabus' && <Syllabus save={addCourse} close={close} />}
+        {modal === 'export' && (
+          <Dialog title="Teaching session" close={close}>
+            <p>Export a portable JSON backup or import a saved classroom session.</p>
+            <button
+              className="option"
+              onClick={() => {
+                download(
+                  new Blob([JSON.stringify(s)], { type: 'application/json' }),
+                  'Slate-session.json',
+                )
+                close()
+              }}
+            >
+              <FileJson />
+              Export teaching session
+            </button>
+            <label className="option">
+              <Upload />
+              Import teaching session
+              <input
+                hidden
+                type="file"
+                accept=".json"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0]
+                  if (!file) return
+                  e.target.value = ''
+                  try {
+                    const next = schema.parse(JSON.parse(await file.text()))
+                    if (confirm('Replace all local courses and notes with this session?')) {
+                      histories.current.clear()
+                      select('none')
+                      fail(false)
+                      set(next)
+                      close()
+                    }
+                  } catch {
+                    alert('This file is not a valid Slate session.')
+                  }
+                }}
+              />
+            </label>
+          </Dialog>
+        )}
+      </>
+    )
+  }
+  if (basicRoute && basicIndex >= 0) {
+    return (
+      <BasicCourseIndex
+        course={s.courses[basicIndex]}
+        view={basicRoute.view}
+        u={basicRoute.u}
+        openTopic={(unitIdx, topicIdx) => go([basicIndex, unitIdx, topicIdx])}
+      />
+    )
+  }
   if (isCourse && (view === 'subject' || view === 'unit')) return <CourseIndex view={view} u={u} />
   if (isCourse && view === 'lesson') return <TopicReading u={u} t={t} />
   if (playground)
@@ -551,7 +779,61 @@ function App() {
   return workspace()
   function workspace(lesson?: LessonParts) {
     const isBubble = (!!lesson && topic.lessonId === 304) || (!lesson && b.op === 'bubble')
+    const isBasicTerms = !!lesson && topic.unitOneTopic === 0
+    const isPointers = !!lesson && topic.unitOneTopic === 1
+    const isStackArray = !!lesson && topic.unitOneTopic === 2
+    const isStackLinked = !!lesson && topic.unitOneTopic === 3
+    const isExpressions = !!lesson && topic.unitOneTopic === 4
+    const isQueueArray = !!lesson && topic.unitOneTopic === 5
+    const isCircularQueue = !!lesson && topic.unitOneTopic === 6
+    const isDeque = !!lesson && topic.unitOneTopic === 7
+    const isPriorityQueue = !!lesson && topic.unitOneTopic === 8
+    const isSinglyLinked = !!lesson && topic.unitOneTopic === 9
+    const isTwoWayHeader = !!lesson && topic.unitOneTopic === 10
+    const isCircularLinked = !!lesson && topic.unitOneTopic === 11
+    const isDoublyLinked = !!lesson && topic.unitOneTopic === 12
     const showBubbleDemo = isBubble && bubbleDemo && (!!lesson || b.enabled)
+    const showArrayDemo = !isBubble && !lesson && b.enabled && b.model === 'Arrays' && isArrayDemoOp(b.op)
+    const showBasicTermsDemo = isBasicTerms && basicTermsDemo
+    const showPointersDemo = isPointers && pointersDemo
+    const showStackArrayDemo = isStackArray && stackArrayDemo
+    const showStackLinkedDemo = isStackLinked && stackLinkedDemo
+    const showExpressionsDemo = isExpressions && expressionsDemo
+    const showQueueArrayDemo = isQueueArray && queueArrayDemo
+    const showCircularQueueDemo = isCircularQueue && circularQueueDemo
+    const showDequeDemo = isDeque && dequeDemo
+    const showPriorityQueueDemo = isPriorityQueue && priorityQueueDemo
+    const showSinglyLinkedDemo = isSinglyLinked && singlyLinkedDemo
+    const showTwoWayHeaderDemo = isTwoWayHeader && twoWayHeaderDemo
+    const showCircularLinkedDemo = isCircularLinked && circularLinkedDemo
+    const showDoublyLinkedDemo = isDoublyLinked && doublyLinkedDemo
+    const toggleDemoFullscreen = () => {
+      if (present) {
+        focus(false)
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+      } else {
+        focus(true)
+        document.documentElement
+          .requestFullscreen()
+          .catch(() => toast('Presentation is active in this window.'))
+      }
+    }
+    const showAnyDemo =
+      showBubbleDemo ||
+      showArrayDemo ||
+      showBasicTermsDemo ||
+      showPointersDemo ||
+      showStackArrayDemo ||
+      showStackLinkedDemo ||
+      showExpressionsDemo ||
+      showQueueArrayDemo ||
+      showCircularQueueDemo ||
+      showDequeDemo ||
+      showPriorityQueueDemo ||
+      showSinglyLinkedDemo ||
+      showTwoWayHeaderDemo ||
+      showCircularLinkedDemo ||
+      showDoublyLinkedDemo
     const currentSequence = lesson?.frame?.cells[0]
     const lessonItems =
       lesson?.values && currentSequence && /^-?\d+(?: → -?\d+)*$/.test(currentSequence)
@@ -560,17 +842,10 @@ function App() {
     return (
       <div className={'app' + (present ? ' presenting' : '') + (lesson ? ' course-playground' : '')}>
         <header>
-          {isCourse ? (
-            <a className="brand course-home" href={href('subject')} title="Subject overview">
-              <img src="/slate.svg" alt="" />
-              Slate
-            </a>
-          ) : (
-            <div className="brand">
-              <img src="/slate.svg" alt="" />
-              Slate
-            </div>
-          )}
+          <a className="brand course-home" href="#/" title="Slate home">
+            <img src="/slate.svg" alt="" />
+            Slate
+          </a>
           <div className="crumb">
             <Selector
               label="Subject"
@@ -581,7 +856,9 @@ function App() {
                   ? (location.hash = href('subject'))
                   : i < 0
                     ? ask('syllabus')
-                    : go([i, 0, 0])
+                    : isBasicCourse(s.courses[i])
+                      ? (location.hash = basicHref('subject'))
+                      : go([i, 0, 0])
               }
             />
             <ChevronRight />
@@ -600,6 +877,12 @@ function App() {
             />
           </div>
           <div className="spacer" />
+          {!isCourse && isBasicCourse(course) && (
+            <a className="course-units-link" href={basicHref('subject')} title="Browse Basic DSA units">
+              <LayoutGrid />
+              <span>Units</span>
+            </a>
+          )}
           {isCourse && <CourseTabs u={u} t={t} view={view} />}
           <div className="history">
             <History {...history} />
@@ -703,7 +986,7 @@ function App() {
               className={[
                 s.grid && 'dotted',
                 lesson && 'lesson-workspace',
-                showBubbleDemo && 'has-bs-demo',
+                showAnyDemo && 'has-bs-demo',
                 blankBoard && 'is-blank-board',
                 ['Select', 'Move', 'Hand'].includes(tools.tool) ? 'model-active' : 'notes-active',
               ]
@@ -714,7 +997,7 @@ function App() {
               {blankBoard && (
                 <div className="blank-board-surface dotted" aria-label="Blank dotted board" />
               )}
-              {(showBubbleDemo || blankBoard) && (
+              {(showAnyDemo || blankBoard) && (
                 <button
                   className="blank-board-btn"
                   aria-pressed={blankBoard}
@@ -776,6 +1059,353 @@ function App() {
                   />
                 )
               })()}
+              {showArrayDemo && (
+                <ArrayClassDemo
+                  board={b}
+                  onNumbersChange={(nums) => change({ a: nums, pos: 0 })}
+                  isFullscreen={present}
+                  onToggleFullscreen={() => {
+                    if (present) {
+                      focus(false)
+                      if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+                    } else {
+                      focus(true)
+                      document.documentElement
+                        .requestFullscreen()
+                        .catch(() => toast('Presentation is active in this window.'))
+                    }
+                  }}
+                />
+              )}
+              {showPointersDemo && unitOnePart === 'pointers' && (
+                <PointersDemo
+                  isFullscreen={present}
+                  onToggleFullscreen={() => {
+                    if (present) {
+                      focus(false)
+                      if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+                    } else {
+                      focus(true)
+                      document.documentElement
+                        .requestFullscreen()
+                        .catch(() => toast('Presentation is active in this window.'))
+                    }
+                  }}
+                  onSwitchToClassic={() => setPointersDemo(false)}
+                  onSwitchPart={setUnitOnePart}
+                />
+              )}
+              {showPointersDemo && unitOnePart === 'dma' && (
+                <DynamicMemoryDemo
+                  isFullscreen={present}
+                  onToggleFullscreen={() => {
+                    if (present) {
+                      focus(false)
+                      if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+                    } else {
+                      focus(true)
+                      document.documentElement
+                        .requestFullscreen()
+                        .catch(() => toast('Presentation is active in this window.'))
+                    }
+                  }}
+                  onSwitchToClassic={() => setPointersDemo(false)}
+                  onSwitchPart={setUnitOnePart}
+                />
+              )}
+              {isPointers && !pointersDemo && (
+                <div className="bs-mode-toggle" role="group" aria-label="Pointers view">
+                  <button aria-pressed="false" onClick={() => setPointersDemo(true)}>
+                    Class demo
+                  </button>
+                  <button aria-pressed="true" onClick={() => setPointersDemo(false)}>
+                    3D board
+                  </button>
+                </div>
+              )}
+              {showStackArrayDemo && (
+                <StackArrayDemo
+                  isFullscreen={present}
+                  onToggleFullscreen={() => {
+                    if (present) {
+                      focus(false)
+                      if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+                    } else {
+                      focus(true)
+                      document.documentElement
+                        .requestFullscreen()
+                        .catch(() => toast('Presentation is active in this window.'))
+                    }
+                  }}
+                  onSwitchToClassic={() => setStackArrayDemo(false)}
+                />
+              )}
+              {isStackArray && !stackArrayDemo && (
+                <div className="bs-mode-toggle" role="group" aria-label="Stack using array view">
+                  <button aria-pressed="false" onClick={() => setStackArrayDemo(true)}>
+                    Class demo
+                  </button>
+                  <button aria-pressed="true" onClick={() => setStackArrayDemo(false)}>
+                    3D board
+                  </button>
+                </div>
+              )}
+              {showStackLinkedDemo && (
+                <StackLinkedDemo
+                  isFullscreen={present}
+                  onToggleFullscreen={() => {
+                    if (present) {
+                      focus(false)
+                      if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+                    } else {
+                      focus(true)
+                      document.documentElement
+                        .requestFullscreen()
+                        .catch(() => toast('Presentation is active in this window.'))
+                    }
+                  }}
+                  onSwitchToClassic={() => setStackLinkedDemo(false)}
+                />
+              )}
+              {isStackLinked && !stackLinkedDemo && (
+                <div className="bs-mode-toggle" role="group" aria-label="Stack using linked list view">
+                  <button aria-pressed="false" onClick={() => setStackLinkedDemo(true)}>
+                    Class demo
+                  </button>
+                  <button aria-pressed="true" onClick={() => setStackLinkedDemo(false)}>
+                    3D board
+                  </button>
+                </div>
+              )}
+              {showExpressionsDemo && (
+                <ExpressionsDemo
+                  isFullscreen={present}
+                  onToggleFullscreen={() => {
+                    if (present) {
+                      focus(false)
+                      if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+                    } else {
+                      focus(true)
+                      document.documentElement
+                        .requestFullscreen()
+                        .catch(() => toast('Presentation is active in this window.'))
+                    }
+                  }}
+                  onSwitchToClassic={() => setExpressionsDemo(false)}
+                />
+              )}
+              {isExpressions && !expressionsDemo && (
+                <div className="bs-mode-toggle" role="group" aria-label="Infix, prefix and postfix view">
+                  <button aria-pressed="false" onClick={() => setExpressionsDemo(true)}>
+                    Class demo
+                  </button>
+                  <button aria-pressed="true" onClick={() => setExpressionsDemo(false)}>
+                    3D board
+                  </button>
+                </div>
+              )}
+              {showQueueArrayDemo &&
+                (queuePart === 'array' ? (
+                  <QueueArrayDemo
+                    isFullscreen={present}
+                    onToggleFullscreen={() => {
+                      if (present) {
+                        focus(false)
+                        if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+                      } else {
+                        focus(true)
+                        document.documentElement
+                          .requestFullscreen()
+                          .catch(() => toast('Presentation is active in this window.'))
+                      }
+                    }}
+                    onSwitchToClassic={() => setQueueArrayDemo(false)}
+                    onSwitchPart={setQueuePart}
+                  />
+                ) : (
+                  <QueueLinkedDemo
+                    isFullscreen={present}
+                    onToggleFullscreen={() => {
+                      if (present) {
+                        focus(false)
+                        if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+                      } else {
+                        focus(true)
+                        document.documentElement
+                          .requestFullscreen()
+                          .catch(() => toast('Presentation is active in this window.'))
+                      }
+                    }}
+                    onSwitchToClassic={() => setQueueArrayDemo(false)}
+                    onSwitchPart={setQueuePart}
+                  />
+                ))}
+              {isQueueArray && !queueArrayDemo && (
+                <div className="bs-mode-toggle" role="group" aria-label="Queue using array view">
+                  <button aria-pressed="false" onClick={() => setQueueArrayDemo(true)}>
+                    Class demo
+                  </button>
+                  <button aria-pressed="true" onClick={() => setQueueArrayDemo(false)}>
+                    3D board
+                  </button>
+                </div>
+              )}
+              {showCircularQueueDemo && (
+                <CircularQueueDemo
+                  isFullscreen={present}
+                  onToggleFullscreen={() => {
+                    if (present) {
+                      focus(false)
+                      if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+                    } else {
+                      focus(true)
+                      document.documentElement
+                        .requestFullscreen()
+                        .catch(() => toast('Presentation is active in this window.'))
+                    }
+                  }}
+                  onSwitchToClassic={() => setCircularQueueDemo(false)}
+                />
+              )}
+              {isCircularQueue && !circularQueueDemo && (
+                <div className="bs-mode-toggle" role="group" aria-label="Circular queue view">
+                  <button aria-pressed="false" onClick={() => setCircularQueueDemo(true)}>
+                    Class demo
+                  </button>
+                  <button aria-pressed="true" onClick={() => setCircularQueueDemo(false)}>
+                    3D board
+                  </button>
+                </div>
+              )}
+              {showDequeDemo && (
+                <DequeDemo
+                  isFullscreen={present}
+                  onToggleFullscreen={toggleDemoFullscreen}
+                  onSwitchToClassic={() => setDequeDemo(false)}
+                />
+              )}
+              {isDeque && !dequeDemo && (
+                <div className="bs-mode-toggle" role="group" aria-label="D-queue view">
+                  <button aria-pressed="false" onClick={() => setDequeDemo(true)}>
+                    Class demo
+                  </button>
+                  <button aria-pressed="true" onClick={() => setDequeDemo(false)}>
+                    3D board
+                  </button>
+                </div>
+              )}
+              {showPriorityQueueDemo && (
+                <PriorityQueueDemo
+                  isFullscreen={present}
+                  onToggleFullscreen={toggleDemoFullscreen}
+                  onSwitchToClassic={() => setPriorityQueueDemo(false)}
+                />
+              )}
+              {isPriorityQueue && !priorityQueueDemo && (
+                <div className="bs-mode-toggle" role="group" aria-label="Priority queue view">
+                  <button aria-pressed="false" onClick={() => setPriorityQueueDemo(true)}>
+                    Class demo
+                  </button>
+                  <button aria-pressed="true" onClick={() => setPriorityQueueDemo(false)}>
+                    3D board
+                  </button>
+                </div>
+              )}
+              {showSinglyLinkedDemo && (
+                <SinglyLinkedDemo
+                  isFullscreen={present}
+                  onToggleFullscreen={toggleDemoFullscreen}
+                  onSwitchToClassic={() => setSinglyLinkedDemo(false)}
+                />
+              )}
+              {isSinglyLinked && !singlyLinkedDemo && (
+                <div className="bs-mode-toggle" role="group" aria-label="Singly linked list view">
+                  <button aria-pressed="false" onClick={() => setSinglyLinkedDemo(true)}>
+                    Class demo
+                  </button>
+                  <button aria-pressed="true" onClick={() => setSinglyLinkedDemo(false)}>
+                    3D board
+                  </button>
+                </div>
+              )}
+              {showTwoWayHeaderDemo && (
+                <TwoWayHeaderDemo
+                  isFullscreen={present}
+                  onToggleFullscreen={toggleDemoFullscreen}
+                  onSwitchToClassic={() => setTwoWayHeaderDemo(false)}
+                />
+              )}
+              {isTwoWayHeader && !twoWayHeaderDemo && (
+                <div className="bs-mode-toggle" role="group" aria-label="Two-way header list view">
+                  <button aria-pressed="false" onClick={() => setTwoWayHeaderDemo(true)}>
+                    Class demo
+                  </button>
+                  <button aria-pressed="true" onClick={() => setTwoWayHeaderDemo(false)}>
+                    3D board
+                  </button>
+                </div>
+              )}
+              {showCircularLinkedDemo && (
+                <CircularLinkedDemo
+                  isFullscreen={present}
+                  onToggleFullscreen={toggleDemoFullscreen}
+                  onSwitchToClassic={() => setCircularLinkedDemo(false)}
+                />
+              )}
+              {isCircularLinked && !circularLinkedDemo && (
+                <div className="bs-mode-toggle" role="group" aria-label="Circular linked list view">
+                  <button aria-pressed="false" onClick={() => setCircularLinkedDemo(true)}>
+                    Class demo
+                  </button>
+                  <button aria-pressed="true" onClick={() => setCircularLinkedDemo(false)}>
+                    3D board
+                  </button>
+                </div>
+              )}
+              {showDoublyLinkedDemo && (
+                <DoublyLinkedDemo
+                  isFullscreen={present}
+                  onToggleFullscreen={toggleDemoFullscreen}
+                  onSwitchToClassic={() => setDoublyLinkedDemo(false)}
+                />
+              )}
+              {isDoublyLinked && !doublyLinkedDemo && (
+                <div className="bs-mode-toggle" role="group" aria-label="Doubly linked list view">
+                  <button aria-pressed="false" onClick={() => setDoublyLinkedDemo(true)}>
+                    Class demo
+                  </button>
+                  <button aria-pressed="true" onClick={() => setDoublyLinkedDemo(false)}>
+                    3D board
+                  </button>
+                </div>
+              )}
+              {showBasicTermsDemo && (
+                <BasicTerminologyDemo
+                  isFullscreen={present}
+                  onToggleFullscreen={() => {
+                    if (present) {
+                      focus(false)
+                      if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+                    } else {
+                      focus(true)
+                      document.documentElement
+                        .requestFullscreen()
+                        .catch(() => toast('Presentation is active in this window.'))
+                    }
+                  }}
+                  onSwitchToClassic={() => setBasicTermsDemo(false)}
+                />
+              )}
+              {isBasicTerms && !basicTermsDemo && (
+                <div className="bs-mode-toggle" role="group" aria-label="Basic terminology view">
+                  <button aria-pressed="false" onClick={() => setBasicTermsDemo(true)}>
+                    Class demo
+                  </button>
+                  <button aria-pressed="true" onClick={() => setBasicTermsDemo(false)}>
+                    3D board
+                  </button>
+                </div>
+              )}
               {isBubble && !bubbleDemo && (!!lesson || b.enabled) && (
                 <div className="bs-mode-toggle" role="group" aria-label="Bubble sort view">
                   <button aria-pressed="false" onClick={() => setBubbleDemo(true)}>

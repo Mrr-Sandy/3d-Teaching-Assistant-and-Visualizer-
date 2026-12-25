@@ -116,7 +116,44 @@ export const extract: Extractor = (text) => {
   if (!units.length) throw Error('No topics found. Add a unit and topic to the outline.')
   return { title, units }
 }
-export const initial: Course = { ...extract(example), title: 'DSA' }
+export const basicUnitNames = [
+  'Arrays, searching & sorting',
+  'Linked lists, stacks & queues',
+  'Trees & graphs',
+  'Coming soon',
+  'Coming soon',
+]
+const baseBasic = extract(example)
+export const initial: Course = {
+  title: 'Basic DSA',
+  units: [
+    ...baseBasic.units,
+    { title: 'Unit 4', topics: [{ title: 'Coming soon', model: 'Notes', subtopics: [] }] },
+    { title: 'Unit 5', topics: [{ title: 'Coming soon', model: 'Notes', subtopics: [] }] },
+  ],
+}
+export function isBasicCourse(course: Course) {
+  return (
+    course.title === 'Basic DSA' ||
+    (course.title === 'DSA' &&
+      !!course.units[0]?.topics.some((t) => t.title === 'Arrays' && t.model === 'Arrays'))
+  )
+}
+export function upgradeBasicCourse(course: Course): Course {
+  if (!isBasicCourse(course)) return course
+  const isLegacy = course.title === 'DSA'
+  const needsUnits =
+    course.units.length === 3 &&
+    course.units[0]?.title === 'Unit 1' &&
+    course.units[1]?.title === 'Unit 2' &&
+    course.units[2]?.title === 'Unit 3'
+  if (!isLegacy && !needsUnits) return course
+  return {
+    ...course,
+    title: 'Basic DSA',
+    units: needsUnits ? [...course.units, ...initial.units.slice(3)] : course.units,
+  }
+}
 export const operationFrom = (s: string) =>
   alias[s] ||
   (Object.entries(names).find(([, n]) => n.toLowerCase() === s.toLowerCase())?.[0] as Op | undefined)

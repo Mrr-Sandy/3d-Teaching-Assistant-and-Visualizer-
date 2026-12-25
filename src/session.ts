@@ -1,7 +1,7 @@
 import { definition, upgradeCourse } from './tmcCourse'
 import { z } from 'zod'
 import { linePosition } from './algorithms'
-import { initial, type Topic } from './syllabus'
+import { initial, upgradeBasicCourse, type Topic } from './syllabus'
 import { capacity, modes, models, names, type Op } from './catalog'
 
 const n = z.number(),
@@ -114,7 +114,10 @@ export const schema = z
       })
     )
   })
-  .transform((s) => ({ ...s, courses: s.courses.map(upgradeCourse) }))
+  .transform((s) => ({
+    ...s,
+    courses: s.courses.map((c) => upgradeBasicCourse(upgradeCourse(c))),
+  }))
 export type Session = z.infer<typeof schema>
 export const camera = { zoom: 1, x: 0, y: 0 }
 export const angles = { angle: 0.38, tilt: 0.32 }

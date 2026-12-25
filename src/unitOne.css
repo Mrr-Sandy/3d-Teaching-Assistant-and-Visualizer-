@@ -405,3 +405,37 @@
 .course-playground [data-course-block]:focus-visible {
   outline: 2px solid #5478ce;
 }
+.unit-entry.is-placeholder {
+  opacity: 0.7;
+}
+.unit-entry.is-placeholder h3 {
+  color: var(--sub);
+  font-weight: 560;
+}
+.course-bar .open-board-link,
+.course-units-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  background: #f5f7f6;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.course-bar .open-board-link:hover,
+.course-units-link:hover {
+  background: #dbe8fb;
+  border-color: #1a5cbf;
+  color: #1a5cbf;
+}
+.course-bar .open-board-link svg,
+.course-units-link svg {
+  width: 15px;
+  height: 15px;
+}

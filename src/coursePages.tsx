@@ -2,6 +2,7 @@ import { ArrowRight, BookOpen, ChevronRight, LayoutGrid, Layers, PencilRuler } f
 import { Art } from './tools'
 import { Block } from './Model'
 import { tmcCourse } from './tmcCourse'
+import { basicUnitNames, type Course } from './syllabus'
 import type { Session } from './session'
 import { fresh } from './session'
 export const unitNames = [
@@ -12,6 +13,18 @@ export const unitNames = [
   'Files & indexes',
 ]
 const icons = ['Stack', 'Tree', 'Array', 'Address', 'Label']
+const basicIcons = ['Array', 'List', 'Tree', 'Label', 'Variable']
+export type BasicRoute = { view: 'subject' | 'unit'; u: number }
+export function basicHref(view: 'subject' | 'unit', u = 0) {
+  return view === 'subject' ? '#/basic-dsa' : '#/basic-dsa/unit-' + (u + 1)
+}
+export function readBasicRoute(hash: string): BasicRoute | undefined {
+  const m = /^#\/basic-dsa(?:\/unit-(\d+))?\/?$/.exec(hash)
+  if (!m) return undefined
+  const u = m[1] ? Number(m[1]) - 1 : 0
+  if (u < 0 || u > 4) return undefined
+  return { view: m[1] ? 'unit' : 'subject', u }
+}
 export type CourseView = 'subject' | 'unit' | 'lesson' | 'playground' | 'notes'
 export function href(view: CourseView, u = 0, t = 0) {
   const base = '#/data-structure'
@@ -64,12 +77,12 @@ export function CourseBar({
 }) {
   return (
     <header className="course-bar">
-      <a className="brand" href="#/board" aria-label="Slate board">
+      <a className="brand" href="#/" aria-label="Slate home">
         <img src="/slate.svg" alt="" />
         Slate
       </a>
       <div className="course-crumb">
-        <a href={href('subject')}>Data Structure</a>
+        <a href={href('subject')}>Advanced DSA</a>
         {view !== 'subject' && (
           <>
             <ChevronRight />
@@ -127,7 +140,7 @@ export function CourseIndex({ view, u }: { view: 'subject' | 'unit'; u: number }
           <div className="course-intro dotted">
             <div>
               <span className="course-kicker">{home ? 'Subject' : 'Unit ' + (u + 1)}</span>
-              <h1>{home ? 'Data Structure' : unitNames[u]}</h1>
+              <h1>{home ? 'Advanced DSA' : unitNames[u]}</h1>
               <p>{home ? '5 units · 58 topics' : units[u].topics.length + ' topics'}</p>
             </div>
             <Cover unit={home ? undefined : u} />
@@ -185,6 +198,119 @@ export function CourseTabs({ u, t, view }: { u: number; t: number; view: CourseV
           {name}
         </a>
       ))}
+    </div>
+  )
+}
+export function BasicCourseIndex({
+  course,
+  view,
+  u,
+  openTopic,
+}: {
+  course: Course
+  view: 'subject' | 'unit'
+  u: number
+  openTopic: (u: number, t: number) => void
+}) {
+  const home = view === 'subject'
+  const units = course.units
+  const safeU = Math.min(Math.max(0, u), units.length - 1)
+  const isPlaceholder = (unit: Course['units'][number]) =>
+    unit.topics.length === 1 && unit.topics[0].model === 'Notes' && unit.topics[0].title === 'Coming soon'
+  const activeUnits = units.filter((unit) => !isPlaceholder(unit))
+  const coreTopics = activeUnits.reduce((sum, unit) => sum + unit.topics.length, 0)
+  return (
+    <div className="app course-index">
+      <header className="course-bar">
+        <a className="brand" href="#/" aria-label="Slate home">
+          <img src="/slate.svg" alt="" />
+          Slate
+        </a>
+        <div className="course-crumb">
+          <a href={basicHref('subject')}>Basic DSA</a>
+          {!home && (
+            <>
+              <ChevronRight />
+              <a href={basicHref('unit', safeU)}>{units[safeU].title}</a>
+            </>
+          )}
+        </div>
+        <div className="spacer" />
+        <a className="open-board-link" href="#/board">
+          <PencilRuler />
+          <span>Open board</span>
+        </a>
+      </header>
+      <div className="course-scroll">
+        <div className="course-shell">
+          <div className="course-intro dotted">
+            <div>
+              <span className="course-kicker">{home ? 'Subject' : units[safeU].title}</span>
+              <h1>{home ? 'Basic DSA' : basicUnitNames[safeU] ?? units[safeU].title}</h1>
+              <p>
+                {home
+                  ? `${units.length} units · ${activeUnits.length} active · ${coreTopics} topics`
+                  : isPlaceholder(units[safeU])
+                    ? 'Notes board placeholder'
+                    : `${units[safeU].topics.length} topics`}
+              </p>
+            </div>
+            <Cover unit={home ? undefined : safeU} />
+          </div>
+          <div className="course-list-title">
+            {home ? <LayoutGrid /> : <BookOpen />}
+            <h2>{home ? 'Units' : 'Topics'}</h2>
+          </div>
+          <div className={home ? 'unit-directory' : 'topic-directory'}>
+            {home
+              ? units.map((unit, i) => {
+                  const placeholder = isPlaceholder(unit)
+                  return (
+                    <a
+                      className={'unit-entry' + (placeholder ? ' is-placeholder' : '')}
+                      key={i}
+                      href={basicHref('unit', i)}
+                    >
+                      <Art type={basicIcons[i] ?? 'Label'} />
+                      <div>
+                        <small>
+                          {unit.title} · {placeholder ? 'Placeholder' : unit.topics.length + ' topics'}
+                        </small>
+                        <h3>{basicUnitNames[i] ?? unit.title}</h3>
+                      </div>
+                      <ArrowRight />
+                    </a>
+                  )
+                })
+              : units[safeU].topics.map((topic, i) => (
+                  <div className="topic-entry" key={i}>
+                    <a
+                      href="#/board"
+                      onClick={(e) => {
+                        e.preventDefault()
+                        openTopic(safeU, i)
+                      }}
+                      aria-label={'Open board for ' + topic.title}
+                    >
+                      <PencilRuler />
+                      {topic.title}
+                    </a>
+                    <a
+                      href="#/board"
+                      onClick={(e) => {
+                        e.preventDefault()
+                        openTopic(safeU, i)
+                      }}
+                      aria-label={'Open ' + topic.title + ' board'}
+                    >
+                      <span>{topic.model === 'Notes' ? 'Notes board' : topic.model}</span>
+                      <ChevronRight />
+                    </a>
+                  </div>
+                ))}
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

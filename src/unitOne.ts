@@ -16,7 +16,7 @@ export const titles = [
   'Doubly linked list',
 ] as const
 export const unitOne: Course = {
-  title: 'Data Structure',
+  title: 'Advanced DSA',
   units: [
     {
       title: 'Unit 1',
