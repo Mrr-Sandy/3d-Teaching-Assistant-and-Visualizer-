@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import {
   names,
+  code,
   complexity,
   modes,
   mutates,
