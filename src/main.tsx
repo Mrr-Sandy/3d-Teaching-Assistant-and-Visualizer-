@@ -2,17 +2,18 @@ import { useState, useRef, useMemo, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ChevronDown,
+  ChevronUp,
   ChevronRight,
   Presentation,
   Maximize,
   Settings2,
+  PanelRightClose,
   PanelRightOpen,
   Download,
   Grid2X2,
   Upload,
   Trash2,
   CircleHelp,
-  GripHorizontal,
   FileImage,
   FileText,
   FileJson,
@@ -27,6 +28,7 @@ import { CourseIndex, CourseTabs, readRoute, atRoute, href, type CourseView } fr
 import { TopicReading } from './TopicReading'
 import { CourseDiagram } from './CourseDiagram'
 import { UnitOneLesson, type LessonParts } from './UnitOneLesson'
+import { BubbleSortDemo } from './BubbleSortDemo'
 import { type Board, type Layer, type Session, restore, schema, storageKey, fresh } from './session'
 import { type Course, operationFrom } from './syllabus'
 import { createSteps, graphEdges, linePosition } from './algorithms'
@@ -35,7 +37,7 @@ import { download, exportBoard } from './files'
 import { Syllabus, Editor, Dialog, type Form } from './Dialogs'
 import { Inspector, Playback, subtitle } from './Lesson'
 import { Paper, coordinates, nearest, type Selection } from './Paper'
-import { drag, Rail, Library, History, ObjectMenu, makeMark, structures, type ToolState } from './tools'
+import { Rail, Library, History, ObjectMenu, makeMark, structures, type ToolState } from './tools'
 
 function Selector({
   label,
@@ -129,6 +131,9 @@ function App() {
   const [selection, select] = useState<Selection>('none')
   const [playing, run] = useState(false),
     [speed, setSpeed] = useState(1)
+  const [bubbleDemo, setBubbleDemo] = useState(true)
+  const [elementsOpen, setElementsOpen] = useState(true)
+  const [blankBoard, setBlankBoard] = useState(false)
   useEffect(() => {
     const mq = matchMedia('(max-width:980px)')
     const sync = () => collapse(mq.matches)
@@ -545,6 +550,8 @@ function App() {
     )
   return workspace()
   function workspace(lesson?: LessonParts) {
+    const isBubble = (!!lesson && topic.lessonId === 304) || (!lesson && b.op === 'bubble')
+    const showBubbleDemo = isBubble && bubbleDemo && (!!lesson || b.enabled)
     const currentSequence = lesson?.frame?.cells[0]
     const lessonItems =
       lesson?.values && currentSequence && /^-?\d+(?: → -?\d+)*$/.test(currentSequence)
@@ -657,30 +664,128 @@ function App() {
         <div className="workspace">
           <div className="center">
             {!present && (
-              <Library
-                model={
-                  lesson
-                    ? u === 0
-                      ? t === 2 || t === 3
-                        ? 'Stacks'
-                        : t >= 5 && t <= 8
-                          ? 'Queues'
-                          : t >= 9
-                            ? 'Linked lists'
-                            : 'Arrays'
-                      : u === 1
-                        ? t >= 8
-                          ? 'Graphs'
-                          : 'Trees'
-                        : (u === 3 && t <= 4) || (u === 4 && t >= 5)
-                          ? 'Trees'
-                          : 'Arrays'
-                    : b.model
-                }
-                drop={drop}
-              />
+              <div className={`elements-shutter${elementsOpen ? ' open' : ' closed'}`}>
+                <div className="elements-shutter-inner">
+                  <Library
+                    model={
+                      lesson
+                        ? u === 0
+                          ? t === 2 || t === 3
+                            ? 'Stacks'
+                            : t >= 5 && t <= 8
+                              ? 'Queues'
+                              : t >= 9
+                                ? 'Linked lists'
+                                : 'Arrays'
+                          : u === 1
+                            ? t >= 8
+                              ? 'Graphs'
+                              : 'Trees'
+                            : (u === 3 && t <= 4) || (u === 4 && t >= 5)
+                              ? 'Trees'
+                              : 'Arrays'
+                        : b.model
+                    }
+                    drop={drop}
+                  />
+                </div>
+                <button
+                  className="shutter-tab"
+                  title={elementsOpen ? 'Hide elements bar' : 'Show elements bar'}
+                  aria-expanded={elementsOpen}
+                  onClick={() => setElementsOpen((v) => !v)}
+                >
+                  {elementsOpen ? <ChevronUp /> : <ChevronDown />}
+                </button>
+              </div>
             )}
-            <main className={[s.grid && 'dotted', lesson && 'lesson-workspace', lesson && ['Select', 'Move', 'Hand'].includes(tools.tool) ? 'model-active' : 'notes-active'].filter(Boolean).join(' ')} key={key}>
+            <main
+              className={[
+                s.grid && 'dotted',
+                lesson && 'lesson-workspace',
+                showBubbleDemo && 'has-bs-demo',
+                blankBoard && 'is-blank-board',
+                ['Select', 'Move', 'Hand'].includes(tools.tool) ? 'model-active' : 'notes-active',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              key={key}
+            >
+              {blankBoard && (
+                <div className="blank-board-surface dotted" aria-label="Blank dotted board" />
+              )}
+              {(showBubbleDemo || blankBoard) && (
+                <button
+                  className="blank-board-btn"
+                  aria-pressed={blankBoard}
+                  title={blankBoard ? 'Return to slide or visualization' : 'Open clean dotted blank board'}
+                  onClick={() => {
+                    setBlankBoard((v) => !v)
+                    if (!blankBoard && tools.tool === 'Select')
+                      setTools((prev) => ({ ...prev, tool: 'Pen' }))
+                  }}
+                >
+                  {blankBoard ? 'Back to board' : 'Blank board'}
+                </button>
+              )}
+              {showBubbleDemo && (() => {
+                const rawLesson = b.exercise?.source ?? (topic.lessonId !== undefined ? definition(topic.lessonId)?.example : undefined) ?? '7 3 9 2 5'
+                const parsedLesson = rawLesson
+                  .trim()
+                  .split(/[\s,]+/)
+                  .map(Number)
+                  .filter((x) => Number.isInteger(x) && x >= -999 && x <= 999)
+                const syncedNumbers = lesson
+                  ? parsedLesson.length >= 2
+                    ? parsedLesson.slice(0, 8)
+                    : [7, 3, 9, 2, 5]
+                  : b.a.length >= 2
+                    ? b.a.slice(0, 8)
+                    : [7, 3, 9, 2, 5]
+                return (
+                  <BubbleSortDemo
+                    numbers={syncedNumbers}
+                    onNumbersChange={(nums) => {
+                      if (lesson) {
+                        change(
+                          {
+                            exercise: {
+                              source: nums.join(' '),
+                              variant: b.exercise?.variant ?? 'bubble',
+                              step: 0,
+                            },
+                          },
+                          false,
+                        )
+                      } else {
+                        change({ a: nums, pos: 0 })
+                      }
+                    }}
+                    isFullscreen={present}
+                    onToggleFullscreen={() => {
+                      if (present) {
+                        focus(false)
+                        if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+                      } else {
+                        focus(true)
+                        document.documentElement
+                          .requestFullscreen()
+                          .catch(() => toast('Presentation is active in this window.'))
+                      }
+                    }}
+                  />
+                )
+              })()}
+              {isBubble && !bubbleDemo && (!!lesson || b.enabled) && (
+                <div className="bs-mode-toggle" role="group" aria-label="Bubble sort view">
+                  <button aria-pressed="false" onClick={() => setBubbleDemo(true)}>
+                    Class demo
+                  </button>
+                  <button aria-pressed="true" onClick={() => setBubbleDemo(false)}>
+                    3D board
+                  </button>
+                </div>
+              )}
               {(b.enabled || lesson) && (
                 <>
                   <div className="upper" style={{ height: s.split * 100 + '%' }}>
@@ -751,26 +856,6 @@ function App() {
                       )}
                     </Paper>
                   </div>
-                  <div
-                    className="split"
-                    role="separator"
-                    aria-label="Resize writing area"
-                    onPointerDown={(e) => {
-                      const rect = e.currentTarget.parentElement!.getBoundingClientRect()
-                      drag(e, (t) =>
-                        set((prev) => ({
-                          ...prev,
-                          split: clamp(
-                            (t.clientY - rect.top) / rect.height,
-                            Math.min(0.72, 302 / rect.height),
-                            0.85,
-                          ),
-                        })),
-                      )
-                    }}
-                  >
-                    <GripHorizontal />
-                  </div>
                 </>
               )}
               <Paper {...paper} layer="pad" />
@@ -820,13 +905,14 @@ function App() {
                   }
                 />
               )}
-              {!visible && !present && (
+              {!present && (
                 <button
                   className="show tray"
-                  title="Show visualization panel"
-                  onClick={() => collapse(false)}
+                  title={visible ? 'Hide visualization panel' : 'Show visualization panel'}
+                  aria-expanded={visible}
+                  onClick={() => collapse(visible)}
                 >
-                  <PanelRightOpen />
+                  {visible ? <PanelRightClose /> : <PanelRightOpen />}
                 </button>
               )}
               {present && (

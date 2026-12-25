@@ -19,7 +19,7 @@ function Source({ text }: { text: string }) {
   )
 }
 export function codeWidth(width: number) {
-  return width < 560 ? Math.max(0, width - 48) : Math.min(620, Math.round(width * 0.46))
+  return width < 560 ? Math.max(0, width - 48) : Math.min(480, Math.round(width * 0.4))
 }
 // Keep the code in the exported SVG under the handwriting layer. The viewport
 // follows the selected frame, including backward seeks and keyboard stepping.
@@ -42,13 +42,13 @@ export function useDryRun(
   const top = stacked ? (short ? 36 : 42) : short ? 26 : compact ? 32 : 43,
     footer = height < 88 ? 0 : short ? 24 : compact ? 30 : 42
   const maxCols = Math.max(...lines.map((l) => l.source.length))
-  const avail = Math.max(80, w - (stacked ? 58 : 72))
+  const avail = Math.max(80, w - (stacked ? 58 : 76))
   const base = clamp(
-    Math.floor(avail / (0.61 * maxCols)),
+    Math.floor(avail / (0.63 * maxCols)),
     stacked ? 11 : 12,
-    w > 520 ? 19 : 16,
+    w > 440 ? 15 : 14,
   )
-  const row = clamp(Math.floor((height - top - footer - 4) / lines.length), base + 5, base + 11)
+  const row = clamp(Math.floor((height - top - footer - 8) / lines.length), base + 12, base + 26)
   const rows = Math.max(1, Math.min(lines.length, Math.floor((height - top - footer) / row)))
   const max = lines.length - rows
   const first =
@@ -56,17 +56,20 @@ export function useDryRun(
       ? clamp(manual.first, 0, max)
       : clamp(b.enabled ? Math.floor(f.pc / rows) * rows : 0, 0, max)
   const active = b.enabled ? f.pc : -1
-  const y0 = top + Math.min(9, Math.max(0, (height - top - footer - rows * row) / 2))
+  const y0 = top + Math.min(20, Math.max(6, (height - top - footer - rows * row) / 2))
   const context = b.enabled ? f.locals : 'Python · ' + names[b.op]
-  const localsSize = clamp((w - 28) / (context.length * 0.61), 10, base - 1)
-  const localsLength = context.length * localsSize * 0.61 > w - 28 ? w - 28 : undefined
-  const pointerColor = f.failed ? '#c6332c' : f.hit ? '#168654' : '#e75920'
+  const noteText = b.enabled && !stacked && f.code ? f.code : ''
+  const localsMaxW = stacked ? w - 28 : Math.max(100, w - 210)
+  const localsSize = clamp(localsMaxW / (context.length * 0.62), 10, base - 1)
+  const localsLength = context.length * localsSize * 0.62 > localsMaxW ? localsMaxW : undefined
+  const pointerColor = f.failed ? '#cf2f2a' : f.hit ? '#14754a' : '#d96b16'
+  const highlightFill = f.hit ? '#d3ecdd' : f.failed ? '#fbdcd8' : '#fff3c4'
   function scroll(delta: number) {
     stop()
     setManual({ frame: f, first: clamp(first + delta, 0, max) })
   }
-  const numX = stacked ? 42 : 50
-  const codeX = stacked ? 52 : 64
+  const numX = stacked ? 42 : 48
+  const codeX = stacked ? 52 : 60
   const pane = visible && (
     <svg
       x={left}
@@ -78,40 +81,31 @@ export function useDryRun(
       aria-label="Algorithm dry run"
       data-dry-run=""
     >
-      <rect width={w} height={height} fill="#fff" fillOpacity=".98" />
-      <path d={`M.5 0V${height}`} stroke="#dcddd8" />
+      <rect width={w} height={height} fill="#fdfefe" fillOpacity=".98" />
+      <path d={`M.5 0V${height}`} stroke="#c4cecc" strokeWidth="1.5" />
       {!stacked && (
         <>
-          <g
-            transform={`translate(16 ${top / 2 - 6})`}
-            stroke="#646665"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-          >
-            <path d="M5 1 0 6l5 5 M13 1l5 5-5 5 M11 -1 7 13" />
-          </g>
+          <rect x="16" y={Math.max(8, top / 2 - 12)} width="56" height="24" rx="6" fill="#1d2740" />
           <text
             x="44"
-            y={top / 2 + 6}
-            fill="#373936"
-            fontSize={w < 400 ? 13 : 14}
-            fontWeight="620"
+            y={Math.max(8, top / 2 - 12) + 16}
+            textAnchor="middle"
+            fill="#fff"
+            fontSize="12"
+            fontWeight="700"
+          >
+            Code
+          </text>
+          <text
+            x="82"
+            y={top / 2 + 5}
+            fill="#1d2740"
+            fontSize={w < 380 ? 13 : 14}
+            fontWeight="650"
           >
             {names[b.op]}
           </text>
-          {w > 365 && (
-            <text
-              x={w - (max ? 94 : 18)}
-              textAnchor="end"
-              y={top / 2 + 6}
-              fill="#747570"
-              fontSize="12"
-            >
-              Python
-            </text>
-          )}
+          <path d={`M14 ${top + 2}H${w - 14}`} stroke="#e4e8e6" />
         </>
       )}
       {stacked && <path d={`M10 ${top - 2}H${w - 10}`} stroke="#ecece8" />}
@@ -124,14 +118,14 @@ export function useDryRun(
           }}
         >
           <rect
-            x="6"
-            width={Math.max(0, w - 12)}
+            x="8"
+            width={Math.max(0, w - 16)}
             height={row}
-            rx="5"
-            fill={f.hit ? '#e1f6eb' : f.failed ? '#ffeded' : '#fff0e4'}
+            rx="6"
+            fill={highlightFill}
           />
           <path
-            d={stacked ? 'M0 0h10 M6 -4l4 4-4 4' : 'M0 0h13 M8 -5l5 5-5 5'}
+            d={stacked ? 'M0 0h10 M6 -4l4 4-4 4' : 'M0 0h12 M7 -4.5l5 4.5-5 4.5'}
             transform={`translate(${stacked ? 12 : 16} ${row / 2})`}
             stroke={pointerColor}
             fill="none"
@@ -146,6 +140,8 @@ export function useDryRun(
           const i = first + j,
             on = i === active
           const length = source.length * base * 0.61 > avail ? avail : undefined
+          const showNote = on && noteText && row >= base + 10
+          const textY = showNote ? row * 0.4 + base * 0.3 : row / 2 + base * 0.33
           return (
             <g
               key={id}
@@ -156,7 +152,7 @@ export function useDryRun(
               <text
                 textAnchor="end"
                 x={numX}
-                y={row / 2 + base * 0.33}
+                y={textY}
                 fill={on ? pointerColor : '#90918c'}
                 fontSize={base - 2}
               >
@@ -164,8 +160,8 @@ export function useDryRun(
               </text>
               <text
                 x={codeX}
-                y={row / 2 + base * 0.33}
-                fill="#262e37"
+                y={textY}
+                fill="#1d2740"
                 xmlSpace="preserve"
                 style={{ whiteSpace: 'pre' }}
                 textLength={length}
@@ -173,19 +169,38 @@ export function useDryRun(
               >
                 <Source text={source} />
               </text>
+              {showNote && (() => {
+                const indent = source.match(/^ */)?.[0].length ?? 0
+                const noteX = codeX + indent * base * 0.6
+                const noteMax = Math.max(80, w - noteX - 16)
+                return (
+                  <text
+                    x={noteX}
+                    y={row * 0.8 + base * 0.16}
+                    fontFamily="'Caveat', cursive"
+                    fontSize={Math.min(20, Math.max(15, base + 4))}
+                    fontWeight="600"
+                    fill={f.hit ? '#14754a' : '#cf2f2a'}
+                    textLength={noteText.length * 8.5 > noteMax ? noteMax : undefined}
+                    lengthAdjust="spacingAndGlyphs"
+                  >
+                    {noteText}
+                  </text>
+                )
+              })()}
             </g>
           )
         })}
       </g>
       {footer > 0 && (
         <>
-          <path d={`M14 ${height - footer}H${w - 14}`} stroke="#e7e7e3" />
+          <path d={`M14 ${height - footer}H${w - 14}`} stroke="#e4e8e6" />
           <text
             data-locals=""
             fontFamily={mono}
             x="14"
             y={height - footer / 2 + (short ? 4 : 5)}
-            fill="#384982"
+            fill="#1a5cbf"
             fontWeight="600"
             fontSize={localsSize}
             xmlSpace="preserve"
@@ -200,7 +215,7 @@ export function useDryRun(
     </svg>
   )
   const controls = visible && max > 0 && (
-    <div className="code-scroll" style={{ top: stacked || compact ? 4 : 6 }}>
+    <div className="code-scroll" style={{ top: stacked || compact ? 4 : 8 }}>
       <button title="Earlier code lines" disabled={first === 0} onClick={() => scroll(-1)}>
         <ChevronUp />
       </button>

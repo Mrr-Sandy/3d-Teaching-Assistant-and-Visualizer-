@@ -1,7 +1,5 @@
 import {
   ChevronDown,
-  ChevronRight,
-  CodeXml,
   Minus,
   PanelRightClose,
   Pause,
@@ -13,11 +11,8 @@ import {
   StepBack,
   StepForward,
   Shuffle,
-  Clock3,
-  Database,
 } from 'lucide-react'
 import {
-  code,
   names,
   complexity,
   modes,
@@ -213,9 +208,8 @@ type Props = {
   hide: () => void
   stop: () => void
 }
-export function Inspector({ b, steps, pos, change, editData, hide, stop }: Props) {
+export function Inspector({ b, steps, change, editData, hide, stop }: Props) {
   const { op, model, enabled } = b,
-    f = steps[pos],
     last = steps.at(-1)!,
     search = ['search', 'binary'].includes(op)
   const [time, space] = complexity(op)
@@ -224,6 +218,11 @@ export function Inspector({ b, steps, pos, change, editData, hide, stop }: Props
     change({ pos: 0, ...p })
   }
   const label = model === 'Arrays' ? 'Array' : model === 'Linked lists' ? 'List' : model.slice(0, -1)
+  function randomPreset(count = 5) {
+    const s = new Set<number>()
+    while (s.size < count) s.add(1 + Math.floor(Math.random() * 98))
+    update({ a: [...s] })
+  }
   return (
     <aside>
       <div className="panelhead">
@@ -348,6 +347,40 @@ export function Inspector({ b, steps, pos, change, editData, hide, stop }: Props
                 <Shuffle />
               </button>
             </div>
+          </section>
+          {model === 'Arrays' && (
+            <section>
+              <span className="caption">Quick test cases</span>
+              <div className="preset-chips">
+                <button
+                  title="Best case (already sorted)"
+                  onClick={() => update({ a: [2, 4, 6, 8, 10] })}
+                >
+                  Sorted
+                </button>
+                <button
+                  title="Worst case (reverse sorted)"
+                  onClick={() => update({ a: [9, 7, 5, 3, 1] })}
+                >
+                  Reversed
+                </button>
+                <button
+                  title="Generate 5 random values"
+                  onClick={() => randomPreset(5)}
+                >
+                  Random 5
+                </button>
+                <button
+                  title="Nearly sorted array"
+                  onClick={() => update({ a: [1, 3, 2, 5, 4] })}
+                >
+                  Nearly sorted
+                </button>
+              </div>
+            </section>
+          )}
+          <section>
+            <div className="caption">Display</div>
             <div className="checks">
               <label>
                 <input
@@ -368,53 +401,15 @@ export function Inspector({ b, steps, pos, change, editData, hide, stop }: Props
                 </label>
               )}
             </div>
-          </section>
-          <section aria-live="polite">
-            <div className="row">
-              <span className="caption">Current step</span>
-              <small>
-                {pos + 1} of {steps.length}
-              </small>
-            </div>
-            <div className={'explanation' + (f.hit ? ' hit' : '') + (f.failed ? ' fail' : '')}>
-              <code>{f.code}</code>
-              <div>{f.desc}</div>
-            </div>
-            <div className="stats">
+            <div className="cost-inline">
               <span>
-                Index <b>{f.i < 0 ? '—' : f.i}</b>
+                Time <code>{time}</code>
               </span>
-              {(search || ['selection', 'bubble', 'insertion'].includes(op)) && (
-                <span>
-                  Comparisons <b>{f.comparisons}</b>
-                </span>
-              )}
+              <span>
+                Space <code>{space}</code>
+              </span>
             </div>
           </section>
-          <section>
-            <div className="caption">Complexity</div>
-            {op === 'binary' && <small>Search only, after sorting the copy</small>}
-            <div className="cost">
-              <Clock3 />
-              Time<code>{time}</code>
-            </div>
-            <div className="cost">
-              <Database />
-              Space<code>{space}</code>
-            </div>
-          </section>
-          <details>
-            <summary>
-              <CodeXml /> Pseudocode <ChevronRight />
-            </summary>
-            <pre>
-              {code[op].map((line, i) => (
-                <div key={i} className={i === f.line ? 'active' : ''}>
-                  {line}
-                </div>
-              ))}
-            </pre>
-          </details>
         </div>
       )}
     </aside>
