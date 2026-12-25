@@ -15,6 +15,7 @@ import {
   adrL,
   chainL,
   cloneLState,
+  lineNo,
   newL,
   parseOps,
   simulateLMachine,

@@ -115,7 +115,7 @@ function FarFig({ step }: { step: number }) {
   ]
   return (
     <svg viewBox="0 0 760 300" className="bt-svg" role="img" aria-label="Scattered nodes in memory">
-      {boxes.map(([x, y, label, ad, cls], i) => {
+      {boxes.map(([x, y, label, ad, cls]) => {
         const boxCls =
           step >= 2
             ? cls === 'r'
