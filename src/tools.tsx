@@ -82,7 +82,7 @@ export function Rail({
 }: ToolState & { change: (s: Partial<ToolState>) => void; history: HistoryButtons }) {
   const [popup, set] = useState('')
   const [collapsed, setCollapsed] = useState(false)
-  const ActiveIcon = tools[tool] ?? PenTool
+  const ActiveIcon = tools[tool as keyof typeof tools] ?? PenTool
   return (
     <div
       className={'rail tray' + (collapsed ? ' collapsed' : '')}
