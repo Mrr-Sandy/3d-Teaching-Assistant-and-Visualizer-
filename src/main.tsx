@@ -2,7 +2,6 @@ import { useState, useRef, useMemo, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ChevronDown,
-  ChevronUp,
   ChevronRight,
   Presentation,
   Maximize,
@@ -67,7 +66,7 @@ import { download, exportBoard } from './files'
 import { Syllabus, Editor, Dialog, type Form } from './Dialogs'
 import { Inspector, Playback, subtitle } from './Lesson'
 import { Paper, coordinates, nearest, type Selection } from './Paper'
-import { Rail, Library, History, ObjectMenu, makeMark, structures, type ToolState } from './tools'
+import { Rail, History, ObjectMenu, makeMark, structures, type ToolState } from './tools'
 
 function Selector({
   label,
@@ -198,7 +197,6 @@ function App() {
   const [twoWayHeaderDemo, setTwoWayHeaderDemo] = useState(true)
   const [circularLinkedDemo, setCircularLinkedDemo] = useState(true)
   const [doublyLinkedDemo, setDoublyLinkedDemo] = useState(true)
-  const [elementsOpen, setElementsOpen] = useState(true)
   const [blankBoard, setBlankBoard] = useState(false)
   useEffect(() => {
     const mq = matchMedia('(max-width:980px)')
@@ -877,50 +875,54 @@ function App() {
             />
           </div>
           <div className="spacer" />
-          {!isCourse && isBasicCourse(course) && (
-            <a className="course-units-link" href={basicHref('subject')} title="Browse Basic DSA units">
-              <LayoutGrid />
-              <span>Units</span>
-            </a>
-          )}
-          {isCourse && <CourseTabs u={u} t={t} view={view} />}
-          <div className="history">
-            <History {...history} />
-          </div>
+          {!showBasicTermsDemo && (
+            <>
+              {!isCourse && isBasicCourse(course) && (
+                <a className="course-units-link" href={basicHref('subject')} title="Browse Basic DSA units">
+                  <LayoutGrid />
+                  <span>Units</span>
+                </a>
+              )}
+              {isCourse && <CourseTabs u={u} t={t} view={view} />}
+              <div className="history">
+                <History {...history} />
+              </div>
 
-          <button title="Export" onClick={() => ask('export')}>
-            <Download />
-          </button>
-          <button title="Settings" onClick={() => ask('settings')}>
-            <Settings2 />
-          </button>
-          <button
-            title="Fullscreen"
-            onClick={async () => {
-              try {
-                if (document.fullscreenElement) await document.exitFullscreen()
-                else await document.documentElement.requestFullscreen()
-              } catch {
-                toast('Fullscreen is unavailable here.')
-              }
-            }}
-          >
-            <Maximize />
-          </button>
-          <button
-            title="Presentation mode"
-            className="black"
-            onClick={() => {
-              focus(true)
-              if (lesson && !document.fullscreenElement)
-                document.documentElement
-                  .requestFullscreen()
-                  .catch(() => toast('Presentation is active in this window.'))
-            }}
-          >
-            <Presentation />
-            <span>Present</span>
-          </button>
+              <button title="Export" onClick={() => ask('export')}>
+                <Download />
+              </button>
+              <button title="Settings" onClick={() => ask('settings')}>
+                <Settings2 />
+              </button>
+              <button
+                title="Fullscreen"
+                onClick={async () => {
+                  try {
+                    if (document.fullscreenElement) await document.exitFullscreen()
+                    else await document.documentElement.requestFullscreen()
+                  } catch {
+                    toast('Fullscreen is unavailable here.')
+                  }
+                }}
+              >
+                <Maximize />
+              </button>
+              <button
+                title="Presentation mode"
+                className="black"
+                onClick={() => {
+                  focus(true)
+                  if (lesson && !document.fullscreenElement)
+                    document.documentElement
+                      .requestFullscreen()
+                      .catch(() => toast('Presentation is active in this window.'))
+                }}
+              >
+                <Presentation />
+                <span>Present</span>
+              </button>
+            </>
+          )}
         </header>
         {smallScreen && !noticeClosed && !present && (
           <div className="display-notice" role="status">
@@ -946,42 +948,6 @@ function App() {
         )}
         <div className="workspace">
           <div className="center">
-            {!present && (
-              <div className={`elements-shutter${elementsOpen ? ' open' : ' closed'}`}>
-                <div className="elements-shutter-inner">
-                  <Library
-                    model={
-                      lesson
-                        ? u === 0
-                          ? t === 2 || t === 3
-                            ? 'Stacks'
-                            : t >= 5 && t <= 8
-                              ? 'Queues'
-                              : t >= 9
-                                ? 'Linked lists'
-                                : 'Arrays'
-                          : u === 1
-                            ? t >= 8
-                              ? 'Graphs'
-                              : 'Trees'
-                            : (u === 3 && t <= 4) || (u === 4 && t >= 5)
-                              ? 'Trees'
-                              : 'Arrays'
-                        : b.model
-                    }
-                    drop={drop}
-                  />
-                </div>
-                <button
-                  className="shutter-tab"
-                  title={elementsOpen ? 'Hide elements bar' : 'Show elements bar'}
-                  aria-expanded={elementsOpen}
-                  onClick={() => setElementsOpen((v) => !v)}
-                >
-                  {elementsOpen ? <ChevronUp /> : <ChevronDown />}
-                </button>
-              </div>
-            )}
             <main
               className={[
                 s.grid && 'dotted',
@@ -1394,6 +1360,18 @@ function App() {
                     }
                   }}
                   onSwitchToClassic={() => setBasicTermsDemo(false)}
+                  onOpenSyllabus={() => ask('syllabus')}
+                  onOpenAdvancedUnit1={() => {
+                    location.hash = href('unit', 0)
+                  }}
+                  gridOn={s.grid}
+                  onToggleGrid={() => set({ ...s, grid: !s.grid })}
+                  onOpenGuide={() => ask('guide')}
+                  onOpenUnits={() => {
+                    location.hash = basicHref('subject')
+                  }}
+                  onExport={() => ask('export')}
+                  onSettings={() => ask('settings')}
                 />
               )}
               {isBasicTerms && !basicTermsDemo && (

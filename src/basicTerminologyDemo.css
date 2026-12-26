@@ -1,3 +1,80 @@
+/* Frosted glass header matching the classroom whiteboard */
+.app:has(.bt-demo) > header {
+  position: relative;
+  background: rgba(252, 254, 253, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(184, 195, 193, 0.55);
+  box-shadow: 0 2px 14px rgba(29, 39, 64, 0.04);
+  height: 54px;
+  padding: 0 20px;
+  gap: 12px;
+}
+
+.app:has(.bt-demo) > header .brand {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #1d2740;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  border-right: 0;
+  padding-right: 0;
+  margin-right: 0;
+}
+
+.app:has(.bt-demo) > header .brand img {
+  width: 28px;
+  filter: drop-shadow(0 2px 4px rgba(29, 39, 64, 0.12));
+}
+
+.app:has(.bt-demo) > header .crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: rgba(235, 241, 240, 0.72);
+  border: 1px solid rgba(184, 195, 193, 0.6);
+  color: #36435a;
+}
+
+.app:has(.bt-demo) > header .crumb > .lucide {
+  width: 14px;
+  color: #7c8999;
+}
+
+.app:has(.bt-demo) > header .selector {
+  border-radius: 999px;
+  min-height: 28px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.app:has(.bt-demo) > header .selector:hover {
+  background: rgba(255, 255, 255, 0.92);
+  color: #1d2740;
+}
+
+.app:has(.bt-demo) > header .selector:last-child {
+  background: #ffffff;
+  color: #1a5cbf;
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(29, 39, 64, 0.08);
+}
+
+/* Clean Studio Board frame */
+main:has(> .bt-demo) {
+  border: 6px solid #e9eeed;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 1px rgba(29, 39, 64, 0.14),
+    0 12px 32px -12px rgba(20, 32, 54, 0.12);
+}
+
 /* Basic terminology — 8-slide classroom lesson inside Slate's dotted whiteboard. */
 .bt-demo {
   position: absolute;
@@ -16,16 +93,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 14px 8px 16px;
-  border-bottom: 1.5px solid #d5dedb;
-  background: rgba(253, 254, 254, 0.88);
+  padding: 9px 14px 8px 16px;
+  border-bottom: 1px solid rgba(196, 206, 204, 0.65);
+  background: rgba(253, 254, 254, 0.62);
+  backdrop-filter: blur(8px);
   flex-wrap: nowrap;
 }
 
 .bt-tabs {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   flex-wrap: nowrap;
   flex: 1;
   min-width: 0;
@@ -39,17 +117,19 @@
 
 .bt-tabs button {
   min-height: 30px;
-  padding: 0 9px;
-  border-radius: 8px;
+  padding: 0 11px;
+  border-radius: 999px;
   font-size: 12.5px;
-  font-weight: 650;
-  color: #36435a;
+  font-weight: 600;
+  color: #4a576b;
   background: transparent;
   white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .bt-tabs button:hover {
-  background: #e3ece9;
+  background: rgba(29, 39, 64, 0.06);
+  color: #1d2740;
 }
 
 .bt-tabs button[aria-selected='true'] {
@@ -121,8 +201,8 @@
 
 .bt-point {
   font-size: clamp(15px, 1.35vw, 19px);
-  line-height: 1.48;
-  margin: 0 0 11px;
+  line-height: 1.5;
+  margin: 0 0 12px;
   color: #1d2740;
   visibility: hidden;
   opacity: 0;
@@ -153,15 +233,14 @@
 }
 
 .bt-fig {
-  background: rgba(255, 255, 255, 0.86);
-  border: 1.5px solid #c4cecc;
-  border-radius: 14px;
-  padding: 16px;
-  box-shadow: 0 3px 12px #1d274010;
+  background: transparent;
+  border: 0;
+  border-radius: 16px;
+  padding: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 190px;
+  min-height: 200px;
 }
 
 .bt-stack-figs {
@@ -432,16 +511,158 @@
 .bt-foot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
-  padding: 8px 176px 46px 20px;
+  padding: 8px 24px 46px 20px;
   background: transparent;
 }
 
-.bt-hint {
-  font-size: 13.5px;
+.bt-bottom-shutter {
+  position: absolute;
+  left: -64px;
+  right: 0;
+  bottom: 0;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.bt-bottom-shutter-inner {
+  overflow: hidden;
+  max-height: 82px;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  transition:
+    max-height 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.2s ease,
+    transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bt-bottom-shutter.closed .bt-bottom-shutter-inner {
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(100%);
+  pointer-events: none;
+}
+
+.bt-shutter-tab {
+  position: absolute;
+  left: calc(50% + 58px);
+  bottom: 8px;
+  transform: translateX(-50%);
+  min-height: 30px;
+  padding: 0 12px;
+  gap: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 1.5px solid #7f8c98;
+  border-radius: 8px;
+  color: #1d2740;
+  font-size: 13px;
+  font-weight: 650;
+  box-shadow: 0 2px 6px #1d274014;
+  z-index: 16;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: bottom 0.25s cubic-bezier(0.4, 0, 0.2, 1), left 0.25s cubic-bezier(0.4, 0, 0.2, 1), background 0.15s ease;
+}
+
+main:has(> .bt-demo):not(.is-blank-board) > .blank-board-btn {
+  left: calc(50% - 58px);
+  transition: left 0.2s ease, opacity 0.18s ease;
+}
+
+main:has(.bt-bottom-shutter:not(.closed)):not(.is-blank-board) > .blank-board-btn {
+  opacity: 0;
+  pointer-events: none;
+}
+
+main:has(> .bt-demo):not(.is-blank-board) > .corner,
+main:has(> .bt-demo):not(.is-blank-board) .clear {
+  display: none;
+}
+
+.bt-bottom-shutter:not(.closed) .bt-shutter-tab {
+  bottom: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1d2740;
+  border-color: #1d2740;
+  color: #fff;
+}
+
+.bt-shutter-tab:hover {
+  background: #eef3f8;
+}
+
+.bt-bottom-shutter:not(.closed) .bt-shutter-tab:hover {
+  background: #2b3859;
+}
+
+.bt-shutter-tab svg {
+  width: 14px;
+  height: 14px;
+}
+
+.bt-shutter-nav {
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 6px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  background: #fdfefe;
+  border-top: 1.5px solid #c4cecc;
+  border-bottom: 0;
+}
+
+.bt-shutter-nav strong {
+  background: #1d2740;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 6px;
+  padding: 5px 12px;
+  margin-right: 4px;
+  flex: none;
+}
+
+.bt-shutter-nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  font-size: 13px;
   font-weight: 600;
-  color: #36435a;
+  color: #1d2740;
+  background: transparent;
+  min-height: 44px;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  flex: none;
+  cursor: pointer;
+}
+
+.bt-shutter-nav button:hover {
+  background: #eef2f1;
+  border-color: #c4cecc;
+}
+
+.bt-shutter-nav button.active {
+  background: #dbe8fb;
+  border-color: #1a5cbf;
+  color: #1a5cbf;
+}
+
+.bt-shutter-nav button svg {
+  width: 16px;
+  height: 16px;
 }
 
 .bt-nav {

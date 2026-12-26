@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, Box, Maximize2, Minimize2, Presentation } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Box, ChevronDown, ChevronUp, CircleHelp, Download, Film, Grid2X2, Layers, LayoutGrid, Maximize2, Minimize2, Presentation, Settings2, ZoomIn, ZoomOut } from 'lucide-react'
 import { Block } from './Model'
+import { SlideExplainerVideo, type VideoSlideId } from './SlideExplainerVideo'
 import './basicTerminologyDemo.css'
 
 type Paint = 'plain' | 'active' | 'visited' | 'found'
@@ -423,27 +424,55 @@ export function BasicTerminologyDemo({
   isFullscreen,
   onToggleFullscreen,
   onSwitchToClassic,
+  onOpenSyllabus,
+  onOpenAdvancedUnit1,
+  gridOn,
+  onToggleGrid,
+  onOpenGuide,
+  onOpenUnits,
+  onExport,
+  onSettings,
 }: {
   isFullscreen: boolean
   onToggleFullscreen: () => void
   onSwitchToClassic: () => void
+  onOpenSyllabus?: () => void
+  onOpenAdvancedUnit1?: () => void
+  gridOn?: boolean
+  onToggleGrid?: () => void
+  onOpenGuide?: () => void
+  onOpenUnits?: () => void
+  onExport?: () => void
+  onSettings?: () => void
 }) {
   const [slideIdx, setSlideIdx] = useState(0)
   const [stepMap, setStepMap] = useState<Record<number, number>>({})
-  const [is3D, setIs3D] = useState(false)
+  const [is3D, setIs3D] = useState(true)
+  const [showVideo, setShowVideo] = useState(false)
+  const [boardZoom, setBoardZoom] = useState(1)
+  const [controlsOpen, setControlsOpen] = useState(false)
 
   const slide = SLIDES[slideIdx]
   const step = stepMap[slideIdx] ?? 0
+  const hasVideo = slide.id === 'data'
   const setStep = (next: number) =>
     setStepMap((prev) => ({ ...prev, [slideIdx]: Math.max(0, Math.min(slide.max, next)) }))
 
   const goNext = () => {
-    if (step < slide.max) setStep(step + 1)
-    else if (slideIdx < SLIDES.length - 1) setSlideIdx(slideIdx + 1)
+    if (!showVideo && step < slide.max) setStep(step + 1)
+    else if (hasVideo && !showVideo) setShowVideo(true)
+    else if (slideIdx < SLIDES.length - 1) {
+      setShowVideo(false)
+      setSlideIdx(slideIdx + 1)
+    }
   }
   const goBack = () => {
-    if (step > 0) setStep(step - 1)
-    else if (slideIdx > 0) setSlideIdx(slideIdx - 1)
+    if (showVideo) setShowVideo(false)
+    else if (step > 0) setStep(step - 1)
+    else if (slideIdx > 0) {
+      setShowVideo(false)
+      setSlideIdx(slideIdx - 1)
+    }
   }
 
   useEffect(() => {
@@ -464,14 +493,7 @@ export function BasicTerminologyDemo({
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const hintText =
-    step < slide.max
-      ? slide.hint(step)
-      : slideIdx < SLIDES.length - 1
-        ? SLIDES[slideIdx + 1].tab
-        : ''
-
-  const show3DToggle = ['data', 'ops', 'algo'].includes(slide.id)
+  const show3DToggle = !showVideo && ['data', 'ops', 'algo'].includes(slide.id)
 
   const renderPoints = (items: React.ReactNode[]) =>
     items.map((node, i) => (
@@ -489,45 +511,35 @@ export function BasicTerminologyDemo({
               key={s.id}
               role="tab"
               aria-selected={i === slideIdx}
-              onClick={() => setSlideIdx(i)}
+              onClick={() => {
+                setShowVideo(false)
+                setSlideIdx(i)
+              }}
             >
               {i + 1}. {s.tab}
             </button>
           ))}
         </div>
-        <div className="bt-head-actions">
-          {show3DToggle && (
-            <button
-              className="bt-pill-btn"
-              aria-pressed={is3D}
-              onClick={() => setIs3D((v) => !v)}
-              title="Toggle 3D isometric blocks"
-            >
-              <Box />
-              <span>{is3D ? '3D' : '2D'}</span>
-            </button>
-          )}
-          <button
-            className="bt-pill-btn"
-            onClick={onSwitchToClassic}
-            title="Open classic interactive board"
-          >
-            <Presentation />
-            <span>Classic</span>
-          </button>
-          <button
-            className="bt-pill-btn"
-            onClick={onToggleFullscreen}
-            title={isFullscreen ? 'Exit full screen' : 'Full screen'}
-          >
-            {isFullscreen ? <Minimize2 /> : <Maximize2 />}
-            <span>{isFullscreen ? 'Exit' : 'Full'}</span>
-          </button>
-        </div>
       </div>
 
-      <div className="bt-body">
-        {slide.id === 'data' && (
+      <div className="bt-body" style={{ zoom: boardZoom }}>
+        {showVideo && hasVideo ? (
+          <div
+            style={{
+              width: '100%',
+              maxWidth: isFullscreen ? 1280 : 1040,
+              margin: '0 auto',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+            }}
+          >
+            <h2 style={{ marginBottom: 10, alignSelf: 'flex-start' }}>{slide.tab} — Explanatory Video</h2>
+            <SlideExplainerVideo slideId={slide.id as VideoSlideId} />
+          </div>
+        ) : (
+          <>
+            {slide.id === 'data' && (
           <div className="bt-grid">
             <div>
               <h2>What is a data structure?</h2>
@@ -714,12 +726,11 @@ export function BasicTerminologyDemo({
             </div>
           </div>
         )}
+          </>
+        )}
       </div>
 
       <div className="bt-foot">
-        <div className="bt-hint" aria-live="polite">
-          {hintText ? `Next: ${hintText}` : 'End of Basic terminology'}
-        </div>
         <div className="bt-nav">
           <button
             className="bt-btn"
@@ -735,6 +746,174 @@ export function BasicTerminologyDemo({
           >
             Next <ArrowRight />
           </button>
+        </div>
+      </div>
+
+      <div className={'bt-bottom-shutter' + (controlsOpen ? '' : ' closed')}>
+        <button
+          type="button"
+          className="bt-shutter-tab"
+          aria-expanded={controlsOpen}
+          onClick={() => setControlsOpen((o) => !o)}
+          title={controlsOpen ? 'Hide controls' : 'Show controls, syllabus & Advanced DSA'}
+        >
+          {controlsOpen ? <ChevronDown /> : <ChevronUp />}
+          <span>Controls</span>
+        </button>
+        <div className="bt-bottom-shutter-inner" role="region" aria-label="Board and syllabus controls">
+          <nav className="bt-shutter-nav" aria-label="Board controls">
+            <strong>Controls</strong>
+            <button
+              type="button"
+              onClick={() => setBoardZoom((z) => Math.max(0.8, Number((z - 0.1).toFixed(2))))}
+              title="Zoom out"
+            >
+              <ZoomOut />
+              <span>Zoom -</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setBoardZoom(1)}
+              title="Reset zoom"
+            >
+              <span>{Math.round(boardZoom * 100)}%</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setBoardZoom((z) => Math.min(1.4, Number((z + 0.1).toFixed(2))))}
+              title="Zoom in"
+            >
+              <ZoomIn />
+              <span>Zoom +</span>
+            </button>
+            <button
+              type="button"
+              onClick={onToggleFullscreen}
+              title={isFullscreen ? 'Exit full screen' : 'Full screen'}
+            >
+              {isFullscreen ? <Minimize2 /> : <Maximize2 />}
+              <span>{isFullscreen ? 'Exit full' : 'Full screen'}</span>
+            </button>
+            {hasVideo && (
+              <button
+                type="button"
+                className={showVideo ? 'active' : ''}
+                onClick={() => setShowVideo((v) => !v)}
+                title="Play or close explanatory video for this slide"
+              >
+                <Film />
+                <span>{showVideo ? 'Slides' : 'Video'}</span>
+              </button>
+            )}
+            {show3DToggle && (
+              <button
+                type="button"
+                className={is3D ? 'active' : ''}
+                onClick={() => setIs3D((v) => !v)}
+                title="Toggle 3D isometric blocks"
+              >
+                <Box />
+                <span>{is3D ? '3D' : '2D'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onSwitchToClassic}
+              title="Open classic interactive board"
+            >
+              <Presentation />
+              <span>Classic</span>
+            </button>
+            {onOpenSyllabus && (
+              <button
+                type="button"
+                onClick={() => {
+                  setControlsOpen(false)
+                  onOpenSyllabus()
+                }}
+                title="Open Syllabus"
+              >
+                <BookOpen />
+                <span>Syllabus</span>
+              </button>
+            )}
+            {onOpenAdvancedUnit1 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setControlsOpen(false)
+                  onOpenAdvancedUnit1()
+                }}
+                title="Open Advanced DSA Unit 1"
+              >
+                <Layers />
+                <span>Advanced DSA · Unit 1</span>
+              </button>
+            )}
+            {onToggleGrid && (
+              <button
+                type="button"
+                className={gridOn ? 'active' : ''}
+                onClick={onToggleGrid}
+                title="Toggle dotted grid"
+              >
+                <Grid2X2 />
+                <span>Grid</span>
+              </button>
+            )}
+            {onOpenGuide && (
+              <button
+                type="button"
+                onClick={() => {
+                  setControlsOpen(false)
+                  onOpenGuide()
+                }}
+                title="Board guide & help"
+              >
+                <CircleHelp />
+                <span>Help</span>
+              </button>
+            )}
+            {onOpenUnits && (
+              <button
+                type="button"
+                onClick={() => {
+                  setControlsOpen(false)
+                  onOpenUnits()
+                }}
+                title="Browse Basic DSA units"
+              >
+                <LayoutGrid />
+                <span>Units</span>
+              </button>
+            )}
+            {onExport && (
+              <button
+                type="button"
+                onClick={() => {
+                  setControlsOpen(false)
+                  onExport()
+                }}
+                title="Export session"
+              >
+                <Download />
+                <span>Export</span>
+              </button>
+            )}
+            {onSettings && (
+              <button
+                type="button"
+                onClick={() => {
+                  setControlsOpen(false)
+                  onSettings()
+                }}
+                title="Board settings"
+              >
+                <Settings2 />
+                <span>Settings</span>
+              </button>
+            )}
+          </nav>
         </div>
       </div>
     </div>

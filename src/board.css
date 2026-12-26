@@ -443,6 +443,72 @@ h1 {
   gap: 2px;
   padding: 6px;
   z-index: 3;
+  max-height: calc(100% - 170px);
+  transition:
+    padding 0.26s cubic-bezier(0.4, 0, 0.2, 1),
+    gap 0.26s cubic-bezier(0.4, 0, 0.2, 1),
+    border-radius 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.rail.collapsed {
+  padding: 4px;
+  gap: 0;
+  border-radius: 999px;
+}
+.rail-toggle {
+  width: 38px;
+  height: 28px !important;
+  flex: none;
+  flex-direction: column;
+  gap: 1px;
+  color: #36435a;
+  border-radius: 999px;
+  transition: height 0.26s cubic-bezier(0.4, 0, 0.2, 1), width 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.rail.collapsed .rail-toggle {
+  width: 44px;
+  height: 44px !important;
+  gap: 2px;
+  color: var(--ink);
+}
+.rail-chevron {
+  width: 13px !important;
+  height: 13px !important;
+}
+.rail-scroll {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 0;
+  max-height: min(440px, calc(100vh - 260px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  opacity: 1;
+  transform: scaleY(1);
+  transform-origin: center center;
+  transition:
+    max-height 0.26s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.2s ease,
+    transform 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.rail-scroll button,
+.rail-scroll hr {
+  flex: none;
+}
+.rail.collapsed .rail-scroll {
+  max-height: 0;
+  opacity: 0;
+  transform: scaleY(0);
+  overflow: hidden;
+  pointer-events: none;
+}
+.rail-scroll::-webkit-scrollbar {
+  width: 3px;
+}
+.rail-scroll::-webkit-scrollbar-thumb {
+  background: #b8c3c1;
+  border-radius: 3px;
 }
 .rail button {
   width: 38px;

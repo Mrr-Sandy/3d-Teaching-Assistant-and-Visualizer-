@@ -1,5 +1,7 @@
 import {
   ArrowUpRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
   Circle,
   Copy,
   Eraser,
@@ -79,36 +81,68 @@ export function Rail({
   history,
 }: ToolState & { change: (s: Partial<ToolState>) => void; history: HistoryButtons }) {
   const [popup, set] = useState('')
+  const [collapsed, setCollapsed] = useState(false)
+  const ActiveIcon = tools[tool] ?? PenTool
   return (
     <div
-      className="rail tray"
+      className={'rail tray' + (collapsed ? ' collapsed' : '')}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) set('')
       }}
     >
-      {Object.entries(tools).map(([k, Icon]) => (
+      <button
+        type="button"
+        className="rail-toggle"
+        title={collapsed ? 'Expand toolbar' : 'Collapse toolbar to center'}
+        aria-expanded={!collapsed}
+        onClick={() => {
+          set('')
+          setCollapsed((c) => !c)
+        }}
+      >
+        {collapsed ? (
+          <>
+            <ActiveIcon fill={tool === 'Select' ? 'currentColor' : 'none'} />
+            <ChevronsUpDown className="rail-chevron" />
+          </>
+        ) : (
+          <ChevronsDownUp />
+        )}
+      </button>
+      <div className="rail-scroll" aria-hidden={collapsed}>
+        {Object.entries(tools).map(([k, Icon]) => (
+          <button
+            key={k}
+            title={k}
+            aria-pressed={tool === k}
+            tabIndex={collapsed ? -1 : 0}
+            onClick={() => {
+              change({ tool: k })
+              set('')
+            }}
+          >
+            <Icon fill={k === 'Select' ? 'currentColor' : 'none'} />
+          </button>
+        ))}
+        <hr />
         <button
-          key={k}
-          title={k}
-          aria-pressed={tool === k}
-          onClick={() => {
-            change({ tool: k })
-            set('')
-          }}
+          title="Ink colour"
+          tabIndex={collapsed ? -1 : 0}
+          onClick={() => set(popup === 'color' ? '' : 'color')}
         >
-          <Icon fill={k === 'Select' ? 'currentColor' : 'none'} />
+          <i className="dot" style={{ background: color }} />
         </button>
-      ))}
-      <hr />
-      <button title="Ink colour" onClick={() => set(popup === 'color' ? '' : 'color')}>
-        <i className="dot" style={{ background: color }} />
-      </button>
-      <button title="Stroke thickness" onClick={() => set(popup === 'size' ? '' : 'size')}>
-        <i style={{ width: 21, height: size, background: '#353531', borderRadius: 9 }} />
-      </button>
-      <hr />
-      <History {...history} />
-      {popup && (
+        <button
+          title="Stroke thickness"
+          tabIndex={collapsed ? -1 : 0}
+          onClick={() => set(popup === 'size' ? '' : 'size')}
+        >
+          <i style={{ width: 21, height: size, background: '#353531', borderRadius: 9 }} />
+        </button>
+        <hr />
+        <History {...history} />
+      </div>
+      {!collapsed && popup && (
         <div className="swatches tray">
           {popup === 'color' ? (
             <>
