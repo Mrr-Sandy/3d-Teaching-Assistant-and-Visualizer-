@@ -3,6 +3,12 @@ import { ArrowLeft, ArrowRight, BookOpen, Box, ChevronDown, ChevronUp, CircleHel
 import {RecordExercise} from './RecordExercise'
 import { Block } from './Model'
 import { SlideExplainerVideo } from './SlideExplainerVideo'
+import { WordsExplainerVideo } from './WordsExplainerVideo'
+import { TypesExplainerVideo } from './TypesExplainerVideo'
+import { OpsExplainerVideo } from './OpsExplainerVideo'
+import { AlgoExplainerVideo } from './AlgoExplainerVideo'
+import { AdtExplainerVideo } from './AdtExplainerVideo'
+import { TimeExplainerVideo } from './TimeExplainerVideo'
 import './basicTerminologyDemo.css'
 
 type Paint = 'plain' | 'active' | 'visited' | 'found'
@@ -81,14 +87,20 @@ function ArrayBoxes({
   is3D: boolean
   cellW?: number
 }) {
-  const gap = is3D ? 10 : 0
-  const totalW = Math.max(260, 28 + values.length * (cellW + gap) - gap)
-  const h = pointer ? 158 : showIndex ? 116 : 94
+  const gap = is3D ? 12 : 0
+  const totalW = Math.max(280, 32 + values.length * (cellW + gap) - gap)
+  const h = pointer ? 168 : showIndex ? 124 : 100
   return (
-    <svg viewBox={`0 0 ${totalW} ${h}`} className="bt-svg" role="img" aria-label={`Values ${values.join(', ')}`}>
+    <svg
+      viewBox={`0 0 ${totalW} ${h}`}
+      className="bt-svg"
+      style={{ maxWidth: Math.min(520, totalW * 1.18), margin: '0 auto' }}
+      role="img"
+      aria-label={`Values ${values.join(', ')}`}
+    >
       {values.map((val, i) => {
-        const cx = 14 + i * (cellW + gap) + cellW / 2
-        const cy = 44
+        const cx = 16 + i * (cellW + gap) + cellW / 2
+        const cy = 52
         const paint = paints[i] ?? 'plain'
         const isNum = typeof val === 'number'
         if (is3D && isNum) {
@@ -96,7 +108,7 @@ function ArrayBoxes({
             <g key={i} className="bt-pop" transform={`translate(${cx} ${cy})`}>
               <Block w={cellW - 8} h={56} angle={0.42} tilt={0.32} value={val} paint={paint} />
               {showIndex && (
-                <text x={0} y={50} textAnchor="middle" className="bt-idx">
+                <text x={0} y={52} textAnchor="middle" className="bt-idx">
                   {i}
                 </text>
               )}
@@ -114,18 +126,18 @@ function ArrayBoxes({
         return (
           <g key={i} className="bt-pop">
             <rect
-              x={14 + i * (cellW + gap)}
-              y={14}
+              x={16 + i * (cellW + gap)}
+              y={20}
               width={cellW}
               height={58}
               rx={is3D ? 8 : 4}
               className={cls}
             />
-            <text x={cx} y={50} textAnchor="middle" className="bt-val">
+            <text x={cx} y={56} textAnchor="middle" className="bt-val">
               {val}
             </text>
             {showIndex && (
-              <text x={cx} y={92} textAnchor="middle" className="bt-idx">
+              <text x={cx} y={100} textAnchor="middle" className="bt-idx">
                 {i}
               </text>
             )}
@@ -133,13 +145,13 @@ function ArrayBoxes({
         )
       })}
       {pointer && pointer.index >= 0 && pointer.index < values.length && (() => {
-        const px = 14 + pointer.index * (cellW + gap) + cellW / 2
-        const topY = showIndex ? 102 : 80
+        const px = 16 + pointer.index * (cellW + gap) + cellW / 2
+        const topY = showIndex ? 114 : 88
         return (
           <g className="bt-ptr">
-            <line x1={px} y1={topY + 26} x2={px} y2={topY + 4} stroke="#cf2f2a" strokeWidth="2.6" />
-            <path d={`M ${px - 6} ${topY + 11} L ${px} ${topY + 3} L ${px + 6} ${topY + 11}`} fill="none" stroke="#cf2f2a" strokeWidth="2.6" />
-            <text x={px} y={topY + 46} textAnchor="middle" className="bt-ptr-txt">
+            <line x1={px} y1={topY + 24} x2={px} y2={topY + 4} stroke="#cf2f2a" strokeWidth="2.4" />
+            <path d={`M ${px - 6} ${topY + 11} L ${px} ${topY + 3} L ${px + 6} ${topY + 11}`} fill="none" stroke="#cf2f2a" strokeWidth="2.4" />
+            <text x={px} y={topY + 44} textAnchor="middle" className="bt-ptr-txt">
               {pointer.label}
             </text>
           </g>
@@ -296,63 +308,96 @@ function TypesDiagram({ step }: { step: number }) {
   )
 }
 
-function OperationsDiagram({ step, is3D }: { step: number; is3D: boolean }) {
+function ArrayStrip({
+  values,
+  paints = {},
+  pointer,
+  label,
+}: {
+  values: number[]
+  paints?: Record<number, Paint>
+  pointer?: { label: string; index: number }
+  label?: string
+}) {
+  return (
+    <div style={{ display: 'grid', gap: 8, justifyItems: 'center', width: '100%' }}>
+      {label && (
+        <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#4b5b73' }}>
+          {label}
+        </div>
+      )}
+      <ArrayBoxes
+        values={values}
+        paints={paints}
+        pointer={pointer}
+        is3D={false}
+        cellW={64}
+      />
+    </div>
+  )
+}
+
+function OperationsDiagram({ step }: { step: number; is3D: boolean }) {
   if (step === 0)
     return (
-      <ArrayBoxes
+      <ArrayStrip
+        label="1. Traverse: visit index 0 → 3"
         values={[7, 3, 9, 5]}
-        paints={{ 0: 'active', 1: 'active', 2: 'active', 3: 'active' }}
-        pointer={{ label: 'visit', index: 0 }}
-        is3D={is3D}
+        paints={{ 0: 'active', 1: 'visited', 2: 'visited', 3: 'visited' }}
+        pointer={{ label: 'visit [0..3]', index: 0 }}
       />
     )
   if (step === 1)
     return (
-      <ArrayBoxes
+      <ArrayStrip
+        label="2. Search: target = 9"
         values={[7, 3, 9, 5]}
-        paints={{ 2: 'found' }}
-        pointer={{ label: 'found', index: 2 }}
-        is3D={is3D}
+        paints={{ 0: 'visited', 1: 'visited', 2: 'found' }}
+        pointer={{ label: 'found 9', index: 2 }}
       />
     )
   if (step === 2)
     return (
-      <ArrayBoxes
+      <ArrayStrip
+        label="3. Insert 8 at [2] → shift 9, 5 right"
         values={[7, 3, 8, 9, 5]}
-        paints={{ 2: 'found' }}
-        pointer={{ label: 'new', index: 2 }}
-        is3D={is3D}
+        paints={{ 2: 'found', 3: 'visited', 4: 'visited' }}
+        pointer={{ label: 'inserted 8', index: 2 }}
       />
     )
-  if (step === 3) return <ArrayBoxes values={[7, 3, 5]} is3D={is3D} />
+  if (step === 3)
+    return (
+      <ArrayStrip
+        label="4. Delete 9 → shift 5 left"
+        values={[7, 3, 8, 5]}
+        paints={{ 3: 'active' }}
+        pointer={{ label: '5 shifted', index: 3 }}
+      />
+    )
   if (step === 4)
     return (
-      <ArrayBoxes
-        values={[3, 5, 7, 9]}
+      <ArrayStrip
+        label="5. Sort: ascending order"
+        values={[3, 5, 7, 8]}
         paints={{ 0: 'found', 1: 'found', 2: 'found', 3: 'found' }}
-        is3D={is3D}
       />
     )
   return (
-    <ArrayBoxes
-      values={[3, 5, 7, 9]}
-      paints={{ 0: 'visited', 1: 'visited', 2: 'active', 3: 'active' }}
-      is3D={is3D}
-    />
+    <div style={{ display: 'grid', gap: 12, justifyItems: 'center', width: '100%' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, auto))', gap: 16, alignItems: 'center' }}>
+        <ArrayStrip label="Sorted List A" values={[3, 7]} paints={{ 0: 'visited', 1: 'visited' }} />
+        <ArrayStrip label="Sorted List B" values={[5, 8]} paints={{ 0: 'active', 1: 'active' }} />
+      </div>
+      <ArrayStrip
+        label="6. Merged Sorted Array"
+        values={[3, 5, 7, 8]}
+        paints={{ 0: 'found', 1: 'found', 2: 'found', 3: 'found' }}
+      />
+    </div>
   )
 }
 
-function AlgorithmDiagram({ step, is3D }: { step: number; is3D: boolean }) {
-  if (step === 1)
-    return (
-      <ArrayBoxes
-        values={[7, 3, 9, 5]}
-        paints={{ 2: 'found' }}
-        pointer={{ label: 'biggest', index: 2 }}
-        is3D={is3D}
-        cellW={76}
-      />
-    )
+function AlgorithmDiagram({ step }: { step: number }) {
   return (
     <svg viewBox="0 0 460 190" className="bt-svg" aria-hidden="true">
       {['Input', 'Steps', 'Output'].map((t, i) => {
@@ -416,6 +461,79 @@ function AdtDiagram({ step }: { step: number }) {
   )
 }
 
+function NavSlideBackdrop({ slideId }: { slideId: string }) {
+  return (
+    <div className={`bt-nav-backdrop bt-motif-${slideId}`} aria-hidden="true" key={slideId}>
+      {slideId === 'data' && (
+        <svg viewBox="0 0 320 52" preserveAspectRatio="xMaxYMid meet">
+          <path d="M98 26 H112 M150 26 H164 M202 26 H216" className="m-edge" />
+          <rect className="m-cell m-c1" x="60" y="13" width="38" height="26" rx="6" />
+          <rect className="m-cell m-c2" x="112" y="13" width="38" height="26" rx="6" />
+          <rect className="m-cell m-c3" x="164" y="13" width="38" height="26" rx="6" />
+          <rect className="m-cell m-c1" x="216" y="13" width="38" height="26" rx="6" />
+        </svg>
+      )}
+      {slideId === 'words' && (
+        <svg viewBox="0 0 320 52" preserveAspectRatio="xMaxYMid meet">
+          <rect x="64" y="9" width="216" height="34" rx="5" className="m-frame" />
+          <line x1="64" y1="20" x2="280" y2="20" className="m-line" />
+          <line x1="132" y1="9" x2="132" y2="43" className="m-line" />
+          <line x1="206" y1="9" x2="206" y2="43" className="m-line" />
+          <rect className="m-row-scan" x="68" y="22" width="208" height="9" rx="2.5" />
+        </svg>
+      )}
+      {slideId === 'types' && (
+        <svg viewBox="0 0 320 52" preserveAspectRatio="xMaxYMid meet">
+          <path d="M180 13 L126 37 M180 13 L234 37" className="m-edge" />
+          <circle cx="180" cy="13" r="5" className="m-node m-n1" />
+          <circle cx="126" cy="37" r="4.5" className="m-node m-n2" />
+          <circle cx="234" cy="37" r="4.5" className="m-node m-n3" />
+        </svg>
+      )}
+      {slideId === 'ops' && (
+        <svg viewBox="0 0 320 52" preserveAspectRatio="xMaxYMid meet">
+          <rect x="76" y="18" width="30" height="22" rx="4" className="m-cell" />
+          <rect x="114" y="18" width="30" height="22" rx="4" className="m-cell" />
+          <rect x="152" y="18" width="30" height="22" rx="4" className="m-cell" />
+          <rect x="190" y="18" width="30" height="22" rx="4" className="m-cell" />
+          <rect x="228" y="18" width="30" height="22" rx="4" className="m-cell" />
+          <circle cx="91" cy="10" r="3.5" className="m-cursor" />
+        </svg>
+      )}
+      {slideId === 'algo' && (
+        <svg viewBox="0 0 320 52" preserveAspectRatio="xMaxYMid meet">
+          <path d="M84 26 H146 M192 26 H254" className="m-edge" />
+          <circle cx="78" cy="26" r="5" className="m-node m-n1" />
+          <rect x="146" y="16" width="46" height="20" rx="6" className="m-cell m-c2" />
+          <circle cx="260" cy="26" r="5" className="m-node m-n3" />
+          <circle cx="84" cy="26" r="3.5" className="m-pulse" />
+        </svg>
+      )}
+      {slideId === 'adt' && (
+        <svg viewBox="0 0 320 52" preserveAspectRatio="xMaxYMid meet">
+          <path d="M62 26 H112 M224 26 H274" className="m-arrow" />
+          <rect x="116" y="11" width="104" height="30" rx="8" className="m-box" />
+          <circle cx="168" cy="26" r="4" className="m-node m-n2" />
+        </svg>
+      )}
+      {slideId === 'time' && (
+        <svg viewBox="0 0 320 52" preserveAspectRatio="xMaxYMid meet">
+          <path d="M72 41 H272 M72 41 V11" className="m-axis" />
+          <path d="M76 39 Q174 37 266 11" className="m-curve" />
+        </svg>
+      )}
+      {(slideId === 'space' || slideId === 'exam') && (
+        <svg viewBox="0 0 320 52" preserveAspectRatio="xMaxYMid meet">
+          <rect x="96" y="26" width="26" height="16" rx="4" className="m-bar m-b1" />
+          <rect x="136" y="18" width="26" height="24" rx="4" className="m-bar m-b2" />
+          <rect x="176" y="11" width="26" height="31" rx="4" className="m-bar m-b3" />
+          <rect x="216" y="20" width="26" height="22" rx="4" className="m-bar m-b2" />
+        </svg>
+      )}
+    </div>
+  )
+}
+
 export function BasicTerminologyDemo({
   isFullscreen,
   onToggleFullscreen,
@@ -450,7 +568,7 @@ export function BasicTerminologyDemo({
 
   const slide = SLIDES[slideIdx]
   const step = stepMap[slideIdx] ?? 0
-  const hasVideo = slide.id === 'data'
+  const hasVideo = slide.id === 'data' || slide.id === 'words' || slide.id === 'types' || slide.id === 'ops' || slide.id === 'algo' || slide.id === 'adt' || slide.id === 'time'
   const toggleVideo = () => {
     setShowVideo((v) => !v)
     setControlsOpen(false)
@@ -493,7 +611,7 @@ export function BasicTerminologyDemo({
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const show3DToggle = !showVideo && ['data', 'ops', 'algo'].includes(slide.id)
+  const show3DToggle = !showVideo && slide.id === 'data'
 
   const renderPoints = (items: React.ReactNode[]) =>
     items.map((node, i) => (
@@ -504,7 +622,8 @@ export function BasicTerminologyDemo({
 
   return (
     <div className="bt-demo" role="region" aria-label="Basic terminology classroom lesson">
-      <div className="bt-head">
+      <div className={`bt-head bt-head-${slide.id}`}>
+        <NavSlideBackdrop slideId={slide.id} />
         <div className="bt-tabs" role="tablist" aria-label="Lesson slides">
           {SLIDES.map((s, i) => (
             <button
@@ -520,19 +639,28 @@ export function BasicTerminologyDemo({
             </button>
           ))}
         </div>
-        {hasVideo && (
-          <button className="bt-pill-btn bt-video-entry" onClick={toggleVideo} aria-pressed={showVideo}>
-            <Film /> {showVideo ? 'Close video' : 'Watch video'}
-          </button>
-        )}
       </div>
 
       <div className="bt-body" style={{ zoom: boardZoom }}>
-        {showVideo && hasVideo ? (
-          <SlideExplainerVideo />
+        {(showVideo && hasVideo) || slide.id === 'data' ? (
+          slide.id === 'words' ? (
+            <WordsExplainerVideo />
+          ) : slide.id === 'types' ? (
+            <TypesExplainerVideo />
+          ) : slide.id === 'ops' ? (
+            <OpsExplainerVideo />
+          ) : slide.id === 'algo' ? (
+            <AlgoExplainerVideo />
+          ) : slide.id === 'adt' ? (
+            <AdtExplainerVideo />
+          ) : slide.id === 'time' ? (
+            <TimeExplainerVideo />
+          ) : (
+            <SlideExplainerVideo />
+          )
         ) : (
           <>
-            {slide.id === 'data' && (
+            {false && slide.id === 'data' && (
           <div className="bt-grid">
             <div>
               <h2>What is a data structure?</h2>
@@ -620,7 +748,7 @@ export function BasicTerminologyDemo({
               ])}
             </div>
             <div className="bt-fig">
-              <AlgorithmDiagram step={step} is3D={is3D} />
+              <AlgorithmDiagram step={step} />
             </div>
           </div>
         )}
