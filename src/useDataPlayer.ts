@@ -8,7 +8,10 @@ export function englishVoice(voices: SpeechSynthesisVoice[]) {
 }
 
 // The clock owns cue boundaries. Speech may extend a hold, never skip a visual.
-export function useDataPlayer() {
+export function useStoryPlayer<T extends { view: string; text: string }>(
+  beats: readonly T[],
+  getDuration: (beat: T) => number,
+) {
   const [step, setStep] = useState(0)
   const [playing, setPlaying] = useState(true)
   const [voice, setVoice] = useState(true)
@@ -18,8 +21,8 @@ export function useDataPlayer() {
   const elapsed = useRef(0)
   const [revision, restart] = useState(0)
   const reduced = useReducedMotion()
-  const beat = story[step]
-  const end = duration(beat)
+  const beat = beats[step]
+  const end = getDuration(beat)
   const finished = beat.view === 'quiz' && !playing
 
   useEffect(() => {
@@ -33,8 +36,8 @@ export function useDataPlayer() {
   }, [])
 
   function go(index: number, run: boolean) {
-    const next = Math.max(0, Math.min(story.length - 1, index))
-    elapsed.current = run ? 0 : duration(story[next])
+    const next = Math.max(0, Math.min(beats.length - 1, index))
+    elapsed.current = run ? 0 : getDuration(beats[next])
     setTime(elapsed.current)
     setStep(next)
     restart((n) => n + 1)
@@ -98,7 +101,7 @@ export function useDataPlayer() {
       elapsed.current = t
       setTime(t)
       if (t >= end && done) {
-        if (step === story.length - 1) setPlaying(false)
+        if (step === beats.length - 1) setPlaying(false)
         else go(step + 1, true)
       } else frame = requestAnimationFrame(tick)
     }
@@ -111,7 +114,7 @@ export function useDataPlayer() {
       synth?.removeEventListener('voiceschanged', speak)
       if (utter && !done) synth.cancel()
     }
-  }, [beat, end, playing, revision, speed, step, voice])
+  }, [beat, beats.length, end, playing, revision, speed, step, voice])
   return {
     step,
     beat,
@@ -126,4 +129,8 @@ export function useDataPlayer() {
     go,
     toggle,
   }
+}
+
+export function useDataPlayer() {
+  return useStoryPlayer(story, duration)
 }

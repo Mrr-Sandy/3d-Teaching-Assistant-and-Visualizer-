@@ -380,7 +380,6 @@ function Quiz({ stop }: { stop: () => void }) {
 export function SlideExplainerVideo() {
   const p = useDataPlayer()
   const { beat, step, time: t, playing, go } = p
-  const chapter = chapters.indexOf(beat.chapter)
   const previous = () => go(step - 1, false),
     next = () => go(step + 1, false)
   return (
@@ -402,9 +401,6 @@ export function SlideExplainerVideo() {
         <div className="dv-top">
           <span className="dv-label">
             Data <span> / Worked example</span>
-          </span>
-          <span>
-            {chapter + 1} of {chapters.length} · {beat.chapter}
           </span>
         </div>
         <h2>{beat.question}</h2>
@@ -432,9 +428,6 @@ export function SlideExplainerVideo() {
           ) : (
             <Notebook beat={beat} t={t} />
           )}
-        </div>
-        <div className="dv-caption" aria-live="polite">
-          {beat.text}
         </div>
       </div>
       <div className="dv-controls">
