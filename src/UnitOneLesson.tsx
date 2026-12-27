@@ -49,7 +49,8 @@ export function UnitOneLesson({ topic, board, save, hide, render, definition }: 
     ['append', 'walk', 'reverse'],
     ['append', 'walk'],
     ['append', 'walk', 'reverse'],
-  ][topic]
+    [],
+  ][topic] ?? []
   function appendAction(action: string) {
     const takesValue = ['alloc', 'write', 'push', 'enqueue', 'front', 'back', 'append', 'add'].includes(
       action,

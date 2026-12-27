@@ -14,6 +14,7 @@ export const titles = [
   'Two-way Header List',
   'circular linked list',
   'Doubly linked list',
+  'Data Structure cheat sheets',
 ] as const
 export const unitOne: Course = {
   title: 'Advanced DSA',
@@ -49,6 +50,7 @@ export const examples = [
   'append 3; append 5; walk',
   'append 3; append 5; walk',
   'append 3; append 5; reverse',
+  'cheat sheets',
 ]
 export const guides = [
   [
@@ -115,6 +117,11 @@ export const guides = [
     'Each node has previous and next links. Follow previous from tail to visit values in reverse order.',
     'With a tail, append is O(1). Forward and reverse walks take O(n) time and O(1) traversal space.',
     'append N, walk, reverse',
+  ],
+  [
+    'Interactive Unit 1 cheat sheet notebook with two-page spreads, worked examples, C code, complexity tables, and 5-question quizzes.',
+    'Use the side page-turn buttons or arrow keys to flip pages.',
+    'Select a topic from the index or switch to Test yourself.',
   ],
 ]
 export function variants(topic: number) {
@@ -533,6 +540,19 @@ export function trace(
           }
         } else throw Error('Unknown memory command: ' + cmd)
       }
+    } else if (topic === 13) {
+      if (text.trim() && text.trim() !== examples[13])
+        throw Error('Unknown cheat sheets command: ' + text.trim())
+      emit(
+        'Open the Data Structure cheat sheets notebook',
+        'Two-page Unit 1 cheat sheet notebook with interactive simulations and quizzes',
+        ['Unit 1', '15 topics', 'Notebook'],
+      )
+      emit(
+        'Turn pages or jump via Index and Unit selector',
+        'Use side buttons, arrow keys, Watch it, and Test yourself',
+        ['Prev / Next', 'Watch it', 'Quiz'],
+      )
     } else if ([2, 6, 7].includes(topic) || (topic === 5 && variant !== 'Linked'))
       slots(topic, commands, emit, detailed)
     else linked(topic, variant, commands, emit, detailed)

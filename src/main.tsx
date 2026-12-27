@@ -56,6 +56,7 @@ import { SinglyLinkedDemo } from './SinglyLinkedDemo'
 import { TwoWayHeaderDemo } from './TwoWayHeaderDemo'
 import { CircularLinkedDemo } from './CircularLinkedDemo'
 import { DoublyLinkedDemo } from './DoublyLinkedDemo'
+import { CheatSheetsBook } from './CheatSheetsBook'
 import { isArrayDemoOp } from './arrayDemoMeta'
 import { HomePage } from './HomePage'
 import { type Board, type Layer, type Session, restore, schema, storageKey, fresh } from './session'
@@ -790,6 +791,7 @@ function App() {
     const isTwoWayHeader = !!lesson && topic.unitOneTopic === 10
     const isCircularLinked = !!lesson && topic.unitOneTopic === 11
     const isDoublyLinked = !!lesson && topic.unitOneTopic === 12
+    const isCheatSheets = !!lesson && topic.unitOneTopic === 13
     const showBubbleDemo = isBubble && bubbleDemo && (!!lesson || b.enabled)
     const showArrayDemo = !isBubble && !lesson && b.enabled && b.model === 'Arrays' && isArrayDemoOp(b.op)
     const showBasicTermsDemo = isBasicTerms && basicTermsDemo
@@ -805,6 +807,7 @@ function App() {
     const showTwoWayHeaderDemo = isTwoWayHeader && twoWayHeaderDemo
     const showCircularLinkedDemo = isCircularLinked && circularLinkedDemo
     const showDoublyLinkedDemo = isDoublyLinked && doublyLinkedDemo
+    const showCheatSheets = isCheatSheets
     const toggleDemoFullscreen = () => {
       if (present) {
         focus(false)
@@ -831,7 +834,8 @@ function App() {
       showSinglyLinkedDemo ||
       showTwoWayHeaderDemo ||
       showCircularLinkedDemo ||
-      showDoublyLinkedDemo
+      showDoublyLinkedDemo ||
+      showCheatSheets
     const currentSequence = lesson?.frame?.cells[0]
     const lessonItems =
       lesson?.values && currentSequence && /^-?\d+(?: → -?\d+)*$/.test(currentSequence)
@@ -1335,6 +1339,7 @@ function App() {
                   onSwitchToClassic={() => setDoublyLinkedDemo(false)}
                 />
               )}
+              {showCheatSheets && <CheatSheetsBook />}
               {isDoublyLinked && !doublyLinkedDemo && (
                 <div className="bs-mode-toggle" role="group" aria-label="Doubly linked list view">
                   <button aria-pressed="false" onClick={() => setDoublyLinkedDemo(true)}>
@@ -1513,7 +1518,7 @@ function App() {
                   }
                 />
               )}
-              {!present && (
+              {!present && !showAnyDemo && (
                 <button
                   className="show tray"
                   title={visible ? 'Hide visualization panel' : 'Show visualization panel'}
@@ -1537,6 +1542,7 @@ function App() {
             </main>
           </div>
           {visible &&
+            !showAnyDemo &&
             (lesson ? (
               lesson.inspector
             ) : (
@@ -1714,9 +1720,9 @@ function App() {
             </label>
           </Dialog>
         )}
-        {(message || failed) && (
+        {message && (
           <div role="status" className="toast">
-            {message || 'Auto-save unavailable. Export a session before closing.'}
+            {message}
           </div>
         )}
       </div>

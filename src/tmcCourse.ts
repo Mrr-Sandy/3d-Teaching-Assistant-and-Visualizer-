@@ -25,17 +25,24 @@ export function definition(id: number) {
 }
 export function upgradeCourse(course: Course): Course {
   const first = course.units[0]
+  const canonical = unitOne.units[0].topics
   if (
     (course.title !== unitOne.title &&
       course.title !== 'Data Structure' &&
       course.title !== 'TMC 203 · Data Structures') ||
-    first.topics.length !== unitOne.units[0].topics.length ||
-    !first.topics.every((t, i) => t.unitOneTopic === i && t.title === unitOne.units[0].topics[i].title)
+    !first ||
+    first.topics.length > canonical.length ||
+    !first.topics.every((t, i) => t.unitOneTopic === i && t.title === canonical[i].title)
   )
     return course
+  const upgradedFirst =
+    first.topics.length === canonical.length
+      ? first
+      : { ...first, topics: [...first.topics, ...canonical.slice(first.topics.length)] }
+  const rest = course.units.length === 1 ? tmcCourse.units.slice(1) : course.units.slice(1)
   return {
     ...course,
     title: unitOne.title,
-    units: course.units.length === 1 ? [first, ...tmcCourse.units.slice(1)] : course.units,
+    units: [upgradedFirst, ...rest],
   }
 }

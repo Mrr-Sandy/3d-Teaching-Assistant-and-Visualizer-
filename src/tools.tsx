@@ -1,7 +1,7 @@
 import {
   ArrowUpRight,
-  ChevronsDownUp,
-  ChevronsUpDown,
+  ChevronLeft,
+  ChevronRight,
   Circle,
   Copy,
   Eraser,
@@ -81,7 +81,8 @@ export function Rail({
   history,
 }: ToolState & { change: (s: Partial<ToolState>) => void; history: HistoryButtons }) {
   const [popup, set] = useState('')
-  const [collapsed, setCollapsed] = useState(false)
+  const [collapsed, setCollapsed] = useState(true)
+  const [swiped, setSwiped] = useState(false)
   const ActiveIcon = tools[tool as keyof typeof tools] ?? PenTool
   return (
     <div
@@ -93,9 +94,35 @@ export function Rail({
       <button
         type="button"
         className="rail-toggle"
-        title={collapsed ? 'Expand toolbar' : 'Collapse toolbar to center'}
+        style={{ touchAction: 'pan-y' }}
+        title={collapsed ? 'Open toolbar (click or swipe right)' : 'Hide toolbar (click or swipe left)'}
         aria-expanded={!collapsed}
+        onPointerDown={(e) => {
+          const startX = e.clientX
+          let handled = false
+          drag(
+            e,
+            (ev) => {
+              if (handled) return
+              const dx = ev.clientX - startX
+              if (collapsed && dx > 18) {
+                handled = true
+                setSwiped(true)
+                setCollapsed(false)
+              } else if (!collapsed && dx < -18) {
+                handled = true
+                setSwiped(true)
+                set('')
+                setCollapsed(true)
+              }
+            },
+            () => {
+              if (handled) setTimeout(() => setSwiped(false), 0)
+            },
+          )
+        }}
         onClick={() => {
+          if (swiped) return
           set('')
           setCollapsed((c) => !c)
         }}
@@ -103,10 +130,10 @@ export function Rail({
         {collapsed ? (
           <>
             <ActiveIcon fill={tool === 'Select' ? 'currentColor' : 'none'} />
-            <ChevronsUpDown className="rail-chevron" />
+            <ChevronRight className="rail-chevron" />
           </>
         ) : (
-          <ChevronsDownUp />
+          <ChevronLeft />
         )}
       </button>
       <div className="rail-scroll" aria-hidden={collapsed}>

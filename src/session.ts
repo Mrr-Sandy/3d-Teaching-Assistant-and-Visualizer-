@@ -26,7 +26,7 @@ const course = z.object({
                   .nonnegative()
                   .refine((id) => !!definition(id))
                   .optional(),
-                unitOneTopic: z.int().min(0).max(12).optional(),
+                unitOneTopic: z.int().min(0).max(13).optional(),
                 subtopics: z.string().array(),
                 op: op.optional(),
                 variant: z.boolean().optional(),

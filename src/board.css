@@ -437,22 +437,25 @@ h1 {
   border-radius: 12px;
 }
 .rail {
-  left: 14px;
+  left: 12px;
   top: 50%;
-  transform: translateY(-50%);
+  transform: translate(0, -50%);
   gap: 2px;
   padding: 6px;
-  z-index: 3;
+  z-index: 4;
   max-height: calc(100% - 170px);
   transition:
-    padding 0.26s cubic-bezier(0.4, 0, 0.2, 1),
-    gap 0.26s cubic-bezier(0.4, 0, 0.2, 1),
-    border-radius 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+    left 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+    padding 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+    gap 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+    border-radius 0.24s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .rail.collapsed {
-  padding: 4px;
+  left: 0;
+  padding: 6px 4px 6px 2px;
   gap: 0;
-  border-radius: 999px;
+  border-left: 0;
+  border-radius: 0 14px 14px 0;
 }
 .rail-toggle {
   width: 38px;
@@ -462,12 +465,13 @@ h1 {
   gap: 1px;
   color: #36435a;
   border-radius: 999px;
-  transition: height 0.26s cubic-bezier(0.4, 0, 0.2, 1), width 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: height 0.24s cubic-bezier(0.4, 0, 0.2, 1), width 0.24s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .rail.collapsed .rail-toggle {
-  width: 44px;
-  height: 44px !important;
-  gap: 2px;
+  width: 28px;
+  height: 52px !important;
+  gap: 3px;
+  border-radius: 0 10px 10px 0;
   color: var(--ink);
 }
 .rail-chevron {
