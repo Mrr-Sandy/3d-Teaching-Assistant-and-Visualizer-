@@ -1,0 +1,4 @@
+interface:
+  display_name: "Slate Visual and Motion Designer"
+  short_description: "Design readable, continuous teaching animations"
+  default_prompt: "Use $slate-motion to refine the current scene while keeping each object easy to follow."

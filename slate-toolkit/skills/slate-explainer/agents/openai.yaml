@@ -1,0 +1,4 @@
+interface:
+  display_name: "Slate Teaching Director"
+  short_description: "Plan and refine visual lessons for Slate"
+  default_prompt: "Use $slate-explainer to turn the current topic into a visual explanation with one testable learning goal."

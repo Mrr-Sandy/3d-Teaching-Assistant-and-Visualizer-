@@ -1,0 +1,4 @@
+interface:
+  display_name: "Slate Player and Verification"
+  short_description: "Build and verify interactive Slate explainers"
+  default_prompt: "Use $slate-playback to integrate and test the current storyboard in the existing player."

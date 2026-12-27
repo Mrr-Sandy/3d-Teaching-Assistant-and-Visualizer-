@@ -1,0 +1,77 @@
+.record-exercise {
+  width: min(100%, 400px);
+  min-width: 0;
+  padding: 14px;
+  border-radius: 16px;
+  background: #ffffffed;
+  border: 1px solid #c2d4de;
+  box-shadow: 0 6px 20px #273d5410;
+  text-align: center;
+}
+.record-exercise .record-prompt {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.record-actions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.record-exercise button {
+  min-height: 48px;
+  font-weight: 650;
+  border: 1px solid #bed0e1;
+  flex: 1;
+}
+.record-exercise button[aria-pressed='true'] {
+  background: #d2f7ea;
+  color: #145844;
+  border-color: #3d9679;
+}
+.record-exercise .record-swap {
+  background: #155bb4;
+  color: white;
+  width: 100%;
+  white-space: normal;
+  margin: 10px 0;
+}
+.record-exercise .record-swap:hover {
+  background: #104788;
+}
+.record-exercise [role='status'] {
+  font-size: 15px;
+  color: #165645;
+  font-weight: 700;
+}
+.record-tip {
+  color: #465872;
+  font-size: 14px;
+  text-wrap: balance;
+}
+.bt-grid:has(.record-exercise) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+@media (max-width: 960px) {
+  .bt-grid:has(.record-exercise) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 650px) {
+  .bt-body:has(.record-exercise) {
+    padding: 12px 14px 12px 4px;
+  }
+  .bt-fig:has(.record-exercise) {
+    padding: 4px;
+  }
+  .record-exercise {
+    padding: 9px;
+  }
+  main:has(.record-exercise) > .show {
+    top: 24px;
+  }
+  .bt-demo:has(.record-exercise) .bt-head {
+    padding-right: 50px;
+  }
+}

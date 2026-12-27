@@ -1,0 +1,60 @@
+{
+  "name": "Slate classroom · starting values",
+  "stage": {
+    "background": "#101C32",
+    "panel": "#1D304A",
+    "paper": "#FFFBF0",
+    "ink": "#15233A",
+    "text": "#F5F8FF",
+    "muted": "#B7CADF",
+    "focus": "#7DD3FC",
+    "question": "#FFD483",
+    "confirmed": "#72E3BF",
+    "warning": "#FF9D99"
+  },
+  "onPaper": {
+    "focus": "#1559AD",
+    "confirmed": "#00634F",
+    "warning": "#AC303A"
+  },
+  "layout": {
+    "maxStagePx": 1120,
+    "compactBelowPx": 680,
+    "spacePx": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32
+    ],
+    "captionPx": 18,
+    "minControlPx": 48,
+    "mainValuePx": 36
+  },
+  "timingMs": {
+    "signal": 220,
+    "travel": 560,
+    "stagger": 130,
+    "settle": 200,
+    "readMinimum": 1700,
+    "predict": 2600
+  },
+  "motion": {
+    "ease": "cubic-bezier(.33,0,.2,1)",
+    "reduced": "discrete meaningful states",
+    "loop": false
+  },
+  "lesson": {
+    "audience": "beginner",
+    "mode": "guided",
+    "language": "en",
+    "languages": [
+      "en",
+      "hi"
+    ],
+    "voice": "optional",
+    "captions": true,
+    "examples": "trace or labeled illustration"
+  }
+}

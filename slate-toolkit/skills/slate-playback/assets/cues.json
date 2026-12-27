@@ -1,0 +1,40 @@
+{
+  "languages": [
+    "en",
+    "hi"
+  ],
+  "cues": [
+    {
+      "id": "question",
+      "durationMs": 3600,
+      "actors": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "before": "marks",
+      "after": "marks",
+      "action": "Point to 91 while keeping names hidden",
+      "caption": {
+        "en": "Whose mark is 91?",
+        "hi": "91 अंक किसके हैं?"
+      }
+    },
+    {
+      "id": "context",
+      "durationMs": 4800,
+      "actors": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "before": "marks",
+      "after": "named",
+      "action": "Show the three names beside the same marks, then underline S2",
+      "caption": {
+        "en": "Asha scored 91. Her name gives the mark context.",
+        "hi": "आशा के 91 अंक हैं। नाम से पता चला कि ये अंक किसके हैं।"
+      }
+    }
+  ]
+}

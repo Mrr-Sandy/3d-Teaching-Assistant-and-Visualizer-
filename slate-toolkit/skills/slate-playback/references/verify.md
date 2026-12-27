@@ -1,0 +1,10 @@
+# Acceptance checks
+
+Choose checks for the affected surface. Use a throwaway browser context with local fixtures. Never overwrite a teacher’s sessions.
+
+1. Compare with the actual source and intended learning claim. Test the example, alternate, boundaries, malformed input and a misconception. Assert the state, count, active code and result. For repeated values track identities. Test that an example change affects every derived display or is clearly independent.
+2. Check first meaningful frame, midpoint and last hold. Seek to a later cue and back while paused, step, replay the current cue, change speed and verify the same state by direct jump and sequential playback. Test end and replay. Background and restore. Check that closing or switching topics during motion releases resources.
+3. Check keyboard-only use, touch, visible focus, readable text alternative and reduced motion. Test mute, unavailable voice, language changes during speech, timeout and late completion. Verify captions match the visible state even without speech.
+4. Inspect real screenshots of the stage including controls, inspector and toolbar at 1366×768, 390×844, 1920×1080 touch and 2560×1440 at 1.5 device scale where supported. Test long translations, zoom, fullscreen and resize mid-operation. Check container bounds as well as viewport bounds. Look for overlap, clipped Hindi vowel marks, blocked controls and disappearing targets.
+5. For integrated changes use the local project toolchain. Check package.json and Playwright config. Run focused tests, npm test, npm run build, then npm run test:browser against the fresh build. Compare failures to baseline. Verify old session import, notes, playback and related workflows when touched. For a standalone sample exercise the sample directly instead.
+6. Record run results and outstanding checks. Follow project workflow for each implemented topic. Do not mark a topic complete from a prototype. Leave physical reach, actual stylus behavior, back-row readability and classroom comprehension to the teacher.

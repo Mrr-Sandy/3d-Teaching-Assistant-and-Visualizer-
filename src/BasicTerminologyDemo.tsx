@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, Box, ChevronDown, ChevronUp, CircleHelp, Download, Film, Grid2X2, Layers, LayoutGrid, Maximize2, Minimize2, Presentation, Settings2, ZoomIn, ZoomOut } from 'lucide-react'
+import {RecordExercise} from './RecordExercise'
 import { Block } from './Model'
-import { SlideExplainerVideo, type VideoSlideId } from './SlideExplainerVideo'
+import { SlideExplainerVideo } from './SlideExplainerVideo'
 import './basicTerminologyDemo.css'
 
 type Paint = 'plain' | 'active' | 'visited' | 'found'
@@ -188,12 +189,7 @@ function DataDiagram({ step, is3D }: { step: number; is3D: boolean }) {
       </svg>
     )
   }
-  return (
-    <div className="bt-stack-figs">
-      <ArrayBoxes values={['Asha', 'Kabir', 'Ravi']} is3D={false} showIndex={false} cellW={108} paints={{ 0: 'visited', 1: 'visited', 2: 'visited' }} />
-      <ArrayBoxes values={[91, 64, 72]} is3D={is3D} showIndex={false} cellW={108} paints={{ 0: 'found', 1: 'found', 2: 'found' }} />
-    </div>
-  )
+  return <RecordExercise is3D={is3D} />
 }
 
 function WordsDiagram({ step }: { step: number }) {
@@ -455,6 +451,10 @@ export function BasicTerminologyDemo({
   const slide = SLIDES[slideIdx]
   const step = stepMap[slideIdx] ?? 0
   const hasVideo = slide.id === 'data'
+  const toggleVideo = () => {
+    setShowVideo((v) => !v)
+    setControlsOpen(false)
+  }
   const setStep = (next: number) =>
     setStepMap((prev) => ({ ...prev, [slideIdx]: Math.max(0, Math.min(slide.max, next)) }))
 
@@ -477,7 +477,7 @@ export function BasicTerminologyDemo({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.closest('input,select,textarea,dialog')) return
+      if ((e.target as HTMLElement)?.closest('input,select,textarea,dialog,.dv')) return
       if (e.key === 'ArrowRight' || e.key === 'PageDown') {
         e.preventDefault()
         goNext()
@@ -520,23 +520,16 @@ export function BasicTerminologyDemo({
             </button>
           ))}
         </div>
+        {hasVideo && (
+          <button className="bt-pill-btn bt-video-entry" onClick={toggleVideo} aria-pressed={showVideo}>
+            <Film /> {showVideo ? 'Close video' : 'Watch video'}
+          </button>
+        )}
       </div>
 
       <div className="bt-body" style={{ zoom: boardZoom }}>
         {showVideo && hasVideo ? (
-          <div
-            style={{
-              width: '100%',
-              maxWidth: isFullscreen ? 1280 : 1040,
-              margin: '0 auto',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-            }}
-          >
-            <h2 style={{ marginBottom: 10, alignSelf: 'flex-start' }}>{slide.tab} — Explanatory Video</h2>
-            <SlideExplainerVideo slideId={slide.id as VideoSlideId} />
-          </div>
+          <SlideExplainerVideo />
         ) : (
           <>
             {slide.id === 'data' && (
@@ -734,7 +727,7 @@ export function BasicTerminologyDemo({
         <div className="bt-nav">
           <button
             className="bt-btn"
-            disabled={slideIdx === 0 && step === 0}
+            disabled={!showVideo && slideIdx === 0 && step === 0}
             onClick={goBack}
           >
             <ArrowLeft /> Back
@@ -798,7 +791,7 @@ export function BasicTerminologyDemo({
               <button
                 type="button"
                 className={showVideo ? 'active' : ''}
-                onClick={() => setShowVideo((v) => !v)}
+                onClick={toggleVideo}
                 title="Play or close explanatory video for this slide"
               >
                 <Film />

@@ -1,0 +1,41 @@
+# Slate · explainer toolkit
+
+## Shared animation library
+
+The portable ZIP includes src/motion. The Slate checkout keeps the same code in its own src/motion folder. Open examples/motion.html in the package to explore seven interactive examples. For a new project copy the supplied src/motion folder into its source tree after checking for an existing version. The installed skills use the project's copy. Installing the skills alone does not install the React source.
+
+Use `node src/motion/recipes.mjs manual row` for an interactive example or `node src/motion/recipes.mjs time network` for a video. More choices are edge, focus and quiz. See src/motion/GUIDE.md for the library contract. The examples require no paid services.
+
+Open examples/data.html in a browser for a working design study. It is separate from your website. For a detailed review of the original see [Data study](skills/slate-explainer/references/data.md).
+
+Keep the three folders under skills together. For Codex copy the three folders into your user skills directory, usually ~/.codex/skills, or the project's .agents/skills. Avoid overwriting existing customizations. Start a new session to discover them. For another coding assistant attach this folder and use [the portable prompt](MASTER-PROMPT.md). The prompt also works on its own. Supply the project source for integration. No original ZIP is needed.
+
+| What you need | Example request |
+|---|---|
+| Analyze a reference | $slate-explainer Review this animation end to end. Separate useful teaching choices from visual habits. Suggest a better explanation. |
+| Plan a lesson | $slate-explainer Storyboard Basic Terminology, Words. Use two equal marks to explain why a student key matters. Include English and Hindi cues. |
+| Complete build | $slate-explainer Implement the approved Data storyboard in my existing playground. Preserve current controls and test the result. |
+| Design only | $slate-motion Make the current scan easier to follow. Keep the data and behavior unchanged. |
+| Interactive elements | $slate-motion Animate the existing pointer when I select a new node. Use the current board, support touch and keyboard and keep the lesson paused. |
+| Debug and verify | $slate-playback Fix the empty frame when jumping while paused. Test direct jumps against sequential playback and check Hindi captions on mobile. |
+
+Use ordinary words to override the defaults, for example “teacher-led, no voice, one worked example, keep the light board, pause before the answer”. For lasting preferences edit [profile.json](skills/slate-motion/assets/profile.json) in the copy the assistant reads. It guides future authoring. It does not live-update the website or the example.
+
+For a short task open just one skill. For a full lesson start with slate-explainer and follow its links. A different example, layout, rhythm or language is welcome when it clarifies the idea. The included checker uses Node to verify the optional bilingual linear cue format. It does not grade teaching or replace browser tests.
+
+The integrated Data player uses English text and English narration only. The original standalone study is a separate bilingual, silent example. Follow the requested language for the actual target.
+
+## How the original HyperFrames ideas map to Slate
+
+These are purpose-written adaptations. The original skills, preset library, runtime and installation commands are outside this package.
+
+| Source idea | Adapted in Slate |
+|---|---|
+| hyperframes | slate-explainer selects the scope and related references |
+| hyperframes-core | slate-playback covers timing, structure and validation |
+| hyperframes-creative | slate-motion covers art direction and the editable profile |
+| hyperframes-animation | slate-motion covers object paths, anchors and motion patterns |
+| hyperframes-keyframes | slate-motion defines poses and slate-playback reconstructs them on seek |
+| faceless-explainer | slate-explainer turns an example into a sequence of teaching decisions |
+| motion-graphics | slate-motion plans emphasis, rhythm and transitions |
+| slideshow | slate-explainer plans reveals and slate-playback handles chapter and teacher controls |

@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Slate · Whose mark is 91?</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      --ink: #15233a;
+      --navy: #101c32;
+      --ice: #7dd3fc;
+      --mint: #72e3bf;
+      --sun: #ffd483;
+      --paper: #fffbf0;
+      --muted: #b7cadf;
+      --line: #38506a;
+    }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #eef2f5;
+      font:
+        17px/1.45 Inter,
+        'Segoe UI',
+        Arial,
+        sans-serif;
+    }
+    main {
+      width: min(1100px, 96%);
+      margin: clamp(12px, 4vh, 50px) auto;
+    }
+    header,
+    .bar,
+    .controls,
+    nav,
+    .row,
+    .spread,
+    .buttons,
+    .center {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header,
+    .bar,
+    .spread {
+      justify-content: space-between;
+    }
+    header {
+      padding: 0 4px 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+    }
+    .brand svg {
+      vertical-align: middle;
+      margin-right: 7px;
+    }
+    .topic {
+      font-size: 15px;
+      color: #42546c;
+      border-left: 1px solid #9fb2c6;
+      padding-left: 16px;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      cursor: pointer;
+      accent-color: #11578a;
+    }
+    button,
+    select {
+      font-size: 15px;
+      font-weight: 650;
+      color: inherit;
+      border: 1px solid #cbd6e0;
+      background: white;
+      border-radius: 12px;
+      min-height: 48px;
+      padding: 8px 15px;
+    }
+    button:hover,
+    select:hover {
+      border-color: #2974ae;
+      background: #eff8ff;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #e68a11;
+      outline-offset: 3px;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .shell {
+      background: white;
+      border: 1px solid #cbd6e0;
+      border-radius: 23px;
+      box-shadow: 0 12px 38px #13264312;
+      overflow: hidden;
+    }
+    .stage {
+      background:
+        radial-gradient(#9bc7ff14 1px, transparent 1.3px) 0 0/23px 23px,
+        linear-gradient(120deg, #11213c, #101c32 74%);
+      color: #f5f8ff;
+      padding: 22px clamp(16px, 4vw, 48px) 0;
+    }
+    .bar,
+    .kicker {
+      font-size: 13px;
+      color: var(--ice);
+      font-weight: 750;
+      letter-spacing: 1.35px;
+      text-transform: uppercase;
+    }
+    .bar span:last-child {
+      color: var(--muted);
+      letter-spacing: 0.7px;
+    }
+    h1 {
+      font-size: clamp(25px, 3.2vw, 39px);
+      line-height: 1.24;
+      margin: 10px 0 14px;
+      letter-spacing: -0.7px;
+    }
+    #scene {
+      min-height: 347px;
+      display: grid;
+      align-content: center;
+      padding: 10px 0 20px;
+    }
+    .center {
+      justify-content: center;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 6%;
+      align-items: center;
+    }
+    .paper {
+      position: relative;
+      border-radius: 12px;
+      padding: 16px 26px 12px 60px;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, transparent 40px, #dc7b7588 40px 42px, transparent 42px), var(--paper);
+      box-shadow:
+        0 6px #e1daca,
+        0 16px 28px #0003;
+    }
+    .paper:before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 12px;
+      width: 12px;
+      background: radial-gradient(circle, #53657e 4px, transparent 5px) center/12px 32px;
+    }
+    .paper .kicker {
+      color: #4f6276;
+      font-size: 12px;
+    }
+    .row {
+      height: 65px;
+      border-bottom: 1px solid #c3d2df;
+      font-size: 22px;
+      font-weight: 650;
+    }
+    .row:last-child {
+      border: 0;
+    }
+    .id {
+      font:
+        600 15px Consolas,
+        monospace;
+      background: #dfebf6;
+      color: #1c507e;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+    .rule {
+      height: 2px;
+      background: #6287aa;
+      flex: 1;
+      transform-origin: right;
+    }
+    .row strong {
+      width: 60px;
+      text-align: center;
+      font-size: 33px;
+    }
+    .hit {
+      border-radius: 10px;
+      color: #005a48;
+      background: #b7f3da;
+      box-shadow: 0 0 0 2px #007558;
+    }
+    .lesson {
+      font-size: clamp(20px, 2.4vw, 28px);
+      font-weight: 600;
+      line-height: 1.34;
+    }
+    .lesson b {
+      color: var(--sun);
+      display: block;
+      font-size: clamp(26px, 3.5vw, 42px);
+      margin: 8px 0;
+    }
+    .lesson small,
+    .sub {
+      display: block;
+      color: var(--muted);
+      font-size: 17px;
+      font-weight: 500;
+      margin-top: 10px;
+    }
+    #cap {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      border-top: 1px solid var(--line);
+      font-size: 19px;
+      padding: 14px 0;
+      min-height: 82px;
+    }
+    #cap:before {
+      content: '';
+      display: block;
+      width: 4px;
+      height: 32px;
+      background: var(--mint);
+      border-radius: 9px;
+      flex: none;
+    }
+    .controls {
+      padding: 14px 20px;
+      flex-wrap: wrap;
+    }
+    #play {
+      color: white;
+      background: #154e8a;
+      min-width: 105px;
+    }
+    #seek {
+      flex: 1;
+      min-width: 110px;
+      height: 44px;
+      margin: 0;
+    }
+    nav {
+      padding: 0 20px 15px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    nav button {
+      flex: 1 0 auto;
+      border-color: transparent;
+      color: #4a5d73;
+    }
+    nav button[aria-current='true'] {
+      background: #e3efff;
+      border-color: #a3c5ed;
+      color: #124c86;
+    }
+    .records,
+    .lanes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .card {
+      background: #eff6ff;
+      color: var(--ink);
+      border: 3px solid transparent;
+      border-radius: 14px;
+      box-shadow: 0 5px #a9c0dd;
+      padding: 14px 16px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 650;
+    }
+    .card .id {
+      display: inline-block;
+      margin-right: 6px;
+    }
+    .card strong {
+      display: block;
+      font-size: 36px;
+      margin: 5px;
+    }
+    .card small {
+      font-size: 15px;
+      display: block;
+      color: #3f5670;
+    }
+    .card.on {
+      background: #fff2cc;
+      border-color: #eaa229;
+      box-shadow: 0 5px #ae6d15;
+    }
+    .card.ok {
+      background: #dcfff0;
+      border-color: #47c799;
+      box-shadow: 0 5px #14805e;
+    }
+    .card s {
+      font-size: 21px;
+      color: #597275;
+    }
+    .status {
+      font-size: 19px;
+      color: var(--sun);
+      text-align: center;
+      font-weight: 650;
+      min-height: 36px;
+      margin: 16px 0 0;
+    }
+    .topline {
+      margin: 0 0 16px;
+      color: var(--ice);
+      font-weight: 650;
+      font-size: 18px;
+    }
+    .lane {
+      border-radius: 14px;
+      background: #1c304b;
+      border: 1px solid var(--line);
+      text-align: center;
+      padding: 14px 8px;
+      font-weight: 700;
+      font-size: 20px;
+    }
+    .pieces {
+      height: 138px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+    }
+    .pieces.stack {
+      flex-direction: column-reverse;
+    }
+    .chip {
+      display: inline-block;
+      padding: 5px 11px;
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 7px;
+      min-width: 42px;
+      box-shadow: 0 3px #96adc7;
+    }
+    .chip.active {
+      background: var(--mint);
+    }
+    .lane .sub {
+      margin: 0;
+      min-height: 26px;
+    }
+    .tree svg {
+      width: 190px;
+      height: 132px;
+      overflow: visible;
+    }
+    .buttons {
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 24px 0 6px;
+    }
+    .buttons button {
+      min-width: 120px;
+      font-size: 18px;
+      background: #f5f8ff;
+      color: var(--ink);
+    }
+    .buttons button[aria-pressed='true'] {
+      background: var(--sun);
+    }
+    .feedback {
+      max-width: 640px;
+      margin: auto;
+      text-align: center;
+      font-size: 21px;
+      color: var(--mint);
+      min-height: 66px;
+    }
+    footer {
+      font-size: 14px;
+      color: #4b6078;
+      text-align: center;
+      padding: 14px;
+    }
+    html[lang='hi'] h1,
+    html[lang='hi'] .kicker,
+    html[lang='hi'] .bar {
+      letter-spacing: 0;
+      line-height: 1.5;
+    }
+    @media (min-width: 701px) and (max-height: 850px) {
+      main {
+        margin: 8px auto;
+      }
+      header {
+        padding-bottom: 6px;
+      }
+      .stage {
+        padding-top: 14px;
+      }
+      h1 {
+        margin: 6px 0 8px;
+        font-size: 32px;
+      }
+      #scene {
+        padding: 5px 0 10px;
+        min-height: 332px;
+      }
+      .controls {
+        padding: 8px 16px;
+      }
+      nav {
+        padding-bottom: 8px;
+      }
+      #cap {
+        min-height: 84px;
+        padding: 8px 0;
+      }
+      .status {
+        margin-top: 11px;
+      }
+      footer {
+        padding: 7px;
+      }
+    }
+    @media (max-width: 700px) {
+      main {
+        width: 96%;
+        margin: 10px auto;
+      }
+      .topic {
+        display: none;
+      }
+      .split,
+      .lanes,
+      .records {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .paper {
+        padding: 12px 15px 9px 51px;
+      }
+      .row {
+        font-size: 19px;
+        height: 49px;
+        gap: 7px;
+      }
+      .row strong {
+        font-size: 26px;
+        width: 45px;
+      }
+      .lesson {
+        font-size: 18px;
+        line-height: 1.3;
+      }
+      .lesson b {
+        font-size: 23px;
+        margin: 5px 0;
+      }
+      .lesson small {
+        font-size: 16px;
+        margin: 5px 0;
+      }
+      .stage {
+        padding: 15px 14px 0;
+      }
+      .bar,
+      .kicker {
+        font-size: 11px;
+      }
+      .bar {
+        letter-spacing: 0.6px;
+      }
+      #scene {
+        min-height: 315px;
+        padding: 0 0 12px;
+      }
+      #cap {
+        font-size: 17px;
+        padding: 12px 0;
+        gap: 9px;
+      }
+      .card {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        text-align: left;
+        font-size: 18px;
+        padding: 8px 12px;
+      }
+      .card strong {
+        grid-column: 2;
+        grid-row: 1/3;
+        font-size: 27px;
+        margin: 0;
+      }
+      .controls {
+        padding: 10px;
+        gap: 6px;
+      }
+      .controls button,
+      .controls select {
+        padding: 5px 9px;
+        font-size: 14px;
+      }
+      .controls #play {
+        min-width: 80px;
+        flex: 1;
+      }
+      #seek {
+        order: 5;
+        flex-basis: 100%;
+      }
+      nav {
+        padding: 0 8px 8px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+      nav button {
+        font-size: 14px;
+        padding: 4px;
+      }
+      .lanes {
+        gap: 8px;
+      }
+      .lane {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        align-items: center;
+        padding: 5px;
+        font-size: 17px;
+      }
+      .lane .sub {
+        font-size: 14px;
+      }
+      .pieces {
+        grid-row: 1/3;
+        grid-column: 2;
+        height: 90px;
+        gap: 4px;
+      }
+      .chip {
+        font-size: 15px;
+        min-width: 31px;
+        padding: 1px 7px;
+      }
+      .tree svg {
+        width: 100%;
+        height: 86px;
+      }
+      .feedback {
+        font-size: 18px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div class="center">
+        <div class="brand">
+          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M2 20L16 12 30 20 16 28Z" fill="#11213c" />
+            <path d="M2 14L16 6 30 14 16 22Z" fill="#fff" stroke="#11213c" stroke-width="2" />
+            <path d="M2 9L16 2 30 9 16 17Z" fill="#ff8648" stroke="#11213c" stroke-width="2" /></svg
+          >Slate
+        </div>
+        <span class="topic">Basic Terminology</span>
+      </div>
+      <button id="lang">हिन्दी</button>
+    </header>
+    <div class="shell">
+      <div class="stage">
+        <div class="bar"><span id="series"></span><span id="part"></span></div>
+        <h1 id="title"></h1>
+        <div id="scene"></div>
+        <div id="cap" aria-live="polite"></div>
+      </div>
+      <div class="controls">
+        <button id="play"></button><button id="back"></button><button id="next"></button
+        ><input id="seek" type="range" min="0" step="1" value="0" /><select id="speed">
+          <option>0.5×</option>
+          <option selected>1×</option>
+          <option>1.5×</option>
+          <option>2×</option>
+        </select>
+      </div>
+      <nav id="chapters"></nav>
+    </div>
+    <footer id="foot"></footer>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id)
+    let hi = false,
+      i = 0,
+      ms = 0,
+      playing = false,
+      last = 0,
+      raf = 0,
+      choice = -1,
+      cache = ''
+    const tr = (en, h) => (hi ? h : en)
+    const people = [
+      ['S1', 'Ravi', 'रवि', 72],
+      ['S2', 'Asha', 'आशा', 91],
+      ['S3', 'Kabir', 'कबीर', 64],
+    ]
+    const target = 'S2',
+      slot = people.findIndex((r) => r[0] === target)
+    const beats = [
+      [
+        0,
+        4300,
+        'Whose mark is 91?',
+        '91 अंक किसके हैं?',
+        'These numbers are data. Can you tell who scored 91 from the numbers alone?',
+        'ये संख्याएँ डेटा हैं। क्या केवल इन्हें देखकर बता सकते हैं कि 91 अंक किसके हैं?',
+      ],
+      [
+        1,
+        7300,
+        'What did the names change?',
+        'नाम जुड़ने से क्या बदला?',
+        'The marks stayed the same. Now we know Asha scored 91. Each student also has a unique ID, even if two marks match.',
+        'अंक वही हैं। अब पता है कि आशा के 91 अंक हैं। दो विद्यार्थियों के अंक एक जैसे हो सकते हैं, लेकिन उनकी आईडी अलग हैं।',
+      ],
+      ...people
+        .slice(0, slot + 1)
+        .map(([id, name, h], j) => [
+          2,
+          j === slot ? 5100 : 3300,
+          'Find student S2',
+          'विद्यार्थी S2 को खोजिए',
+          j === slot
+            ? 'S2 matches. Asha is in slot 1 because the first slot is 0. Remember her position.'
+            : id + ' belongs to ' + name + '. It does not match S2. Check the next record.',
+          j === slot
+            ? 'S2 मिल गया। गिनती 0 से शुरू होती है, इसलिए आशा का इंडेक्स 1 है। इसे याद रखिए।'
+            : id + ' ' + h + ' का है। हमें S2 चाहिए। अगला रिकॉर्ड देखिए।',
+        ]),
+      [
+        3,
+        3600,
+        'Correct Asha’s mark to 95',
+        'आशा के अंक सुधारकर 95 कीजिए',
+        'We already know her slot. The records have stayed in place. Only her mark needs to change.',
+        'हमें आशा का इंडेक्स पता है। रिकॉर्ड अपनी जगह पर हैं। केवल अंक बदलने हैं।',
+      ],
+      [
+        3,
+        5200,
+        'Change just one field',
+        'केवल एक फ़ील्ड बदलिए',
+        'Go straight to index 1 and replace 91 with 95. If the records move, check the index again.',
+        'सीधे इंडेक्स 1 पर जाकर 91 की जगह 95 लिखिए। रिकॉर्ड का क्रम बदले तो इंडेक्स फिर जाँचिए।',
+      ],
+      [
+        4,
+        4200,
+        'Same arrivals, different rules',
+        'वही क्रम, अलग नियम',
+        'A, B and C arrive in order. Which one leaves a queue first? What about a stack?',
+        'A, B और C इसी क्रम में आए। क्यू से पहले कौन निकलेगा? स्टैक से कौन निकलेगा?',
+      ],
+      [
+        4,
+        5400,
+        'Which item leaves first?',
+        'पहले कौन निकलेगा?',
+        'The queue serves A, the first arrival. The stack removes C, the most recent arrival.',
+        'क्यू से पहले आया A निकला। स्टैक से सबसे बाद में आया C निकला।',
+      ],
+      [
+        4,
+        5500,
+        'What if we need a hierarchy?',
+        'अगर हमें पदानुक्रम दिखाना हो तो?',
+        'A tree connects a parent to its children. A data structure organizes data to support the work we need to do.',
+        'ट्री में एक पैरेंट से उसके चाइल्ड जुड़े होते हैं। डेटा स्ट्रक्चर काम की ज़रूरत के अनुसार डेटा को व्यवस्थित करता है।',
+      ],
+      [
+        5,
+        0,
+        'Which structure fits Undo?',
+        'Undo के लिए क्या चुनेंगे?',
+        'You drew a circle, then a star. Undo must remove the star first. Choose a structure and explain why.',
+        'पहले गोला और फिर तारा बनाया। Undo में पहले तारा हटना चाहिए। सही डेटा स्ट्रक्चर चुनिए और कारण बताइए।',
+      ],
+    ]
+    const labels = () =>
+      hi
+        ? ['डेटा', 'जानकारी', 'खोज', 'सुधार', 'तुलना', 'अभ्यास']
+        : ['Data', 'Context', 'Search', 'Update', 'Compare', 'Try it']
+    const clamp = (t) => Math.max(0, Math.min(1, t))
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    function ease(x) {
+      x = clamp(x)
+      return reduced.matches ? 1 : x * x * (3 - 2 * x)
+    }
+    function notebook(named, t) {
+      return (
+        '<div class="split"><div class="paper"><div class="spread kicker"><span>' +
+        tr('Class register', 'कक्षा रजिस्टर') +
+        '</span><span>' +
+        tr('Marks', 'अंक') +
+        '</span></div>' +
+        people
+          .map(([id, n, h, v], j) => {
+            const a = ease((t - j * 360) / 480)
+            return (
+              '<div class="row"><span style="opacity:' +
+              (named ? a : 0) +
+              '">' +
+              (named ? '<span class="id">' + id + '</span> ' + tr(n, h) : '') +
+              '</span><span class="rule" style="transform:scaleX(' +
+              (named ? a : 0) +
+              ')"></span><strong class="' +
+              (j === slot && (!named || t >= 1300) ? 'hit' : '') +
+              '" style="opacity:' +
+              (named || j === slot ? 1 : a) +
+              '">' +
+              v +
+              '</strong></div>'
+            )
+          })
+          .join('') +
+        '</div><div class="lesson"><span class="kicker">' +
+        tr('Classroom example', 'कक्षा का उदाहरण') +
+        '</span>' +
+        (!named
+          ? '<b>' +
+            tr('Three marks', 'तीन अंक') +
+            '</b>' +
+            tr('Something is missing.', 'कुछ अधूरा है।') +
+            '<small>' +
+            tr('What would you add to each row?', 'हर पंक्ति में क्या जोड़ेंगे?') +
+            '</small>'
+          : t < 1300
+            ? '<b>' +
+              tr('Add context', 'संदर्भ जोड़िए') +
+              '</b>' +
+              tr('Follow the row.', 'पंक्ति को ध्यान से देखिए।')
+            : '<b>' +
+              tr('Asha scored 91', 'आशा के 91 अंक') +
+              '</b>' +
+              tr('The same data now answers a question.', 'अब वही डेटा एक सवाल का जवाब देता है।') +
+              '<small>' +
+              tr('That answer is information.', 'यह जवाब हमें जानकारी देता है।') +
+              '</small>') +
+        '</div></div>'
+      )
+    }
+    function records(ch, t) {
+      const search = ch === 2,
+        j = search ? i - 2 : slot,
+        found = people[j][0] === target,
+        edit = !search && beats[i - 1][0] === 3
+      const changed = edit && (t >= 600 || reduced.matches)
+      const head = search
+        ? tr('Student ID = S2', 'विद्यार्थी की आईडी = S2')
+        : tr('Known index', 'ज्ञात इंडेक्स') + ' [1]  ·  S2'
+      const detail = search ? tr('Checks', 'जाँच') + '  ' + (j + 1) : tr('Array access', 'ऐरे में पहुँच')
+      return (
+        '<div class="spread topline"><span>' +
+        head +
+        '</span><span>' +
+        detail +
+        '</span></div><div class="records">' +
+        people
+          .map(([id, n, h, v], k) => {
+            const active = k === j
+            const note = search
+              ? active
+                ? found
+                  ? tr('✓ Match', '✓ मिल गया')
+                  : tr('× Different ID', '× अलग आईडी')
+                : k < j
+                  ? tr('Checked', 'जाँचा')
+                  : tr('Unchecked', 'बाकी')
+              : active
+                ? changed
+                  ? tr('✓ Corrected', '✓ सुधार हुआ')
+                  : tr('Selected', 'चुना गया')
+                : tr('Unchanged', 'कोई बदलाव नहीं')
+            return (
+              '<div class="card ' +
+              (active ? (found ? 'ok' : 'on') : '') +
+              '"><div><span class="id">' +
+              id +
+              '</span>' +
+              tr(n, h) +
+              '</div><strong style="transform:scale(' +
+              (active && changed ? 1 + 0.16 * Math.sin(Math.PI * ease((t - 600) / 440)) : 1) +
+              ')">' +
+              (active && changed ? '<s>' + v + '</s> 95' : v) +
+              '</strong><small>[' +
+              k +
+              '] · ' +
+              note +
+              '</small></div>'
+            )
+          })
+          .join('') +
+        '</div><div class="status">' +
+        (search
+          ? found
+            ? tr('Remember S2 → index 1', 'याद रखिए S2 → इंडेक्स 1')
+            : tr('Ravi is S1. Keep looking →', 'रवि की आईडी S1 है। आगे देखिए →')
+          : changed
+            ? tr('Only the mark changed.', 'केवल अंक बदले।')
+            : 'S2 → [1] → 91') +
+        '</div>' +
+        '<div class="sub" style="text-align:center;margin:0">' +
+        (search
+          ? tr(
+              'With 5,000 unsorted records, a search may take up to 5,000 checks.',
+              '5,000 अव्यवस्थित रिकॉर्ड में 5,000 तक जाँच करनी पड़ सकती हैं।',
+            )
+          : tr(
+              'Knowing the ID alone did not give us the position.',
+              'केवल आईडी से हमें इंडेक्स नहीं मिला था।',
+            )) +
+        '</div>'
+      )
+    }
+    function compare(t) {
+      const phase = i - beats.findIndex((b) => b[0] === 4),
+        a = phase === 0 ? 0 : phase === 1 ? ease((t - 350) / 900) : 1
+      const arrivals = ['A', 'B', 'C']
+      function lane(stack) {
+        const data = arrivals.slice()
+        const out = stack ? data.pop() : data.shift()
+        return (
+          '<div class="lane">' +
+          (stack ? tr('Stack', 'स्टैक') : tr('Queue', 'क्यू')) +
+          '<div class="pieces ' +
+          (stack ? 'stack' : '') +
+          '">' +
+          arrivals
+            .map((v) => {
+              const take = v === out
+              return (
+                '<span class="chip ' +
+                (take && a ? 'active' : '') +
+                '" style="transform:translate(' +
+                (take ? a * (stack ? 105 : -38) : 0) +
+                '%,' +
+                (take && !stack ? -92 * a : 0) +
+                '%)">' +
+                v +
+                '</span>'
+              )
+            })
+            .join('') +
+          '</div><div class="sub">' +
+          (a === 1
+            ? tr('Out', 'बाहर') + ' → ' + out
+            : stack
+              ? tr('Last in, first out', 'अंतिम पहले')
+              : tr('First in, first out', 'पहला पहले')) +
+          '</div></div>'
+        )
+      }
+      return (
+        '<div class="topline">' +
+        tr('Arrival order', 'आने का क्रम') +
+        ' &nbsp; A → B → C</div><div class="lanes">' +
+        lane(false) +
+        lane(true) +
+        '<div class="lane">' +
+        tr('Tree', 'ट्री') +
+        '<div class="pieces tree"><svg viewBox="0 0 190 130" aria-hidden="true"><path d="M95 32 L40 97 M95 32 L150 97" stroke="' +
+        (phase === 2 ? '#72e3bf' : '#8ba6bf') +
+        '" stroke-width="4" stroke-dasharray="88" stroke-dashoffset="' +
+        (phase === 2 ? 88 * (1 - ease(t / 900)) : 0) +
+        '"/>' +
+        arrivals
+          .map(
+            (v, k) =>
+              '<circle cx="' +
+              [95, 40, 150][k] +
+              '" cy="' +
+              (k ? 97 : 32) +
+              '" r="22" fill="' +
+              (phase === 2 ? '#72e3bf' : '#fffbf0') +
+              '"/><text x="' +
+              [95, 40, 150][k] +
+              '" y="' +
+              (k ? 104 : 39) +
+              '" text-anchor="middle" fill="#15233a" font-size="21">' +
+              v +
+              '</text>',
+          )
+          .join('') +
+        '</svg></div><div class="sub">' +
+        tr('A is parent of B and C', 'A के चाइल्ड B और C हैं') +
+        '</div></div></div><div class="status">' +
+        (phase === 2
+          ? tr('Each link shows a relationship.', 'हर कड़ी एक संबंध दिखाती है।')
+          : phase === 1
+            ? tr('The rule determines the result.', 'नियम बदलने से परिणाम बदलता है।')
+            : tr('Make a prediction.', 'अनुमान लगाइए।')) +
+        '</div>'
+      )
+    }
+    function quiz() {
+      const reasons = [
+        tr(
+          'A queue would remove the circle first. Which rule removes the newest action?',
+          'क्यू पहले गोला हटाएगा। सबसे नया काम पहले कौन हटाएगा?',
+        ),
+        tr(
+          'Correct. A stack removes the newest action first. The circle stays.',
+          'सही। स्टैक सबसे नया काम पहले हटाता है। गोला बचा रहता है।',
+        ),
+        tr(
+          'A tree shows relationships. We need the last action first. Try again.',
+          'ट्री संबंध दिखाता है। हमें आखिरी काम पहले हटाना है। फिर से चुनिए।',
+        ),
+      ]
+      return (
+        '<div class="center" style="font-size:46px;color:var(--sun)" aria-hidden="true">◯ &nbsp; ' +
+        (choice === 1 ? '' : '★') +
+        '</div><div class="buttons">' +
+        (hi ? ['क्यू', 'स्टैक', 'ट्री'] : ['Queue', 'Stack', 'Tree'])
+          .map(
+            (s, k) =>
+              '<button data-choice="' +
+              k +
+              '" aria-pressed="' +
+              (choice === k) +
+              '">' +
+              s +
+              '</button>',
+          )
+          .join('') +
+        '</div><div class="feedback" role="status">' +
+        (reasons[choice] || tr('Which would you choose?', 'आप क्या चुनेंगे?')) +
+        '</div>'
+      )
+    }
+    function render() {
+      const [ch, d, en, h, cap, hin] = beats[i]
+      const key = [i, hi, choice, playing].join('/')
+      if (cache !== key) {
+        cache = key
+        document.documentElement.lang = hi ? 'hi' : 'en'
+        $('series').textContent = tr('01   /   Data structures', '01   /   डेटा स्ट्रक्चर')
+        $('part').textContent = labels()[ch] + '  ·  ' + (ch + 1) + ' / 6'
+        $('title').textContent = tr(en, h)
+        $('cap').textContent = tr(cap, hin)
+        $('play').textContent = playing
+          ? tr('Ⅱ Pause', 'Ⅱ रोकें')
+          : d === 0
+            ? tr('↺ Replay', '↺ फिर देखें')
+            : tr('▶ Play', '▶ चलाएँ')
+        $('back').textContent = tr('Back', 'पीछे')
+        $('next').textContent = tr('Next', 'आगे')
+        $('back').disabled = i === 0
+        $('next').disabled = !d
+        $('lang').textContent = tr('हिन्दी', 'English')
+        $('seek').max = beats.length - 1
+        $('seek').value = i
+        $('seek').setAttribute('aria-label', tr('Step', 'चरण'))
+        $('seek').setAttribute('aria-valuetext', i + 1 + ' / ' + beats.length + ' · ' + tr(en, h))
+        $('speed').setAttribute('aria-label', tr('Playback speed', 'गति'))
+        $('chapters').setAttribute('aria-label', tr('Chapters', 'अध्याय'))
+        labels().forEach((label, k) => {
+          let btn = $('chapters').children[k]
+          if (!btn) {
+            btn = document.createElement('button')
+            $('chapters').append(btn)
+            btn.onclick = () =>
+              go(
+                beats.findIndex((b) => b[0] === k),
+                playing,
+              )
+          }
+          btn.textContent = k + 1 + '  ' + label
+          btn.setAttribute('aria-current', k === ch)
+        })
+        $('foot').textContent = tr(
+          'Visual study  ·  Fixed classroom example  ·  Silent with English and Hindi captions',
+          'दृश्य अभ्यास  ·  कक्षा का निश्चित उदाहरण  ·  अंग्रेज़ी और हिन्दी में कैप्शन, बिना आवाज़',
+        )
+      }
+      const t = reduced.matches ? d : ms
+      const html = ch < 2 ? notebook(ch, t) : ch < 4 ? records(ch, t) : ch === 4 ? compare(t) : quiz()
+      if (html !== lastHTML) {
+        $('scene').innerHTML = html
+        lastHTML = html
+      }
+    }
+    let lastHTML = ''
+    function tick(now) {
+      if (!playing) return
+      if (last) ms += Math.min(100, now - last) * parseFloat($('speed').value)
+      last = now
+      if (ms >= beats[i][1]) return go(i + 1, true)
+      render()
+      raf = requestAnimationFrame(tick)
+    }
+    function schedule() {
+      cancelAnimationFrame(raf)
+      last = 0
+      render()
+      if (playing) raf = requestAnimationFrame(tick)
+    }
+    function go(k, run) {
+      i = Math.max(0, Math.min(beats.length - 1, k))
+      choice = -1
+      playing = run && beats[i][1] > 0
+      ms = playing ? 0 : beats[i][1]
+      schedule()
+    }
+    $('play').onclick = () => {
+      if (!beats[i][1]) return go(0, true)
+      if (ms >= beats[i][1]) ms = 0
+      playing = !playing
+      schedule()
+    }
+    $('next').onclick = () => go(i + 1, false)
+    $('back').onclick = () => go(i - 1, false)
+    $('seek').oninput = (e) => go(Number(e.target.value), false)
+    $('lang').onclick = () => {
+      hi = !hi
+      render()
+    }
+    $('scene').onclick = (e) => {
+      if (e.target.dataset.choice === undefined) return
+      choice = Number(e.target.dataset.choice)
+      render()
+      $('scene').querySelectorAll('button')[choice].focus()
+    }
+    document.addEventListener('visibilitychange', () => {
+      last = 0
+    })
+    reduced.addEventListener('change', render)
+    go(0, false)
+  </script>
+</html>
