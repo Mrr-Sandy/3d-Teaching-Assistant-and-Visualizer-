@@ -1,3 +1,6 @@
+import { UnitBoard, lessonFrames, sections, traceHint } from './UnitBoard'
+import source from './unit1Board/13.json'
+import { lessonSequence, VIDEO, EXPLORE } from './lessonSequence'
 import { TraceWorkshop, type Case } from './TraceWorkshop'
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
@@ -6,13 +9,8 @@ import {
   CodeBox,
   DemoFooter,
   DemoHeader,
-  ExamView,
   FigLView,
-  ListFig,
   ProgramView,
-  TableSlideView,
-  TimeCodeView,
-  TimeMathView,
   addN,
   adrL,
   buildL,
@@ -27,21 +25,10 @@ import {
   type LFrame,
   type LState,
   type OpSpec,
-  type SlideMeta,
 } from './lessonPrimitives'
 
-const SLIDES: SlideMeta[] = [
-  { n: 'Idea', max: 5 },
-  { n: 'Insert', max: 0 },
-  { n: 'Delete', max: 0 },
-  { n: 'Both ways', max: 0 },
-  { n: 'Play', max: 0 },
-  { n: 'Time: code', max: 6 },
-  { n: 'Time: math', max: 6 },
-  { n: 'Compare', max: 4 },
-  { n: 'Program', max: 0 },
-  { n: 'Exam', max: 2 },
-]
+const SLIDES = sections(source)
+const sequence = lessonSequence(SLIDES)
 
 const DLL_CODE = {
   decl: `struct node {
@@ -375,13 +362,12 @@ const workshopCases: Case[] = [
 export function DoublyLinkedDemo({
   isFullscreen,
   onToggleFullscreen,
-  onSwitchToClassic,
 }: {
   isFullscreen: boolean
   onToggleFullscreen: () => void
-  onSwitchToClassic: () => void
 }) {
-  const [slide, setSlide] = useState(-1)
+  const [page, setPage] = useState(0)
+  const slide = sequence[page].id
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [autoPlay, setAutoPlay] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -404,7 +390,7 @@ export function DoublyLinkedDemo({
   const numSim = useMemo(() => {
     const cfg = SLIDE_RUN_CONFIG[slide]
     if (!cfg) return null
-    return simulateLMachine({
+    const sim = simulateLMachine({
       code: DLL_CODE,
       spec: cfg.spec,
       init: () => buildL('d', cfg.initial),
@@ -415,6 +401,7 @@ export function DoublyLinkedDemo({
       },
       input: numStrs[slide],
     })
+    return {...sim, frames:lessonFrames(source.slides[slide],numStrs[slide],sim.frames)}
   }, [slide, numStrs])
 
   const isRunSlide = slide >= 1 && slide <= 3
@@ -452,25 +439,25 @@ export function DoublyLinkedDemo({
         e.preventDefault()
         setAutoPlay(false)
         if (step < curMax) setSteps((p) => ({ ...p, [slide]: (p[slide] ?? 0) + 1 }))
-        else if (slide < SLIDES.length - 1) setSlide((s) => s + 1)
+        else if (page < sequence.length - 1) setPage((s) => s + 1)
       } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
         e.preventDefault()
         setAutoPlay(false)
         if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-        else if (slide >= 0) setSlide((s) => s - 1)
+        else if (page > 0) setPage((s) => s - 1)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [askOpen, slide, step, curMax])
+  }, [askOpen, page, slide, step, curMax])
 
   const goNext = () => {
     if (step < curMax) setSteps((p) => ({ ...p, [slide]: (p[slide] ?? 0) + 1 }))
-    else if (slide < SLIDES.length - 1) setSlide((s) => s + 1)
+    else if (page < sequence.length - 1) setPage((s) => s + 1)
   }
   const goBack = () => {
     if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-    else if (slide >= 0) setSlide((s) => s - 1)
+    else if (page > 0) setPage((s) => s - 1)
   }
 
   const triggerPlayOp = (cmd: string) => {
@@ -506,31 +493,30 @@ export function DoublyLinkedDemo({
 
   const hintText =
     step < curMax
-      ? 'Tap Next for the next step.'
-      : slide < SLIDES.length - 1
-        ? `Next: ${SLIDES[slide + 1].n}`
+      ? traceHint(source, slide, step, numSim)
+      : page < sequence.length - 1
+        ? `Next: ${sequence[page + 1].n}`
         : 'End of Doubly linked list'
 
   return (
     <div className="bt-demo dq workshop">
       <DemoHeader
         title="Doubly linked list"
-        slides={[{ n: 'Explore', max: 0 }, ...SLIDES]}
-        slide={slide + 1}
+        slides={sequence}
+        slide={page}
         onSelectSlide={(idx) => {
           setAutoPlay(false)
-          setSlide(idx - 1)
+          setPage(idx)
         }}
-        viewLabel="Doubly linked list view"
         isFullscreen={isFullscreen}
         onToggleFullscreen={onToggleFullscreen}
-        onSwitchToClassic={onSwitchToClassic}
       />
 
-      <div key={slide} ref={boardNavigation} className="bt-stage">
-        {' '}
-        {slide === -1 && (
+      <div key={slide < 0 ? 'workshop' : slide} ref={boardNavigation} className="bt-stage">
+        {slide < 0 && (
           <TraceWorkshop
+            video={slide === VIDEO}
+            onExplore={() => setPage(sequence.findIndex((s) => s.id === EXPLORE))}
             machine={{
               code: DLL_CODE,
               spec: PLAY_SPEC,
@@ -541,59 +527,7 @@ export function DoublyLinkedDemo({
             cases={workshopCases}
           />
         )}
-        {slide === 0 && (
-          <div className="bt-grid">
-            <div>
-              <h2>What is a doubly linked list?</h2>
-              <div className="bt-points">
-                <div className="bt-point in">
-                  In a singly linked list, each node knows only the next node. To go back one step, we have to start
-                  again from head.
-                </div>
-                <div className={`bt-point ${step >= 1 ? 'in' : ''}`}>
-                  In a <b className="bt-red">doubly linked list</b>, each node stores two addresses:{' '}
-                  <b className="bt-grn">prev</b> for the node before it and <b className="bt-blu">next</b> for the node
-                  after it.
-                </div>
-                <div className={`bt-point ${step >= 2 ? 'in' : ''}`}>
-                  <code>struct node {'{'} int data; struct node *prev, *next; {'}'};</code>
-                </div>
-                <div className={`bt-point ${step >= 3 ? 'in' : ''}`}>
-                  The first node has no node before it, so its prev is NULL. The last node has no node after it, so its
-                  next is NULL.
-                </div>
-                <div className={`bt-point ${step >= 4 ? 'in' : ''}`}>
-                  Now we can move in both directions, like the Back and Forward buttons of a browser.
-                </div>
-                <div className={`bt-point ${step >= 5 ? 'in' : ''}`}>
-                  The cost is more memory, because every node stores one more address.
-                </div>
-              </div>
-            </div>
-            <div className="bt-figure">
-              {step < 1 ? (
-                <ListFig
-                  nodes={[
-                    { id: 'a', v: 10, ad: 2000, x: 0, next: 'b' },
-                    { id: 'b', v: 20, ad: 3120, x: 1, next: 'c' },
-                    { id: 'c', v: 30, ad: 1480, x: 2, next: null },
-                  ]}
-                  ptr={{ head: 'a' }}
-                />
-              ) : (
-                <ListFig
-                  kind="d"
-                  nodes={[
-                    { id: 'a', v: 10, ad: 2000, x: 0, next: 'b', prev: null },
-                    { id: 'b', v: 20, ad: 3120, x: 1, next: 'c', prev: 'a' },
-                    { id: 'c', v: 30, ad: 1480, x: 2, next: null, prev: 'b' },
-                  ]}
-                  ptr={{ head: 'a' }}
-                />
-              )}
-            </div>
-          </div>
-        )}
+        <UnitBoard source={source} slide={slide} step={step} />
 
         {isRunSlide && numSim && runCfg && (
           <div className="bt-run-grid">
@@ -731,54 +665,6 @@ export function DoublyLinkedDemo({
           </div>
         )}
 
-        {slide === 5 && (
-          <TimeCodeView
-            code={DLL_CODE.insertBegin}
-            step={step}
-            rows={[
-              ['Insert at the beginning', 'head already has the address.', 'O(1)'],
-              ['Insert after a value', 'We search for the value, then change 4 addresses.', 'O(n)'],
-              ['Delete a known node', 'We change only 2 addresses.', 'O(1)'],
-              ['Delete by value', 'We search for the value first.', 'O(n)'],
-              ['Search or print', 'We visit all n nodes.', 'O(n)'],
-              ['Space', 'There are n nodes with 2 addresses in each.', 'O(n)'],
-            ]}
-          />
-        )}
-
-        {slide === 6 && (
-          <TimeMathView
-            step={step}
-            one="To search, we check one node and move to the next. Checking one node is constant work."
-            many="After checking 1 node, n-1 nodes are left."
-            mean="So search takes O(n), the same as in a singly list. But if we already have the node, deleting it takes only O(1)."
-            space="For n items we need n nodes, so space is O(n). Each node stores two addresses."
-          />
-        )}
-
-        {slide === 7 && (
-          <TableSlideView
-            heading="Singly or doubly?"
-            cols={['Point', 'Singly', 'Doubly']}
-            step={step}
-            rows={[
-              ['Addresses in one node', '1', '2'],
-              ['Direction', 'only forward', 'forward and backward'],
-              ['Insert in the middle', '2 addresses change', '4 addresses change'],
-              [
-                'Delete a known node',
-                <>
-                  <b className="bt-red">O(n)</b>, we must find the node before it
-                </>,
-                <>
-                  <b className="bt-red">O(1)</b>, prev already has it
-                </>,
-              ],
-              ['Memory', 'less', 'more'],
-            ]}
-          />
-        )}
-
         {slide === 8 && (
           <ProgramView
             program={FULL_PROG}
@@ -795,33 +681,11 @@ export function DoublyLinkedDemo({
             }}
           />
         )}
-
-        {slide === 9 && (
-          <ExamView
-            step={step}
-            definition="A doubly linked list, or two-way list, is a linear collection of nodes in which each node has data, the address of the previous node and the address of the next node."
-            points={[
-              'We can move forward and backward.',
-              'Insert after t: p->prev = t, p->next = t->next, t->next->prev = p, t->next = p.',
-              'Delete t: t->prev->next = t->next and t->next->prev = t->prev.',
-              'At both ends, check for NULL before using prev or next.',
-              'Some books write FORW for next and BACK for prev.',
-              'Uses: browser history, undo and redo, music player.',
-            ]}
-            questions={[
-              'What is a doubly linked list? Draw its node.',
-              'Write algorithms to insert and delete in a doubly linked list.',
-              'How many links change when we insert in the middle? Show with a diagram.',
-              'Compare singly and doubly linked lists.',
-              'Write a C function to print a doubly linked list backward.',
-            ]}
-          />
-        )}
       </div>
 
       <DemoFooter
         hint={hintText}
-        canBack={!(slide === -1 && step === 0)}
+        canBack={!(page === 0 && step === 0)}
         canNext={!(slide === SLIDES.length - 1 && step >= curMax)}
         showAuto={isRunSlide}
         autoPlay={autoPlay}

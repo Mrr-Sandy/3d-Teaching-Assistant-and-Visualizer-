@@ -31,7 +31,7 @@ export function href(view: CourseView, u = 0, t = 0) {
   if (view === 'subject') return base
   const unit = base + '/unit-' + (u + 1)
   if (view === 'unit') return unit
-  return unit + '/topic-' + (t + 1) + (view === 'lesson' ? '' : '/' + view)
+  return unit + '/topic-' + (t + 1) + (view === 'notes' ? '/notes' : '')
 }
 export function readRoute(hash: string) {
   const m = /^#\/data-structure(?:\/unit-(\d+)(?:\/topic-(\d+)(?:\/(playground|notes))?)?)?\/?$/.exec(
@@ -41,7 +41,7 @@ export function readRoute(hash: string) {
   const u = Number(m[1] ?? 1) - 1,
     t = Number(m[2] ?? 1) - 1
   if (!tmcCourse.units[u]?.topics[t]) return undefined
-  return { u, t, view: (m[3] ?? (m[2] ? 'lesson' : m[1] ? 'unit' : 'subject')) as CourseView }
+  return { u, t, view: (m[3] ?? (m[2] ? 'playground' : m[1] ? 'unit' : 'subject')) as CourseView }
 }
 export function atRoute(session: Session, route: NonNullable<ReturnType<typeof readRoute>>) {
   let c = session.courses.findIndex(
@@ -167,14 +167,10 @@ export function CourseIndex({ view, u }: { view: 'subject' | 'unit'; u: number }
                   <div className="topic-entry" key={i}>
                     <a
                       href={href('playground', u, i)}
-                      aria-label={'Open playground for ' + topic.title}
+                      aria-label={'Open classroom for ' + topic.title}
                     >
                       <PencilRuler />
                       {topic.title}
-                    </a>
-                    <a href={href('lesson', u, i)} aria-label={'Read lesson on ' + topic.title}>
-                      <BookOpen />
-                      <span>Lesson</span>
                       <ChevronRight />
                     </a>
                   </div>
@@ -190,7 +186,7 @@ export function CourseTabs({ u, t, view }: { u: number; t: number; view: CourseV
     <div className="course-tabs">
       {(
         [
-          ['playground', 'Playground', Layers],
+          ['playground', 'Classroom', Layers],
         ] as const
       ).map(([page, name, Icon]) => (
         <a key={page} href={href(page, u, t)} aria-current={page === view ? 'page' : undefined}>

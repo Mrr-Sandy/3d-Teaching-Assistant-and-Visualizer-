@@ -1,6 +1,6 @@
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, Check, Copy, Maximize2, Minimize2, Pause, Play, Presentation } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Copy, Pause, Play } from 'lucide-react'
 import './basicTerminologyDemo.css'
 
 type CellCls = 'r' | 'g' | 'b'
@@ -272,20 +272,10 @@ function buildFrames(n: number, m: number): RunFrame[] {
   return frames
 }
 
-export function DynamicMemoryDemo({
-  isFullscreen,
-  onToggleFullscreen,
-  onSwitchToClassic,
-  onSwitchPart,
-}: {
-  isFullscreen: boolean
-  onToggleFullscreen: () => void
-  onSwitchToClassic: () => void
-  onSwitchPart?: (part: 'pointers' | 'dma') => void
-}) {
-  const [slideIdx, setSlideIdx] = useState(0)
+export function DynamicMemoryDemo({index: slideIdx, select: setSlideIdx, active}: {index:number;select:React.Dispatch<React.SetStateAction<number>>;active:boolean}) {
   const [step, setStep] = useState(0)
   const [auto, setAuto] = useState(false)
+  useEffect(() => { if (!active) setAuto(false) }, [active])
   const [copied, setCopied] = useState(false)
   const [sizes, setSizes] = useState<[number, number]>([3, 5])
   const [askOpen, setAskOpen] = useState(false)
@@ -326,6 +316,7 @@ export function DynamicMemoryDemo({
   }
 
   useEffect(() => {
+    if (!active) return
     function onKey(e: KeyboardEvent) {
       if (askOpen) return
       const target = e.target as HTMLElement | null
@@ -388,50 +379,9 @@ export function DynamicMemoryDemo({
     setAskOpen(false)
   }
 
+  if (!active) return null
   return (
-    <div className="bt-demo" role="region" aria-label="Dynamic memory allocation classroom lesson">
-      <div className="bt-head">
-        <div className="bt-tabs" role="tablist" aria-label="Lesson slides">
-          {SLIDES.map((s, i) => (
-            <button
-              key={s.id}
-              role="tab"
-              aria-selected={i === slideIdx}
-              onClick={() => {
-                setAuto(false)
-                setSlideIdx(i)
-              }}
-            >
-              {i + 1}. {s.tab}
-            </button>
-          ))}
-        </div>
-        <div className="bt-head-actions">
-          {onSwitchPart && (
-            <div className="bt-part-switch" role="group" aria-label="Topic part">
-              <button aria-pressed="false" onClick={() => onSwitchPart('pointers')}>
-                Pointers
-              </button>
-              <button aria-pressed="true" onClick={() => onSwitchPart('dma')}>
-                Dynamic memory
-              </button>
-            </div>
-          )}
-          <button className="bt-pill-btn" onClick={onSwitchToClassic} title="Open classic interactive board">
-            <Presentation />
-            <span>Classic</span>
-          </button>
-          <button
-            className="bt-pill-btn"
-            onClick={onToggleFullscreen}
-            title={isFullscreen ? 'Exit full screen' : 'Full screen'}
-          >
-            {isFullscreen ? <Minimize2 /> : <Maximize2 />}
-            <span>{isFullscreen ? 'Exit' : 'Full'}</span>
-          </button>
-        </div>
-      </div>
-
+    <div className="live-lesson" role="region" aria-label="Dynamic memory allocation classroom lesson">
       <div ref={boardNavigation} className="bt-body">
         {slide.id === 'why' && (
           <div className="bt-grid">

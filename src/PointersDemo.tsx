@@ -1,6 +1,6 @@
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, Check, Copy, Maximize2, Minimize2, Pause, Play, Presentation } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Copy, Pause, Play } from 'lucide-react'
 import './basicTerminologyDemo.css'
 
 type Cell = { n: string; v: string | number; ad: number; cls?: 'r' | 'g' | 'b' }
@@ -219,20 +219,10 @@ function CodePanel({ lines, hot, note, seen, showAll }: { lines: string[]; hot: 
   )
 }
 
-export function PointersDemo({
-  isFullscreen,
-  onToggleFullscreen,
-  onSwitchToClassic,
-  onSwitchPart,
-}: {
-  isFullscreen: boolean
-  onToggleFullscreen: () => void
-  onSwitchToClassic: () => void
-  onSwitchPart?: (part: 'pointers' | 'dma') => void
-}) {
-  const [slideIdx, setSlideIdx] = useState(0)
+export function PointersDemo({index: slideIdx, select: setSlideIdx, active}: {index:number;select:React.Dispatch<React.SetStateAction<number>>;active:boolean}) {
   const [stepMap, setStepMap] = useState<Record<number, number>>({})
   const [auto, setAuto] = useState(false)
+  useEffect(() => { if (!active) setAuto(false) }, [active])
   const [copied, setCopied] = useState(false)
 
   const slide = SLIDES[slideIdx]
@@ -264,6 +254,7 @@ export function PointersDemo({
   }, [auto, isRun, step, slide.max])
 
   useEffect(() => {
+    if (!active) return
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest('input,select,textarea,dialog')) return
       if (e.key === 'ArrowRight' || e.key === 'PageDown') {
@@ -318,46 +309,9 @@ export function PointersDemo({
       </div>
     ))
 
+  if (!active) return null
   return (
-    <div className="bt-demo" role="region" aria-label="Pointers classroom lesson">
-      <div className="bt-head">
-        <div className="bt-tabs" role="tablist" aria-label="Lesson slides">
-          {SLIDES.map((s, i) => (
-            <button
-              key={s.id}
-              role="tab"
-              aria-selected={i === slideIdx}
-              onClick={() => {
-                setAuto(false)
-                setSlideIdx(i)
-              }}
-            >
-              {i + 1}. {s.tab}
-            </button>
-          ))}
-        </div>
-        <div className="bt-head-actions">
-          {onSwitchPart && (
-            <div className="bt-part-switch" role="group" aria-label="Topic part">
-              <button aria-pressed="true" onClick={() => onSwitchPart('pointers')}>
-                Pointers
-              </button>
-              <button aria-pressed="false" onClick={() => onSwitchPart('dma')}>
-                Dynamic memory
-              </button>
-            </div>
-          )}
-          <button className="bt-pill-btn" onClick={onSwitchToClassic} title="Open classic interactive board">
-            <Presentation />
-            <span>Classic</span>
-          </button>
-          <button className="bt-pill-btn" onClick={onToggleFullscreen} title={isFullscreen ? 'Exit full screen' : 'Full screen'}>
-            {isFullscreen ? <Minimize2 /> : <Maximize2 />}
-            <span>{isFullscreen ? 'Exit' : 'Full'}</span>
-          </button>
-        </div>
-      </div>
-
+    <div className="live-lesson" role="region" aria-label="Pointers classroom lesson">
       <div ref={boardNavigation} className="bt-body">
         {slide.id === 'idea' && (
           <div className="bt-grid">

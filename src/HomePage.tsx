@@ -49,7 +49,7 @@ const DEPARTMENTS: {
     id: 'cse',
     name: 'Computer Science & Engineering',
     short: 'CSE',
-    desc: 'Interactive 3D data structures, sorting, searching, live code walkthroughs, and class demos.',
+    desc: 'Interactive 3D data structures, sorting, searching, live code walkthroughs, and classroom lessons.',
     status: 'active',
     Icon: Code2,
   },
@@ -295,7 +295,7 @@ export function HomePage({
             <FileUp />
             <span>Import syllabus</span>
           </button>
-          <button className="home-bar-btn" onClick={onBlankBoard} title="Open blank dotted board">
+          <button className="home-bar-btn" onClick={onBlankBoard} title="Open blank board">
             <PenTool />
             <span>Blank board</span>
           </button>
@@ -308,7 +308,7 @@ export function HomePage({
 
       <div className="home-scroll">
         <div className="home-shell">
-          <section className="home-hero home-hero-compact dotted">
+          <section className="home-hero home-hero-compact">
             <div className="home-hero-copy">
               <span className="home-kicker">Smart 3D Visual Teaching Board</span>
               <h1>
@@ -323,14 +323,14 @@ export function HomePage({
               <button className="home-cta primary" onClick={onOpenBoard}>
                 <Play />
                 <div>
-                  <strong>Open 3D Board</strong>
+                  <strong>Open board</strong>
                   <small>Interactive models &amp; live board</small>
                 </div>
               </button>
               <button className="home-cta secondary" onClick={onBlankBoard}>
                 <PenTool />
                 <div>
-                  <strong>Blank dotted board</strong>
+                  <strong>Blank board</strong>
                   <small>Start drawing right away</small>
                 </div>
               </button>
@@ -379,7 +379,7 @@ export function HomePage({
                   </div>
                   <h3>Basic DSA</h3>
                   <p>
-                    6-slide interactive Class Demos with <strong>Class / 3D</strong> toggle, C code walkthroughs,
+                    Interactive classroom lessons, C code walkthroughs,
                     and auto-jumping array editor.
                   </p>
                   <div className="home-course-meta">
@@ -446,7 +446,7 @@ export function HomePage({
                   <h3>{selectedDept.name}</h3>
                   <p>
                     {selectedDept.desc} Prebuilt interactive modules for this department are planned next —
-                    you can teach right now using the blank dotted whiteboard or by importing your syllabus.
+                    you can teach right now using the blank whiteboard or by importing your syllabus.
                   </p>
                 </div>
                 <div className="home-dept-empty-actions">
@@ -503,7 +503,7 @@ export function HomePage({
                 <Monitor />
                 <div>
                   <h3>Smartboard &amp; Hands-Free</h3>
-                  <p>Full-screen presenting, auto-play stepping, dotted blank board, and stylus annotations in one view.</p>
+                  <p>Full-screen presenting, auto-play stepping, plain blank board, and stylus annotations in one view.</p>
                 </div>
               </div>
             </div>

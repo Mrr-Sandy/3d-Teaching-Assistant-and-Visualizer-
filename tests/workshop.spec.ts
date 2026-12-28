@@ -12,6 +12,9 @@ for (const [id, values] of Object.entries(expected)) {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     await page.goto('/#/data-structure/unit-1/topic-' + id + '/playground')
+    await expect(page.getByRole('tab', { name: 'Idea' })).toHaveAttribute('aria-selected', 'true')
+    await expect(page.locator('.tw')).toHaveCount(0)
+    await page.getByRole('tab', { name: 'Explore' }).tap()
     const workshop = page.locator('.tw')
     const tap = (name: string) => workshop.getByRole('button', { name, exact: true }).tap()
     const cases = workshop.locator('.tw-cases button')
@@ -39,7 +42,7 @@ for (const [id, values] of Object.entries(expected)) {
       await expect(workshop.getByRole('status')).not.toContainText('Discuss')
       await tap('Exit question')
       await workshop.locator('summary').tap()
-      await tap('Watch video')
+      await page.getByRole('tab', { name: 'Video' }).tap()
       await tap('Pause video')
       await tap('English narration')
       await workshop.getByLabel('Video speed').selectOption('2')
@@ -79,7 +82,7 @@ for (const [width, height, deviceScaleFactor] of [
     test('touch, active code and keyboard on all five topics', async ({ page }) => {
       for (const id of Object.keys(expected)) {
         await page.goto('/#/data-structure/unit-1/topic-' + id + '/playground')
-        await page.getByRole('button', { name: 'Watch video', exact: true }).tap()
+        await page.getByRole('tab', { name: 'Video', exact: true }).tap()
         await page.getByRole('button', { name: 'Pause video' }).tap()
         const range = page.getByLabel('Trace timeline')
         await range.press('End')

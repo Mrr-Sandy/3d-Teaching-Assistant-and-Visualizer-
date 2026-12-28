@@ -1,5 +1,14 @@
 # Portable prompt for a coding assistant
 
+Open each topic directly in Classroom at #/data-structure/unit-N/topic-N. Link the topic title once. Accept old /playground bookmarks and replace the URL without adding a history entry. Omit the separate reading page and 3D board switch. Default to plain paper. Dotted paper is a secondary option that carries through writing, playback and full screen. Keep imported sessions and annotations intact.
+
+Use the original HTML for each part. Keep the first introduction under Idea and put Video second. Never play on entry. Use one centered scene with the same paper, handwriting, colors, step geometry and active C statements as the lesson. Ask for a prediction before revealing feedback. Retain the editable example, complete code and output where supplied. Finish with a changed input and an exit question. Record any skipped verification as pending.
+
+
+Open each lesson on **Idea**, with the concept and its first diagram visible and speech and playback inactive. Follow the final idea step with **Video** in normal Next, Back and tab navigation. Never add a separate Watch video button or start on Explore. Keep the animated object centered horizontally and the scene centered vertically in the usable board. Place synchronized C lines, a short caption and transport near the object. Keep the full program, practice, teacher prompts and reference details in their own lesson sections.
+
+Treat the supplied unit HTML as the teaching specification. Match the file by topic title and teach its actual content in the website. Carry over the original wording, diagrams, step order, prompts, examples, calculations, line-by-line C explanation, worked log, complexity derivation, full copyable program, expected output and exam questions. Keep corrections explicit. Add animation to the same explanation and use the same selected light board, handwriting, ink colors and code highlights for Video. No dark player backdrop. Preserve editable practice and changed inputs with the real simulator. Leave unrelated services, scripts and page controls out of the runtime.
+
 For a complete topic revision in Slate, start with [TOPIC-PROMPT.md](TOPIC-PROMPT.md) and specify one unit and topic number.
 
 When present, reuse src/motion. Run `node src/motion/recipes.mjs` to list short examples, then request only the relevant pair such as `node src/motion/recipes.mjs time row`. Pass that example between planning, design and development. For an interactive element use manual instead of time. No player is required.

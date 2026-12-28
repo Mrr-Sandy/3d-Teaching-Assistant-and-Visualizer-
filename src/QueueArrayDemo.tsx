@@ -1,6 +1,6 @@
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, Maximize2, Minimize2, Pause, Play, Presentation } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
 import './basicTerminologyDemo.css'
 
 const SLIDES = [
@@ -434,20 +434,10 @@ function CodeBox({
   )
 }
 
-export function QueueArrayDemo({
-  isFullscreen,
-  onToggleFullscreen,
-  onSwitchToClassic,
-  onSwitchPart,
-}: {
-  isFullscreen: boolean
-  onToggleFullscreen: () => void
-  onSwitchToClassic: () => void
-  onSwitchPart?: (part: 'array' | 'linked') => void
-}) {
-  const [slide, setSlide] = useState(0)
+export function QueueArrayDemo({index: slide, select: setSlide, active}: {index:number;select:React.Dispatch<React.SetStateAction<number>>;active:boolean}) {
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [autoPlay, setAutoPlay] = useState(false)
+  useEffect(() => { if (!active) setAutoPlay(false) }, [active])
   const [copied, setCopied] = useState(false)
 
   const [numStr, setNumStr] = useState('delete, insert 10, insert 20, insert 30, insert 40, delete, delete, insert 50')
@@ -495,6 +485,7 @@ export function QueueArrayDemo({
   }, [playQueue])
 
   useEffect(() => {
+    if (!active) return
     function onKey(e: KeyboardEvent) {
       if (askOpen) return
       if ((e.target as HTMLElement).closest('input,select,textarea,button')) return
@@ -542,62 +533,9 @@ export function QueueArrayDemo({
 
   const curNum = slide === 1 && step > 0 ? numSim.frames[step - 1] : null
 
+  if (!active) return null
   return (
-    <div className="bt-demo" role="region" aria-label="Queue using array classroom lesson">
-      <div className="bt-head">
-        {onSwitchPart && (
-          <div className="bt-part-switch" role="group" aria-label="Queue representation">
-            <button
-              type="button"
-              className="bt-part-btn is-active"
-              aria-pressed="true"
-              onClick={() => onSwitchPart('array')}
-            >
-              Array
-            </button>
-            <button
-              type="button"
-              className="bt-part-btn"
-              aria-pressed="false"
-              onClick={() => onSwitchPart('linked')}
-            >
-              Linked list
-            </button>
-          </div>
-        )}
-        <div className="bt-tabs" role="tablist" aria-label="Queue slides">
-          {SLIDES.map((s, i) => (
-            <button
-              key={s.n}
-              type="button"
-              role="tab"
-              aria-selected={slide === i}
-              onClick={() => {
-                setAutoPlay(false)
-                setSlide(i)
-              }}
-            >
-              {i + 1}. {s.n}
-            </button>
-          ))}
-        </div>
-        <div className="bt-head-actions">
-          <button type="button" className="bt-pill-btn" onClick={onSwitchToClassic} title="Open classic interactive board">
-            <Presentation />
-            <span>Classic</span>
-          </button>
-          <button
-            type="button"
-            className="bt-pill-btn"
-            onClick={onToggleFullscreen}
-            title={isFullscreen ? 'Exit full screen' : 'Full screen'}
-          >
-            {isFullscreen ? <Minimize2 /> : <Maximize2 />}
-            <span>{isFullscreen ? 'Exit' : 'Full'}</span>
-          </button>
-        </div>
-      </div>
-
+    <div className="live-lesson" role="region" aria-label="Queue using array classroom lesson">
       <div ref={boardNavigation} className="bt-body">
         {slide === 0 && (
           <div className="bt-grid">

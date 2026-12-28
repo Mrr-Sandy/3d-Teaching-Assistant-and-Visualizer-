@@ -102,6 +102,7 @@ export const schema = z
     boards: z.record(z.string(), board),
     split: n.min(0.25).max(0.9),
     grid: z.boolean(),
+    paperChosen: z.boolean().optional(),
   })
   .refine((s) => {
     const [c, u, t] = s.current
@@ -184,13 +185,16 @@ export function fresh(t: Topic, starter = false): Board {
 export const storageKey = 'slate.classroom.v1'
 export function restore(reset = false): Session {
   const data = !reset && localStorage.getItem(storageKey)
-  if (data) return schema.parse(JSON.parse(data))
+  if (data) {
+    const saved = schema.parse(JSON.parse(data))
+    return saved.paperChosen ? saved : { ...saved, grid: false }
+  }
   return {
     version: 1,
     courses: [initial],
     current: [0, 0, 0],
     boards: { '0.0.0': fresh(initial.units[0].topics[0], true) },
     split: 0.66,
-    grid: true,
+    grid: false,
   }
 }

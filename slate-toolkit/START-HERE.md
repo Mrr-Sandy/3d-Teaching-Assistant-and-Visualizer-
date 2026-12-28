@@ -1,5 +1,10 @@
 # Slate · explainer toolkit
 
+Open each topic directly in Classroom at #/data-structure/unit-N/topic-N. Link the topic title once. Accept old /playground bookmarks and replace the URL without adding a history entry. Omit the separate reading page and 3D board switch. Default to plain paper. Dotted paper is a secondary option that carries through writing, playback and full screen. Keep imported sessions and annotations intact.
+
+Use the original HTML for each part. Keep the first introduction under Idea and put Video second. Never play on entry. Use one centered scene with the same paper, handwriting, colors, step geometry and active C statements as the lesson. Ask for a prediction before revealing feedback. Retain the editable example, complete code and output where supplied. Finish with a changed input and an exit question. Record any skipped verification as pending.
+
+
 For classroom use see [Unit 1 teaching guide](UNIT-1-TEACHING-GUIDE.md). It includes one short teaching sequence, pause points and alternative commands for Topics 9–13.
 
 For a complete course topic, use [the topic prompt](TOPIC-PROMPT.md). Change the two numbers in its opening request. It covers prior lessons, student questions, a worked trace, an interactive video, validation and handover. The general [master prompt](MASTER-PROMPT.md) also supports reviews and standalone designs.
