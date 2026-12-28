@@ -1,6 +1,11 @@
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Copy, Pause, Play } from 'lucide-react'
+import { DemoControlsShutter, type DemoControlProps } from './DemoControlsShutter'
+import { StackArrayExplainerVideo } from './StackArrayExplainerVideo'
+import { StackConceptExplainerVideo } from './StackConceptExplainerVideo'
+import { StackTimeCodeExplainerVideo } from './StackTimeCodeExplainerVideo'
+import { StackProgramExplainerVideo } from './StackProgramExplainerVideo'
 import './basicTerminologyDemo.css'
 
 type CellCls = 'r' | 'g' | 'b'
@@ -461,11 +466,26 @@ function buildLocFrames(B: number, W: number, L: number, K: number) {
   ]
 }
 
-export function StackArrayDemo({index: slideIdx, select: setSlideIdx, active}: {index:number;select:React.Dispatch<React.SetStateAction<number>>;active:boolean}) {
+export function StackArrayDemo({
+  isFullscreen,
+  onToggleFullscreen,
+  onOpenSyllabus,
+  onOpenAdvancedUnit1,
+  gridOn,
+  onToggleGrid,
+  onOpenGuide,
+  onOpenUnits,
+  onExport,
+  onSettings,
+}: DemoControlProps & {
+  onSwitchToClassic?: () => void
+}) {
+  const [slideIdx, setSlideIdx] = useState(0)
   const [step, setStep] = useState(0)
   const [auto, setAuto] = useState(false)
-  useEffect(() => { if (!active) setAuto(false) }, [active])
   const [copied, setCopied] = useState(false)
+  const [boardZoom, setBoardZoom] = useState(1)
+  const [showVideo, setShowVideo] = useState(false)
 
   // Slide 2: Address math
   const [locArgs, setLocArgs] = useState<[number, number, number, number]>([1000, 4, 0, 3])
@@ -521,7 +541,8 @@ export function StackArrayDemo({index: slideIdx, select: setSlideIdx, active}: {
   }, [opsText])
 
   const slide = SLIDES[slideIdx]
-  const isRun = slide.id === 'loc' || slide.id === 'num'
+  const hasVideo = slide.id === 'arr' || slide.id === 'stack' || slide.id === 'tcode' || slide.id === 'prog'
+  const isRun = !showVideo && (slide.id === 'loc' || slide.id === 'num')
   const slideMax = slide.id === 'loc' ? locFrames.length : slide.id === 'num' ? numSim.frames.length : slide.max
 
   useEffect(() => {
@@ -547,18 +568,25 @@ export function StackArrayDemo({index: slideIdx, select: setSlideIdx, active}: {
 
   const goNext = () => {
     setAuto(false)
-    if (step < slideMax) setStep((s) => s + 1)
-    else if (slideIdx < SLIDES.length - 1) setSlideIdx((i) => i + 1)
+    if (!showVideo && step < slideMax) setStep((s) => s + 1)
+    else if (hasVideo && !showVideo) setShowVideo(true)
+    else if (slideIdx < SLIDES.length - 1) {
+      setShowVideo(false)
+      setSlideIdx((i) => i + 1)
+    }
   }
 
   const goBack = () => {
     setAuto(false)
-    if (step > 0) setStep((s) => s - 1)
-    else if (slideIdx > 0) setSlideIdx((i) => i - 1)
+    if (showVideo) setShowVideo(false)
+    else if (step > 0) setStep((s) => s - 1)
+    else if (slideIdx > 0) {
+      setShowVideo(false)
+      setSlideIdx((i) => i - 1)
+    }
   }
 
   useEffect(() => {
-    if (!active) return
     function onKey(e: KeyboardEvent) {
       if (locModal || opsModal) return
       const target = e.target as HTMLElement | null
@@ -641,15 +669,6 @@ export function StackArrayDemo({index: slideIdx, select: setSlideIdx, active}: {
     }
   }
 
-  const hintText =
-    step < slideMax
-      ? slide.id === 'num' && step < numSim.frames.length
-        ? numSim.frames[step].hint
-        : slide.hint(step)
-      : slideIdx < SLIDES.length - 1
-        ? SLIDES[slideIdx + 1].tab
-        : ''
-
   const renderPoints = (items: React.ReactNode[]) =>
     items.map((node, i) => (
       <div key={i} className={'bt-point' + (step >= i ? ' in' : '') + (step === i ? ' fresh' : '')}>
@@ -675,42 +694,63 @@ export function StackArrayDemo({index: slideIdx, select: setSlideIdx, active}: {
   const numMaxSeen = numSeen.size ? Math.max(...numSeen) : -1
   const numRows = curNum ? numSim.rows.slice(0, curNum.log) : []
 
-  if (!active) return null
   return (
-    <div className="live-lesson" role="region" aria-label="Stack using array classroom lesson">
-      <div ref={boardNavigation} className="bt-body">
-        {slide.id === 'arr' && (
-          <div className="bt-grid">
-            <div>
-              <h2>First, what is an array?</h2>
-              {renderPoints([
-                <>
-                  An <b className="red">array</b> stores many values of the <b className="blu">same type</b> under <b className="blu">one name</b>. For the marks of 5 students, we write one line: <code>int a[5];</code>
-                </>,
-                <>
-                  Each box has a number called its <b className="blu">index</b>. In C, the index starts from 0. So the first mark is a[0] and the last is a[4].
-                </>,
-                <>
-                  All the boxes are kept <b className="blu">side by side</b> in memory. So the addresses go up by the same amount every time.
-                </>,
-                <>
-                  Because of this, C can calculate the address of any box and <b className="grn">go there directly</b>. It does not pass through the other boxes.
-                </>,
-                <>
-                  An array is <b className="blu">linear</b>, because its items are in one line. Its size is <b className="red">fixed</b>, so we cannot add a sixth box later.
-                </>,
-              ])}
+    <div className="bt-demo" role="region" aria-label="Stack using array classroom lesson">
+      <div className={`bt-head bt-head-${slide.id}`}>
+        <div className="bt-tabs" role="tablist" aria-label="Lesson slides">
+          {SLIDES.map((s, i) => (
+            <button
+              key={s.id}
+              role="tab"
+              aria-selected={i === slideIdx}
+              onClick={() => {
+                setAuto(false)
+                setShowVideo(false)
+                setSlideIdx(i)
+              }}
+            >
+              {i + 1}. {s.tab}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div ref={boardNavigation} className="bt-body" style={{ zoom: boardZoom }}>
+        {slide.id === 'arr' &&
+          (showVideo ? (
+            <StackArrayExplainerVideo />
+          ) : (
+            <div className="bt-grid">
+              <div>
+                <h2>First, what is an array?</h2>
+                {renderPoints([
+                  <>
+                    An <b className="red">array</b> stores many values of the <b className="blu">same type</b> under <b className="blu">one name</b>. For the marks of 5 students, we write one line: <code>int a[5];</code>
+                  </>,
+                  <>
+                    Each box has a number called its <b className="blu">index</b>. In C, the index starts from 0. So the first mark is a[0] and the last is a[4].
+                  </>,
+                  <>
+                    All the boxes are kept <b className="blu">side by side</b> in memory. So the addresses go up by the same amount every time.
+                  </>,
+                  <>
+                    Because of this, C can calculate the address of any box and <b className="grn">go there directly</b>. It does not pass through the other boxes.
+                  </>,
+                  <>
+                    An array is <b className="blu">linear</b>, because its items are in one line. Its size is <b className="red">fixed</b>, so we cannot add a sixth box later.
+                  </>,
+                ])}
+              </div>
+              <div className="bt-fig-area">
+                <ArrRowFig
+                  values={[72, 45, 91, 30, 64]}
+                  showIdx={step >= 1}
+                  ads={step >= 2 ? [1000, 1004, 1008, 1012, 1016] : undefined}
+                  cls={step === 3 ? { 3: 'g' } : {}}
+                />
+              </div>
             </div>
-            <div className="bt-fig-area">
-              <ArrRowFig
-                values={[72, 45, 91, 30, 64]}
-                showIdx={step >= 1}
-                ads={step >= 2 ? [1000, 1004, 1008, 1012, 1016] : undefined}
-                cls={step === 3 ? { 3: 'g' } : {}}
-              />
-            </div>
-          </div>
-        )}
+          ))}
 
         {slide.id === 'loc' && (
           <div className="bt-run-grid">
@@ -770,42 +810,45 @@ export function StackArrayDemo({index: slideIdx, select: setSlideIdx, active}: {
           </div>
         )}
 
-        {slide.id === 'stack' && (
-          <div className="bt-grid">
-            <div>
-              <h2>What is a stack?</h2>
-              {renderPoints([
-                <>Look at the pile of plates in the hostel mess. A clean plate is kept on the top, and you also take a plate from the top.</>,
-                <>
-                  So the plate that was kept last is taken first. This rule is called <b className="red">LIFO</b>: last in, first out.
-                </>,
-                <>
-                  A <b className="red">stack</b> is a linear list that follows this rule. We can add and remove items at only one end, called the <b className="red">top</b>.
-                </>,
-                <>
-                  Adding an item is called <b className="blu">push</b>. Removing an item is called <b className="blu">pop</b>. Only looking at the top item is called <b className="blu">peek</b>.
-                </>,
-                <>
-                  If the stack is full and we push, there is no place for the new item. This is <b className="red">overflow</b>.
-                </>,
-                <>
-                  If the stack is empty and we pop, there is nothing to remove. This is <b className="red">underflow</b>.
-                </>,
-              ])}
+        {slide.id === 'stack' &&
+          (showVideo ? (
+            <StackConceptExplainerVideo />
+          ) : (
+            <div className="bt-grid">
+              <div>
+                <h2>What is a stack?</h2>
+                {renderPoints([
+                  <>Look at the pile of plates in the hostel mess. A clean plate is kept on the top, and you also take a plate from the top.</>,
+                  <>
+                    So the plate that was kept last is taken first. This rule is called <b className="red">LIFO</b>: last in, first out.
+                  </>,
+                  <>
+                    A <b className="red">stack</b> is a linear list that follows this rule. We can add and remove items at only one end, called the <b className="red">top</b>.
+                  </>,
+                  <>
+                    Adding an item is called <b className="blu">push</b>. Removing an item is called <b className="blu">pop</b>. Only looking at the top item is called <b className="blu">peek</b>.
+                  </>,
+                  <>
+                    If the stack is full and we push, there is no place for the new item. This is <b className="red">overflow</b>.
+                  </>,
+                  <>
+                    If the stack is empty and we pop, there is nothing to remove. This is <b className="red">underflow</b>.
+                  </>,
+                ])}
+              </div>
+              <div className="bt-fig-area">
+                {step === 4 && <StackFig v={[10, 20, 30, 40]} top={3} cls={{ 0: 'r', 1: 'r', 2: 'r', 3: 'r' }} />}
+                {step === 5 && <StackFig v={['', '', '', '']} top={-1} />}
+                {step < 4 && (
+                  <StackFig
+                    v={[10, 20, 30, '']}
+                    top={2}
+                    cls={step === 1 ? { 2: 'r' } : step === 3 ? { 2: 'g' } : {}}
+                  />
+                )}
+              </div>
             </div>
-            <div className="bt-fig-area">
-              {step === 4 && <StackFig v={[10, 20, 30, 40]} top={3} cls={{ 0: 'r', 1: 'r', 2: 'r', 3: 'r' }} />}
-              {step === 5 && <StackFig v={['', '', '', '']} top={-1} />}
-              {step < 4 && (
-                <StackFig
-                  v={[10, 20, 30, '']}
-                  top={2}
-                  cls={step === 1 ? { 2: 'r' } : step === 3 ? { 2: 'g' } : {}}
-                />
-              )}
-            </div>
-          </div>
-        )}
+          ))}
 
         {slide.id === 'num' && (
           <div className="bt-run-grid">
@@ -968,8 +1011,11 @@ export function StackArrayDemo({index: slideIdx, select: setSlideIdx, active}: {
           </div>
         )}
 
-        {slide.id === 'tcode' && (
-          <div className="bt-run-grid">
+        {slide.id === 'tcode' &&
+          (showVideo ? (
+            <StackTimeCodeExplainerVideo />
+          ) : (
+            <div className="bt-run-grid">
             <div className="bt-run-left">
               <span className="bt-tag">How many times does each line run?</span>
               <div className="bt-code">
@@ -1015,7 +1061,7 @@ export function StackArrayDemo({index: slideIdx, select: setSlideIdx, active}: {
               </table>
             </div>
           </div>
-        )}
+          ))}
 
         {slide.id === 'tmath' && (
           <div className="bt-grid">
@@ -1067,8 +1113,11 @@ export function StackArrayDemo({index: slideIdx, select: setSlideIdx, active}: {
           </div>
         )}
 
-        {slide.id === 'prog' && (
-          <div className="bt-single">
+        {slide.id === 'prog' &&
+          (showVideo ? (
+            <StackProgramExplainerVideo />
+          ) : (
+            <div className="bt-single">
             <div className="bt-prog-head">
               <h2>Full program</h2>
               <button
@@ -1086,7 +1135,7 @@ export function StackArrayDemo({index: slideIdx, select: setSlideIdx, active}: {
             </div>
             <pre className="bt-prg">{FULL_PROGRAM}</pre>
           </div>
-        )}
+          ))}
 
         {slide.id === 'exam' && (
           <div className="bt-grid">
@@ -1123,9 +1172,6 @@ export function StackArrayDemo({index: slideIdx, select: setSlideIdx, active}: {
       </div>
 
       <div className="bt-foot">
-        <div className="bt-hint" aria-live="polite">
-          {hintText ? `Next: ${hintText}` : 'End of Stack using array'}
-        </div>
         <div className="bt-nav">
           {isRun && (
             <button
@@ -1150,6 +1196,23 @@ export function StackArrayDemo({index: slideIdx, select: setSlideIdx, active}: {
           </button>
         </div>
       </div>
+      <DemoControlsShutter
+        boardZoom={boardZoom}
+        onZoomChange={setBoardZoom}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={onToggleFullscreen}
+        hasVideo={hasVideo}
+        showVideo={showVideo}
+        onToggleVideo={() => setShowVideo((v) => !v)}
+        onOpenSyllabus={onOpenSyllabus}
+        onOpenAdvancedUnit1={onOpenAdvancedUnit1}
+        gridOn={gridOn}
+        onToggleGrid={onToggleGrid}
+        onOpenGuide={onOpenGuide}
+        onOpenUnits={onOpenUnits}
+        onExport={onExport}
+        onSettings={onSettings}
+      />
 
       {locModal && (
         <div className="bt-modal-backdrop" role="dialog" aria-modal="true" aria-label="Change address question">
