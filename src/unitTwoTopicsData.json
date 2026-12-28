@@ -1,0 +1,1039 @@
+{
+  "201": {
+    "title": "Tree operations",
+    "slides": [
+      {
+        "kind": "talk",
+        "n": "Idea",
+        "h": "What can we do with a tree?",
+        "items": [
+          "Now the tree is ready. We want to work on it. We can search, insert and delete a node. We can also count the nodes and find the height.",
+          "First see how C keeps one node. It has three parts: the data, the number of children and the addresses of the children.",
+          "Search means finding a node by its value. If the node is there, we get its address. If it is not there, we get NULL.",
+          "Insert means adding a new node. The new node must hang below some node. So we must know its parent.",
+          "Delete means removing a node. We can remove only a leaf directly. If we remove a middle node, all the nodes below it are lost."
+        ]
+      },
+      {
+        "kind": "talk",
+        "n": "Recursion",
+        "h": "One idea for every operation",
+        "items": [
+          "Cover A with your hand. Now look at B with D and E. It is also a tree. It is only smaller. Its root is B.",
+          "So a big tree is made of small trees. The same work can be done on each small tree.",
+          "So we write the work for one node. Then the function calls itself for each child. This is called recursion.",
+          "When does it stop? It stops at a leaf. A leaf has no child. So there is no one to call.",
+          "In our code, root means the top node of the tree we are looking at. First it is A. When we go to the small tree, it is B."
+        ]
+      },
+      {
+        "kind": "prog",
+        "n": "Program",
+        "code": "int main() {\n  struct node *root = createNode('A');\n  insert(root, 'A', 'B');\n  insert(root, 'A', 'C');\n  insert(root, 'B', 'D');\n  insert(root, 'B', 'E');\n  printf(\"%d \", search(root, 'E') != NULL);\n  printf(\"%d \", countNodes(root));\n  printf(\"%d \", deleteLeaf(root, 'D'));\n  printf(\"%d \", countNodes(root));\n  printf(\"%d\", findHeight(root));\n  return 0;\n}",
+        "out": "1 5 1 4 2"
+      },
+      {
+        "kind": "exam",
+        "n": "Exam",
+        "def": "The operations on a general tree are searching a node, inserting a node, deleting a node, counting the nodes and finding the height. We write them as recursive functions because every child is the root of a smaller tree.",
+        "pts": [
+          "Search: check the root first. If it does not match, search below each child. If no node matches, return NULL.",
+          "Insert: search for the parent. Keep the address of the new node in the next empty place of its child array.",
+          "Delete: a leaf can be removed directly. If a node has children, first join the children to its parent.",
+          "Count = 1 for the node + the counts of all its children.",
+          "Height = height of the tallest child + 1. The height of a leaf is 0.",
+          "In the worst case every node is visited once. So the time is O(n). Extra space is O(h)."
+        ],
+        "qs": [
+          "Write a C function to search a value in a general tree.",
+          "Write a C function to insert a node below a given parent.",
+          "Why can we not directly delete a node that has children? What should we do first?",
+          "A has children B, C and D. B has children E and F. Show how count and height are found, step by step.",
+          "What is recursion? Why is it useful for trees?"
+        ]
+      }
+    ]
+  },
+  "202": {
+    "title": "Tree traversals",
+    "slides": [
+      {
+        "kind": "talk",
+        "n": "Idea",
+        "h": "How do we visit every node?",
+        "items": [
+          "In an array we visit place 0, then place 1, then place 2. There is only one order. In a tree there are branches. After A, where should we go?",
+          "So we need a rule. Traversal means visiting every node exactly once by a fixed rule. Here visit means print.",
+          "Preorder: pre means before. Print the root before its children.",
+          "Postorder: post means after. Print the root after its children.",
+          "Level order: print row by row. First level 0. Then level 1. Then level 2."
+        ]
+      },
+      {
+        "kind": "talk",
+        "n": "Queue",
+        "h": "Why does level order need a queue?",
+        "items": [
+          "First we print A. Then B. Now we know E and F also. But C and D came before them. So E and F must wait.",
+          "The node that comes first must go out first. This is a queue. We studied it in Unit 1.",
+          "front tells which node goes out next.",
+          "rear tells the next empty place. A new node goes in there.",
+          "When front and rear are equal, no node is waiting. The queue is empty. The work is complete."
+        ]
+      },
+      {
+        "kind": "talk",
+        "n": "Inorder",
+        "h": "One more order: inorder",
+        "items": [
+          "Now take a node with at most two children. We call them left and right. So one more order is possible.",
+          "Preorder: root, left, right. We get A B C.",
+          "Inorder: left, root, right. In means in between. We get B A C.",
+          "Postorder: left, right, root. We get B C A.",
+          "In a general tree a node can have 3 children. Then the root has no middle place. So inorder is only for binary trees."
+        ]
+      },
+      {
+        "kind": "table",
+        "n": "Compare",
+        "h": "Which order should we use?",
+        "cols": [
+          "Order",
+          "Rule",
+          "Used to",
+          "Why?"
+        ],
+        "rows": [
+          [
+            "Preorder",
+            "root, left child, right child",
+            "copy a tree",
+            "First make the parent. Only then we can join its children."
+          ],
+          [
+            "Inorder",
+            "left child, root, right child",
+            "a binary search tree (Unit 4)",
+            "It prints the values from small to big."
+          ],
+          [
+            "Postorder",
+            "left child, right child, root",
+            "delete a full tree",
+            "The parent keeps the addresses of its children. So free the children first."
+          ],
+          [
+            "Level order",
+            "one row at a time",
+            "find the node nearest to the root",
+            "Upper rows are checked first."
+          ]
+        ],
+        "end": "Preorder, inorder and postorder use recursion. Level order uses a queue."
+      },
+      {
+        "kind": "prog",
+        "n": "Program",
+        "code": "int main() {\n  struct node *A = createNode('A'), *B = createNode('B');\n  struct node *C = createNode('C'), *D = createNode('D');\n  struct node *E = createNode('E'), *F = createNode('F');\n  addChild(A, B); addChild(A, C); addChild(A, D);\n  addChild(B, E); addChild(B, F);\n  preorder(A);   printf(\"\\n\");\n  postorder(A);  printf(\"\\n\");\n  levelOrder(A);\n  return 0;\n}",
+        "out": "A B E F C D E F B C D A A B C D E F"
+      },
+      {
+        "kind": "exam",
+        "n": "Exam",
+        "def": "Tree traversal is the process of visiting every node of a tree exactly once in a definite order.",
+        "pts": [
+          "Preorder: visit the root first, then its children from left to right. The first node is always the root.",
+          "Postorder: visit the children from left to right, then the root. The last node is always the root.",
+          "Level order: visit the nodes level by level, from left to right.",
+          "Level order uses a queue. The node that comes first goes out first.",
+          "Inorder (left, root, right) is only for a binary tree.",
+          "Each node is visited once. So the time is O(n). Recursion takes O(h) space."
+        ],
+        "qs": [
+          "Explain preorder, postorder and level order traversal with an example.",
+          "Write recursive C functions for preorder and postorder.",
+          "A has children B and C. B has children D and E. C has a child F. Write its preorder, postorder and level order.",
+          "Write the queue after every step for the level order of question 3.",
+          "Why is postorder used to delete a tree?",
+          "Why does a general tree have no inorder?"
+        ]
+      }
+    ]
+  },
+  "203": {
+    "title": "Binary trees",
+    "slides": [
+      {
+        "kind": "talk",
+        "n": "Idea",
+        "h": "What is a binary tree?",
+        "items": [
+          "In a general tree, a node can have any number of children. So we do not know how many pointers to keep in a node.",
+          "So we make a limit. In a binary tree, a node can have at most two children. Now two pointers are enough for every node.",
+          "The two children have names. One is the left child. The other is the right child.",
+          "The side matters. Here F is the right child of C. If F goes to the left side, it becomes a different binary tree.",
+          "A tree with no node is also a binary tree. We call it an empty tree. In C we write root = NULL."
+        ]
+      },
+      {
+        "kind": "talk",
+        "n": "Types",
+        "h": "Types of binary trees",
+        "items": [
+          "Full binary tree: every node has two children or no child. You will never see a node with only one child.",
+          "Complete binary tree: fill the tree row by row from the left. Do not leave any empty place in between. Only the end of the last row can be empty.",
+          "Perfect binary tree: every row is completely full. No place is empty.",
+          "Skewed binary tree: every node has only one child on the same side. So the tree becomes a straight line."
+        ]
+      },
+      {
+        "kind": "talk",
+        "n": "Formulas",
+        "h": "How many nodes can a binary tree have?",
+        "items": [
+          "Level 0 has only the root. So it has 1 node.",
+          "The root can have 2 children. So level 1 can have 2 nodes. Each of them can have 2 children. So level 2 can have 4 nodes.",
+          "Every level is double of the level above it: 1, 2, 4, 8. These are powers of 2. So level L can have 2L nodes. For level 3 it is 23 = 8.",
+          "Now count the full tree. 1 + 2 + 4 + 8 = 15. The next level would have 16. See: 15 is just one less than 16.",
+          "This is always true. If the last level is h, the next level would have 2h+1 nodes. So a tree of height h can have 2h+1 - 1 nodes."
+        ]
+      },
+      {
+        "kind": "talk",
+        "n": "Why 2i + 1",
+        "h": "Where are the children in the array?",
+        "items": [
+          "Write the tree in an array row by row. The root A takes place 0.",
+          "Now give two places to the children of A. They take places 1 and 2.",
+          "B is at place 1. Its children take the next two places. They are 3 and 4.",
+          "C is at place 2. Its children take the next two places. They are 5 and 6.",
+          "See the pattern. Place 0 gives 1 and 2. Place 1 gives 3 and 4. Place 2 gives 5 and 6. So for place i the left child is at 2i + 1 and the right child is at 2i + 2."
+        ]
+      },
+      {
+        "kind": "table",
+        "n": "Compare",
+        "h": "Should we store it in an array or with pointers?",
+        "cols": [
+          "Question",
+          "Array",
+          "Linked nodes"
+        ],
+        "rows": [
+          [
+            "How do we reach a child?",
+            "We calculate its place by 2i + 1 or 2i + 2.",
+            "We follow the left pointer or the right pointer."
+          ],
+          [
+            "Is any memory wasted?",
+            "Yes. If the tree has gaps, those places stay empty.",
+            "No. We make only the nodes we need."
+          ],
+          [
+            "Is any extra memory needed?",
+            "No. Only the values are stored.",
+            "Yes. Every node keeps two pointers."
+          ],
+          [
+            "When do we use it?",
+            "When the tree is complete. Then there is no gap.",
+            "When the tree has any other shape."
+          ]
+        ]
+      },
+      {
+        "kind": "prog",
+        "n": "Program",
+        "code": "int main() {\n  int i;\n  for (i = 0; i < 2; i++)\n    showChildren(i);\n  printf(\"%d \", findLevel(6));\n  struct node *root = build(0);\n  printf(\"%c %c\", root->left->data, root->right->data);\n  return 0;\n}",
+        "out": "A: left B right C B: left D right E 2 B C"
+      },
+      {
+        "kind": "exam",
+        "n": "Exam",
+        "def": "A binary tree is a finite set of nodes. It is either empty, or it has a root and two separate binary trees, called the left subtree and the right subtree. So every node has at most two children.",
+        "pts": [
+          "Level L has at most 2L nodes.",
+          "A tree of height h has at most 2h+1 - 1 nodes.",
+          "If the array starts from place 0, the left child of i is at 2i + 1. The right child is at 2i + 2. The parent is at (i - 1) / 2.",
+          "In linked form each node keeps left, data and right. A missing child is NULL.",
+          "Types are full, complete, perfect and skewed.",
+          "The height of a complete tree of n nodes is O(log n). The height of a skewed tree is O(n)."
+        ],
+        "qs": [
+          "Define a binary tree. How is it different from a general tree?",
+          "Explain full, complete, perfect and skewed binary trees with diagrams.",
+          "Show that a binary tree of height h can have at most 2h+1 - 1 nodes.",
+          "A has left child B and right child C. B has only a right child D. Write its array, and draw its linked form.",
+          "Compare the array and the linked representation of a binary tree."
+        ]
+      }
+    ]
+  },
+  "204": {
+    "title": "Binary tree operations",
+    "slides": [
+      {
+        "kind": "talk",
+        "n": "Idea",
+        "h": "Three ways to visit a binary tree",
+        "items": [
+          "A binary tree has three parts: the root, the left side and the right side. We always go left before right. Only the place of the root changes.",
+          "Preorder: pre means before. Print the root before both sides. The rule is root, left, right.",
+          "Inorder: in means in between. Print the root between the two sides. The rule is left, root, right.",
+          "Postorder: post means after. Print the root after both sides. The rule is left, right, root.",
+          "Look at the left side alone. It is also a binary tree. Its root is B. So the function calls itself for the left side and for the right side."
+        ]
+      },
+      {
+        "kind": "talk",
+        "n": "Insert, delete",
+        "h": "Where to insert and how to delete",
+        "items": [
+          "Insert: where should the new node go? We put it at the first empty place. Check row by row from the left. So the tree gets no gap.",
+          "To go row by row we need a queue. We used the same queue in level order.",
+          "Delete: we cannot cut B. It has children D and E. We will lose them. But the last node G has no child. It is safe to remove G.",
+          "So copy G into the place of B. Then remove the last node. Now B is gone. D and E are safe. There is no gap."
+        ]
+      },
+      {
+        "kind": "prog",
+        "n": "Program",
+        "code": "int main() {\n  struct node *root = buildTree(0, 5);\n  preorder(root);  printf(\"\\n\");\n  inorder(root);   printf(\"\\n\");\n  postorder(root); printf(\"\\n\");\n  deleteNode(root, 'B');\n  insert(root, 'G'); insert(root, 'H');\n  inorder(root);\n  printf(\"%d\", findHeight(root));\n  return 0;\n}",
+        "out": "A B D E C F D B E A F C D E B F C A D F E A G C H 2"
+      },
+      {
+        "kind": "exam",
+        "n": "Exam",
+        "def": "The operations on a binary tree are traversal, inserting a node, deleting a node and finding the height.",
+        "pts": [
+          "Preorder: root, left, right. Inorder: left, root, right. Postorder: left, right, root.",
+          "Insert: put the new node at the first empty place in level order.",
+          "Delete: copy the last node into the node to be deleted. Then remove the last node.",
+          "Height = height of the bigger side + 1. The height of an empty tree is -1.",
+          "Inorder with preorder, or inorder with postorder, gives exactly one tree. Preorder with postorder is not enough.",
+          "Every traversal takes O(n) time and O(h) space."
+        ],
+        "qs": [
+          "Write recursive functions for preorder, inorder and postorder.",
+          "Inorder is D B E A F C and preorder is A B D E C F. Draw the tree, and write its postorder.",
+          "Inorder is D B E A C and postorder is D E B C A. Draw the tree.",
+          "Write a C function to find the height of a binary tree. Show its dry run on 5 nodes.",
+          "How do we delete a node that has two children? Explain with a diagram.",
+          "Why are preorder and postorder together not enough to make one tree?"
+        ]
+      }
+    ]
+  },
+  "205": {
+    "title": "General to binary",
+    "slides": [
+      {
+        "kind": "talk",
+        "n": "Idea",
+        "h": "Why do we change a general tree?",
+        "items": [
+          "In a general tree, one node can have 3 children. Another node can have 10 children. So we do not know how many pointers to keep in a node.",
+          "If we keep 10 pointers in every node, most of them stay empty. A lot of memory is wasted.",
+          "A binary tree node has only two pointers: left and right. This is simple. All our binary tree functions also work on it.",
+          "So we change the general tree into a binary tree. No node is lost. We can also get back the old tree."
+        ]
+      },
+      {
+        "kind": "talk",
+        "n": "Rule",
+        "h": "The rule: only two lines to remember",
+        "items": [
+          "Left = first child. The first child of A is B. So B goes to the left of A.",
+          "Right = next sibling. Siblings have the same parent. After B comes C. So C goes to the right of B. After C comes D. So D goes to the right of C.",
+          "If a node has no child, its left is NULL. If it has no next sibling, its right is NULL.",
+          "The root has no sibling. So the root never has a right child."
+        ]
+      },
+      {
+        "kind": "table",
+        "n": "Check",
+        "h": "How to check your answer",
+        "cols": [
+          "Order",
+          "General tree",
+          "Binary tree"
+        ],
+        "rows": [
+          [
+            "Preorder",
+            "A B E F C D G",
+            "A B E F C D G"
+          ],
+          [
+            "Postorder of the general tree",
+            "E F B C G D A",
+            ""
+          ],
+          [
+            "Inorder of the binary tree",
+            "",
+            "E F B C G D A"
+          ]
+        ],
+        "end": "Preorder of both trees is the same. Postorder of the general tree = inorder of the binary tree. If these match, your answer is correct."
+      },
+      {
+        "kind": "prog",
+        "n": "Program",
+        "code": "int main() {\n  struct node *A = createNode('A'), *B = createNode('B');\n  struct node *C = createNode('C'), *D = createNode('D');\n  struct node *E = createNode('E'), *F = createNode('F');\n  struct node *G = createNode('G');\n  addChild(A, B); addChild(A, C); addChild(A, D);\n  addChild(B, E); addChild(B, F); addChild(D, G);\n  convert(A);\n  preorder(A);\n  return 0;\n}",
+        "out": "A B E F C D G"
+      },
+      {
+        "kind": "exam",
+        "n": "Exam",
+        "def": "Conversion of a general tree to a binary tree means joining the same nodes again, so that every node has at most two pointers. The left pointer goes to its first child. The right pointer goes to its next sibling.",
+        "pts": [
+          "By hand: join all the siblings. Keep only the line to the first child. Then turn the picture a little to the right.",
+          "Left = first child. Right = next sibling.",
+          "The root of the new tree has no right child, because the root has no sibling.",
+          "Preorder of both trees is the same.",
+          "Postorder of the general tree = inorder of the binary tree.",
+          "Every node is visited once. So the time is O(n)."
+        ],
+        "qs": [
+          "Why do we convert a general tree into a binary tree?",
+          "Write the steps to convert a general tree into a binary tree. Use a diagram.",
+          "A has children B, C and D. B has children E and F. C has a child G. Draw the binary tree.",
+          "Write a C function to convert a general tree into a binary tree.",
+          "Why does the root of the new tree have no right child?"
+        ]
+      }
+    ]
+  },
+  "206": {
+    "title": "Huffman",
+    "slides": [
+      {
+        "kind": "talk",
+        "n": "Idea",
+        "h": "How can we store a text in less bits?",
+        "items": [
+          "A computer keeps every letter as 0s and 1s. One 0 or one 1 is called a bit.",
+          "Take 4 letters: A, B, C and D. The easy way is 2 bits for each letter: 00, 01, 10 and 11.",
+          "But A comes 8 times and C comes only 1 time. Why should both take 2 bits?",
+          "So give a short code to the letter that comes many times. Give a long code to the letter that comes a few times. The total becomes less.",
+          "Huffman’s algorithm makes these codes with a binary tree."
+        ]
+      },
+      {
+        "kind": "talk",
+        "n": "Rule",
+        "h": "The rule: join the two smallest",
+        "items": [
+          "Weight of a letter is the number of times it comes. Make one small tree for each letter.",
+          "Find the two smallest weights. Join them under a new node. Weight of the new node = sum of both.",
+          "Do this again and again till only one tree is left.",
+          "Why the two smallest? Each join puts them one level deeper. Deeper means a longer code. So only the letters that come a few times get a long code.",
+          "At the end, write 0 on every left line and 1 on every right line. The path from the root to a letter is its code."
+        ]
+      },
+      {
+        "kind": "talk",
+        "n": "Bits saved",
+        "h": "How many bits did we save?",
+        "items": [
+          "Easy way: every letter takes 2 bits. We have 8 + 4 + 1 + 2 = 15 letters. So 15 × 2 = 30 bits.",
+          "Huffman way: multiply the times with the length of the code. Then add: 8 + 8 + 3 + 6 = 25 bits.",
+          "So we saved 5 bits. In a big file we save much more.",
+          "Now see one more thing. No code is the start of another code. A is 1. No other code starts with 1. So the computer can read 1001 without any gap: 1 is A and 001 is D.",
+          "Why is it so? Because the letters are only at the leaves. We never pass one letter to reach another letter. This is called a prefix code."
+        ]
+      },
+      {
+        "kind": "prog",
+        "n": "Program",
+        "code": "int main() {\n  buildTree();\n  printCodes(total - 1, 0);\n  return 0;\n}",
+        "out": "C:000 D:001 B:01 A:1"
+      },
+      {
+        "kind": "exam",
+        "n": "Exam",
+        "def": "Huffman’s algorithm is a method to make short binary codes for letters. It builds a binary tree by joining the two smallest weights again and again. A letter that comes many times gets a short code.",
+        "pts": [
+          "Weight (frequency) = number of times a letter comes.",
+          "Join the two smallest weights. New weight = sum of both. Repeat till one tree is left.",
+          "Left line is 0. Right line is 1. The path from the root to a leaf is the code.",
+          "n letters need n - 1 joins. The tree has 2n - 1 nodes.",
+          "Total bits = add (weight × length of the code) for all letters.",
+          "It is a prefix code: no code is the start of another code.",
+          "Time is O(n2) with an array. It is O(n log n) with a heap."
+        ],
+        "qs": [
+          "What is Huffman coding? Why do we use it?",
+          "A 5, B 9, C 12, D 13, E 16, F 45. Make the Huffman tree and write all the codes.",
+          "For the same letters, find the total bits. Compare it with a 3 bit code.",
+          "What is a prefix code? Why is a Huffman code a prefix code?",
+          "Write the steps of Huffman’s algorithm. What is its time complexity?"
+        ]
+      }
+    ]
+  },
+  "207": {
+    "title": "Uses of trees",
+    "slides": [
+      {
+        "kind": "talk",
+        "n": "Idea",
+        "h": "Why do we use trees?",
+        "items": [
+          "An array is a straight line. To find a value, we may have to check all the values.",
+          "A tree has branches. At each node we choose one side. We leave the other side. So we reach the value in very few steps.",
+          "A tree also shows what comes above what. An array cannot show this.",
+          "So trees are used in two kinds of work: to search fast, and to store data that has levels."
+        ]
+      },
+      {
+        "kind": "table",
+        "n": "Uses",
+        "h": "Where are trees used?",
+        "cols": [
+          "Use",
+          "Which tree",
+          "Why a tree?"
+        ],
+        "rows": [
+          [
+            "Searching",
+            "Binary search tree, AVL tree (Unit 4)",
+            "At every node, half of the values are left out."
+          ],
+          [
+            "Expressions like (3 + 4) × 5",
+            "Expression tree",
+            "It shows which operator works first."
+          ],
+          [
+            "Making a file smaller",
+            "Huffman tree",
+            "It gives short codes to common letters."
+          ],
+          [
+            "Taking out the smallest first",
+            "Heap (Unit 4)",
+            "The smallest value is always at the root."
+          ],
+          [
+            "Finding records on a disk",
+            "B-tree and B+ tree (Unit 5)",
+            "The tree has few levels. So the disk is read only a few times."
+          ]
+        ]
+      },
+      {
+        "kind": "talk",
+        "n": "Expression tree",
+        "h": "One use in full: expression tree",
+        "items": [
+          "Look at (3 + 4) × (5 − 2). Which operator works last? It is ×. So × is the root.",
+          "Its left side is 3 + 4. Its right side is 5 − 2. Each side is again a small tree.",
+          "Numbers are leaves. Operators are parents.",
+          "Inorder gives 3 + 4 × 5 − 2. This is the infix form. We put the brackets to keep the meaning.",
+          "Postorder gives 3 4 + 5 2 − ×. This is the postfix form from Unit 1. Preorder gives the prefix form."
+        ]
+      },
+      {
+        "kind": "prog",
+        "n": "Program",
+        "code": "int main() {\n  struct node *root = buildTree(\"34+52-*\");\n  printf(\"%d\", findValue(root));\n  return 0;\n}",
+        "out": "21"
+      },
+      {
+        "kind": "exam",
+        "n": "Exam",
+        "def": "A tree is used when data has levels, or when we have to search fast. An expression tree is a binary tree in which every leaf is a number and every other node is an operator.",
+        "pts": [
+          "Searching: binary search tree and AVL tree.",
+          "Expressions: expression tree. Postorder gives postfix. Preorder gives prefix.",
+          "Making files smaller: Huffman tree.",
+          "Priority queue: heap.",
+          "Records on a disk: B-tree and B+ tree.",
+          "Making the tree from postfix: a number goes in the stack. An operator takes out two. The first one out is the right child.",
+          "Making the tree and finding the value both take O(n) time."
+        ],
+        "qs": [
+          "Write any five applications of trees. Give the reason for each.",
+          "What is an expression tree? Draw the tree of (a + b) × (c − d).",
+          "Make the expression tree of the postfix 5 3 + 8 2 − ×. Find its value.",
+          "Write a C function to find the value of an expression tree.",
+          "Why is searching in a tree faster than searching in an array?"
+        ]
+      }
+    ]
+  },
+  "208": {
+    "title": "Graphs, BFS, DFS",
+    "slides": [
+      {
+        "kind": "talk",
+        "n": "Idea",
+        "h": "What is a graph?",
+        "items": [
+          "In a tree, every node has only one parent. But what if anything can be joined to anything? Then we need a graph.",
+          "A graph has two things. Vertices are the points. Edges are the lines between them.",
+          "Two vertices joined by an edge are neighbours. Here B and C are neighbours of A.",
+          "Degree of a vertex is the number of its edges. The degree of B is 3.",
+          "A tree is also a graph. It is a connected graph with no cycle. A cycle is a path that comes back to its start."
+        ]
+      },
+      {
+        "kind": "talk",
+        "n": "Types",
+        "h": "Types of graphs",
+        "items": [
+          "Undirected: a line has no arrow. We can go both ways. A to B and B to A.",
+          "Directed: every edge has an arrow. We can go only in that direction.",
+          "Weighted: every edge has a number. It can be the cost or the distance.",
+          "Connected: from any vertex we can reach every other vertex."
+        ]
+      },
+      {
+        "kind": "talk",
+        "n": "Store it",
+        "h": "How do we keep a graph in C?",
+        "items": [
+          "Give a place number to every vertex: A is 0, B is 1, C is 2 and so on.",
+          "Make a table. Rows and columns are the vertices. Write 1 if there is an edge. Write 0 if there is no edge. This is the adjacency matrix.",
+          "Look at the row of B. It has 1 under A, D and E. So these are the neighbours of B.",
+          "In an undirected graph AB is also BA. So 1 comes at two places.",
+          "Another way is the adjacency list. Each vertex keeps a linked list of its neighbours only. It saves memory when there are few edges."
+        ]
+      },
+      {
+        "kind": "talk",
+        "n": "Two ways",
+        "h": "BFS and DFS: two ways to visit",
+        "items": [
+          "Traversal means visiting every vertex exactly once. A graph has two ways.",
+          "BFS is breadth first search. First visit all the neighbours. Then visit the neighbours of the neighbours. We go wider and wider.",
+          "Who came first must go first. So BFS needs a queue.",
+          "DFS is depth first search. Go to one neighbour. From there go to its neighbour. Go deep till there is no way. Then come back.",
+          "To come back we must remember the last vertex. So DFS needs a stack. Recursion gives us this stack."
+        ]
+      },
+      {
+        "kind": "table",
+        "n": "Compare",
+        "h": "BFS or DFS?",
+        "cols": [
+          "Question",
+          "BFS",
+          "DFS"
+        ],
+        "rows": [
+          [
+            "How does it move?",
+            "First all the near vertices.",
+            "First go deep. Then come back."
+          ],
+          [
+            "What does it use?",
+            "Queue",
+            "Stack, or recursion"
+          ],
+          [
+            "Order here, from A",
+            "A B C D E F",
+            "A B D E F C"
+          ],
+          [
+            "When do we use it?",
+            "To find a path with the least number of edges.",
+            "To find a cycle. To check if there is a path."
+          ]
+        ],
+        "end": "Both must mark the visited vertices. Without it they go round and round in a cycle."
+      },
+      {
+        "kind": "prog",
+        "n": "Program",
+        "code": "int main() {\n  int i;\n  bfs(0);\n  printf(\"\\n\");\n  for (i = 0; i < total; i++)\n    visited[i] = 0;\n  dfs(0);\n  return 0;\n}",
+        "out": "A B C D E F A B D E F C"
+      },
+      {
+        "kind": "exam",
+        "n": "Exam",
+        "def": "A graph is a non-linear data structure. It is a set of vertices and a set of edges. An edge joins two vertices. We write it as G = (V, E).",
+        "pts": [
+          "BFS visits all the neighbours first. It uses a queue.",
+          "DFS goes deep first and then comes back. It uses a stack or recursion.",
+          "Both mark the visited vertices, because a graph can have a cycle.",
+          "Adjacency matrix: n × n table. 1 means there is an edge.",
+          "Adjacency list: each vertex keeps a linked list of its neighbours.",
+          "Time is O(V2) with a matrix. It is O(V + E) with a list."
+        ],
+        "qs": [
+          "Define a graph. Explain directed, undirected and weighted graphs.",
+          "Write the adjacency matrix and the adjacency list of any graph with 5 vertices.",
+          "Edges: AB, AC, BD, CD, DE. Write the BFS and the DFS order from A.",
+          "Write C functions for BFS and DFS.",
+          "Write the difference between BFS and DFS.",
+          "Why do we need a visited array?"
+        ]
+      }
+    ]
+  },
+  "209": {
+    "title": "Spanning tree",
+    "slides": [
+      {
+        "kind": "talk",
+        "n": "Idea",
+        "h": "How can we join all points at the least cost?",
+        "items": [
+          "This graph has 4 vertices and 5 edges. The number on an edge is its weight. It is the cost of that edge.",
+          "We want to join all the vertices. But we do not need all the edges. Some edges are extra.",
+          "Keep only as many edges as we need. All vertices must stay joined. There must be no cycle. This is called a spanning tree.",
+          "One graph has many spanning trees. The one with the least total weight is the minimum spanning tree. In short we write MST."
+        ]
+      },
+      {
+        "kind": "talk",
+        "n": "Rules",
+        "h": "Three rules of a spanning tree",
+        "items": [
+          "Rule 1: it has all the vertices of the graph.",
+          "Rule 2: it has no cycle. A cycle means one edge is extra.",
+          "Rule 3: n vertices have exactly n − 1 edges. Why? Start with 1 vertex. Each new vertex needs 1 new edge to join. So n − 1 more vertices need n − 1 edges.",
+          "If there are less than n − 1 edges, some vertex is left out. If there are more, a cycle comes."
+        ]
+      },
+      {
+        "kind": "talk",
+        "n": "All trees",
+        "h": "See all the spanning trees",
+        "items": [
+          "Take a small graph: AB = 2, AC = 3 and BC = 1. It has 3 vertices. So each spanning tree has 2 edges.",
+          "Remove one edge at a time. We get three spanning trees.",
+          "Their costs are 3, 4 and 5. The smallest is 3. So AB and BC make the minimum spanning tree.",
+          "A big graph has too many spanning trees. We cannot make all of them. So we use Kruskal’s algorithm or Prim’s algorithm. They find the smallest one directly."
+        ]
+      },
+      {
+        "kind": "prog",
+        "n": "Program",
+        "code": "int main() {\n  printf(\"cost = %d\", checkTree());\n  return 0;\n}",
+        "out": "cost = 7"
+      },
+      {
+        "kind": "exam",
+        "n": "Exam",
+        "def": "A spanning tree of a connected graph has all the vertices of the graph and no cycle. A minimum spanning tree (MST) is a spanning tree whose total weight is the smallest.",
+        "pts": [
+          "A spanning tree of n vertices has exactly n − 1 edges.",
+          "If we remove one edge, the tree breaks. If we add one edge, a cycle comes.",
+          "One graph can have many spanning trees. A complete graph of n vertices has nn−2 spanning trees.",
+          "If all the weights are different, there is only one MST.",
+          "Two methods find the MST: Kruskal’s algorithm and Prim’s algorithm.",
+          "Use: joining computers, houses or cities with the least wire."
+        ],
+        "qs": [
+          "Define a spanning tree and a minimum spanning tree with an example.",
+          "Why does a spanning tree of n vertices have n − 1 edges?",
+          "AB 1, BC 2, AC 4, CD 3, BD 5. Draw any three spanning trees. Which one has the least cost?",
+          "Write the properties of a spanning tree.",
+          "Can one graph have two minimum spanning trees? Explain."
+        ]
+      }
+    ]
+  },
+  "210": {
+    "title": "Kruskal",
+    "slides": [
+      {
+        "kind": "talk",
+        "n": "Idea",
+        "h": "Take the cheapest edge first",
+        "items": [
+          "We want the minimum spanning tree. That means: join all the vertices at the least total weight.",
+          "So think simply. Take the cheapest edge first. Then take the next cheapest. Go on like this.",
+          "But be careful. If an edge makes a cycle, leave it. It is extra, because both its ends are already joined.",
+          "n vertices need n − 1 edges. So stop when we have n − 1 edges. This is Kruskal’s algorithm."
+        ]
+      },
+      {
+        "kind": "talk",
+        "n": "Groups",
+        "h": "How does the computer see a cycle?",
+        "items": [
+          "We can see a cycle with our eyes. The computer cannot see. So we give a group number to every vertex.",
+          "At the start every vertex is alone. A is 0, B is 1, C is 2, D is 3 and E is 4.",
+          "When we take an edge, its two groups become one group. Take BC. Now C also gets the number 1.",
+          "Now one simple check is enough. Same group means they are already joined. So the edge makes a cycle. Different groups means it is safe."
+        ]
+      },
+      {
+        "kind": "prog",
+        "n": "Program",
+        "code": "int main() {\n  int cost = kruskal();\n  printf(\"cost = %d\", cost);\n  return 0;\n}",
+        "out": "BC AB BD DE cost = 13"
+      },
+      {
+        "kind": "exam",
+        "n": "Exam",
+        "def": "Kruskal’s algorithm finds the minimum spanning tree of a connected weighted graph. It takes the edges from small weight to big weight. It leaves every edge that makes a cycle.",
+        "pts": [
+          "Step 1: sort all the edges by weight.",
+          "Step 2: take the smallest edge that is left.",
+          "Step 3: if its two ends are already joined, leave it. If not, take it.",
+          "Step 4: repeat till there are n − 1 edges.",
+          "It is a greedy method: it takes the cheapest edge every time.",
+          "While it works, there can be many separate pieces. At the end they become one tree.",
+          "Time is O(E log E), because of sorting."
+        ],
+        "qs": [
+          "Write Kruskal’s algorithm. What is its time complexity?",
+          "AB 4, AC 1, BC 3, BD 2, CD 5, DE 6. Find the minimum spanning tree by Kruskal. Show every step.",
+          "How do we know that an edge makes a cycle?",
+          "Why is Kruskal’s algorithm called a greedy algorithm?",
+          "Write a C program for Kruskal’s algorithm."
+        ]
+      }
+    ]
+  },
+  "211": {
+    "title": "Prim",
+    "slides": [
+      {
+        "kind": "talk",
+        "n": "Idea",
+        "h": "Grow one tree, step by step",
+        "items": [
+          "Kruskal takes the cheapest edge from the full graph. Prim thinks in another way.",
+          "Start from one vertex. This is our small tree.",
+          "Now look only at the edges that go out of the tree. Take the cheapest one. It brings one new vertex into the tree.",
+          "Do this again and again till all the vertices are inside. This is Prim’s algorithm.",
+          "Why is there no cycle? Because every time we bring a new vertex. We never join two vertices that are already inside."
+        ]
+      },
+      {
+        "kind": "talk",
+        "n": "Arrays",
+        "h": "What does the computer remember?",
+        "items": [
+          "For every vertex outside the tree, it keeps only two things.",
+          "cost: the cheapest edge that joins this vertex to the tree.",
+          "parent: the vertex at the other end of that edge.",
+          "Here the tree has A and B. C has cost 1 and parent B. D has cost 4 and parent B. E has no edge to the tree. So its cost is infinity.",
+          "Now the next vertex is easy to find. Take the smallest cost. It is C."
+        ]
+      },
+      {
+        "kind": "table",
+        "n": "Compare",
+        "h": "Kruskal or Prim?",
+        "cols": [
+          "Question",
+          "Kruskal",
+          "Prim"
+        ],
+        "rows": [
+          [
+            "How does it start?",
+            "With the cheapest edge of the full graph.",
+            "With any one vertex."
+          ],
+          [
+            "What does it take next?",
+            "The next cheapest edge, from anywhere.",
+            "The cheapest edge going out of the tree."
+          ],
+          [
+            "How does it look in between?",
+            "There can be many small pieces.",
+            "There is always one tree."
+          ],
+          [
+            "How is a cycle avoided?",
+            "It checks the group numbers.",
+            "It always brings a new vertex."
+          ],
+          [
+            "When is it better?",
+            "When the graph has few edges.",
+            "When the graph has many edges."
+          ]
+        ],
+        "end": "Both give the same minimum cost."
+      },
+      {
+        "kind": "prog",
+        "n": "Program",
+        "code": "int main() {\n  int v, sum = prim(0);\n  for (v = 1; v < total; v++)\n    printf(\"%c%c \", name[parent[v]], name[v]);\n  printf(\"cost = %d\", sum);\n  return 0;\n}",
+        "out": "AB BC BD DE cost = 13"
+      },
+      {
+        "kind": "exam",
+        "n": "Exam",
+        "def": "Prim’s algorithm finds the minimum spanning tree of a connected weighted graph. It starts from one vertex. Every time it takes the cheapest edge that joins a new vertex to the tree.",
+        "pts": [
+          "Step 1: start from any vertex. Its cost is 0. All other costs are infinity.",
+          "Step 2: bring the vertex with the smallest cost into the tree.",
+          "Step 3: see the edges of this vertex. If an edge is cheaper than the old cost, change the cost and the parent.",
+          "Step 4: repeat till all the vertices are inside.",
+          "It is a greedy method. In between, there is always one tree.",
+          "Time is O(V2) with a matrix. It is O(E log V) with a heap."
+        ],
+        "qs": [
+          "Write Prim’s algorithm. What is its time complexity?",
+          "AB 4, AC 1, BC 3, BD 2, CD 5, DE 6. Find the minimum spanning tree by Prim. Start from A.",
+          "Write the difference between Prim’s and Kruskal’s algorithm.",
+          "Why does Prim’s algorithm never make a cycle?",
+          "Write a C program for Prim’s algorithm."
+        ]
+      }
+    ]
+  },
+  "212": {
+    "title": "Floyd-Warshall",
+    "slides": [
+      {
+        "kind": "talk",
+        "n": "Idea",
+        "h": "The shortest way may go through another vertex",
+        "items": [
+          "We have a graph with weights. The weight is the distance. We want the shortest distance between every two vertices.",
+          "Look at A to C. The direct edge is 11. It looks simple.",
+          "But go through B. A to B is 4 and B to C is 2. The total is only 6. So the direct way is not always the shortest.",
+          "So for every pair we ask one question: is it shorter to go through a middle vertex?",
+          "We try every vertex as the middle, one by one. This is the Floyd-Warshall algorithm."
+        ]
+      },
+      {
+        "kind": "talk",
+        "n": "Table",
+        "h": "How do we write the distances?",
+        "items": [
+          "Make a table. The row is from. The column is to.",
+          "From a vertex to itself the distance is 0.",
+          "If there is a direct edge, write its weight. A to B is 4. B to A is 6. These are two different arrows.",
+          "If there is no direct edge, write infinity. C has no arrow to B. In C we write a very big number like 999.",
+          "The rule is one line: new distance = from to middle + middle to to. If it is smaller, write it."
+        ]
+      },
+      {
+        "kind": "prog",
+        "n": "Program",
+        "code": "int main() {\n  floyd();\n  printMatrix();\n  return 0;\n}",
+        "out": "0 4 6 5 0 2 3 7 0"
+      },
+      {
+        "kind": "exam",
+        "n": "Exam",
+        "def": "The Floyd-Warshall algorithm finds the shortest distance between every two vertices of a weighted graph. It takes each vertex as the middle one by one, and changes a distance if the way through it is shorter.",
+        "pts": [
+          "Rule: distance[i][j] = smaller of distance[i][j] and distance[i][k] + distance[k][j]. Here k is the middle vertex.",
+          "Write 0 for the same vertex. Write infinity if there is no direct edge.",
+          "The middle loop must be the outermost loop.",
+          "It works with negative weights also. But the graph must not have a negative cycle.",
+          "Time is O(V3). Memory is O(V2)."
+        ],
+        "qs": [
+          "Write the Floyd-Warshall algorithm. What is its time complexity?",
+          "AB 3, AD 7, BA 8, BC 2, CA 5, CD 1, DA 2. Find all the shortest distances. Show the table after every middle vertex.",
+          "Why do we need three loops?",
+          "What does infinity mean in the table?",
+          "Write the difference between Floyd-Warshall and Dijkstra."
+        ]
+      }
+    ]
+  },
+  "213": {
+    "title": "Dijkstra",
+    "slides": [
+      {
+        "kind": "talk",
+        "n": "Idea",
+        "h": "The shortest way from one vertex",
+        "items": [
+          "We are at A. We want the shortest distance from A to every other vertex.",
+          "A to B is 4 by the direct edge. But A to C to B is 1 + 2 = 3. So the direct edge is not always the shortest.",
+          "So we think like this. Go to the nearest vertex first. Its distance is final. Nothing can make it shorter.",
+          "Then see if this vertex gives a shorter way to its neighbours. If yes, change their distance.",
+          "Do this till all the vertices are final. This is Dijkstra’s algorithm."
+        ]
+      },
+      {
+        "kind": "talk",
+        "n": "Why final?",
+        "h": "Why is the nearest one final?",
+        "items": [
+          "After A, we know B = 4 and C = 1. C is the nearest.",
+          "Can there be a shorter way to C? Any other way must first go to B. That is already 4. It is more than 1.",
+          "So no other way can be less than 1. So C is final.",
+          "This works only when no weight is negative. If an edge has a minus weight, a longer way can become shorter later. So Dijkstra needs positive weights."
+        ]
+      },
+      {
+        "kind": "table",
+        "n": "Compare",
+        "h": "Dijkstra, Prim and Floyd-Warshall",
+        "cols": [
+          "Question",
+          "Prim",
+          "Dijkstra",
+          "Floyd-Warshall"
+        ],
+        "rows": [
+          [
+            "What does it find?",
+            "the cheapest tree",
+            "shortest way from one vertex",
+            "shortest way between every two vertices"
+          ],
+          [
+            "What does it compare?",
+            "only the new edge",
+            "distance till now + the new edge",
+            "way through a middle vertex"
+          ],
+          [
+            "Minus weights?",
+            "allowed",
+            "not allowed",
+            "allowed, but no minus cycle"
+          ],
+          [
+            "Time",
+            "O(V2)",
+            "O(V2)",
+            "O(V3)"
+          ]
+        ],
+        "end": "Prim and Dijkstra have almost the same code. Only one line is different: Dijkstra adds the distance till now."
+      },
+      {
+        "kind": "prog",
+        "n": "Program",
+        "code": "int main() {\n  int v;\n  dijkstra(0);\n  for (v = 0; v < total; v++)\n    printf(\"%c=%d \", name[v], distance[v]);\n  return 0;\n}",
+        "out": "A=0 B=3 C=1 D=8 E=11"
+      },
+      {
+        "kind": "exam",
+        "n": "Exam",
+        "def": "Dijkstra’s algorithm finds the shortest distance from one vertex to all the other vertices of a weighted graph. No weight should be negative.",
+        "pts": [
+          "Step 1: distance of the start is 0. All others are infinity.",
+          "Step 2: take the nearest vertex that is not final. Make it final.",
+          "Step 3: for each neighbour, new distance = distance of this vertex + weight of the edge. If it is smaller, write it.",
+          "Step 4: repeat till all the vertices are final.",
+          "Step 3 is called relaxation.",
+          "It is a greedy method. It takes the nearest vertex every time.",
+          "Time is O(V2) with a matrix. It is O(E log V) with a heap."
+        ],
+        "qs": [
+          "Write Dijkstra’s algorithm. What is its time complexity?",
+          "AB 2, AC 6, BC 3, BD 8, CD 1, DE 4. Find the shortest distance from A to every vertex. Show the table after every step.",
+          "Why does Dijkstra’s algorithm not work with negative weights?",
+          "Write the difference between Prim’s and Dijkstra’s algorithm.",
+          "Write a C program for Dijkstra’s algorithm."
+        ]
+      }
+    ]
+  }
+}

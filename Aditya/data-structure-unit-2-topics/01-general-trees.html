@@ -135,6 +135,56 @@ html,body{position:fixed;inset:0;width:100%;overflow:hidden;overflow:clip}
 .ts .cl{height:calc(var(--lh)*.84)}.ts .sums{margin-top:8px}
 .cel .go1{border-color:#b9c3ca;border-style:dashed;background:#f3f5f6}.rn.ts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ts .su{font-size:27px}
 .rn.ts{grid-template-columns:minmax(620px,1.1fr) minmax(0,1fr)}.port .rn.ts{grid-template-columns:minmax(0,1fr)}.port .ts .tb.tb{font-size:26px}
+
+/* second edition: variables, calls, queue, stepper, count and derive */
+.vb{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;font:500 25px/1.2 JB}.vb span{border:2px solid #b9c5cc;border-radius:8px;padding:4px 12px 3px;background:#fff;white-space:nowrap}.vb b{font-weight:500;color:var(--blu)}.vb .ch{background:var(--hot);border-color:#d9a514}.vb em{font:650 23px Anek;color:#36435a;align-self:center}.vb i{font-style:normal;color:#8d98a5;align-self:center}.cs{gap:5px;font-size:21px}.cs span{padding:3px 8px 2px}.cs .nowc{border-color:var(--blu);background:var(--bluf)}
+.fl2 .qf{width:min(100%,calc(var(--w)*1.1))!important;max-width:760px!important;max-height:170px}.fl2 .two{width:min(100%,calc(var(--w)*1.2))!important;max-width:640px!important;max-height:170px}.fl2 .nb{width:min(100%,560px)!important;max-height:112px}.nolog .fl2 .tf{max-height:330px}
+.tk .fgx .nb,.tk .fgx .two,.tk .fgx .qf{width:100%!important;display:block;margin-top:10px}.tk .fgx .two,.tk .fgx .qf{max-height:190px}
+.pc{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}.pc label{font:650 23px Anek}.pc select{font:600 23px Anek;padding:7px 8px;border:2px solid #7f8c98;border-radius:9px;background:#fff;margin-left:6px}#pno{font:650 23px Anek;color:#36435a;margin-left:auto}.rn.pl .fl2 .tf{max-height:290px!important}.rn.pl .pb .btn{font-size:23px;padding:6px 14px}
+.rn.ct{grid-template-columns:minmax(610px,1fr) minmax(0,1.12fr)}.ct h3{font:700 36px/1.15 Kalam;margin:0 0 4px;color:var(--blu)}.ci{font-size:26px;line-height:1.28;margin-bottom:8px}.ct .code{flex:none}.ct .cl{height:calc(var(--lh)*.8)}.ct .fgx{margin-top:10px}.ct .fgx .fg{max-height:210px;width:min(100%,calc(var(--w)*1.3))}
+.lt{text-decoration:none;font:700 22px JB;background:var(--ink);color:#fff;border-radius:6px;padding:0 8px;margin:0 2px}.cnt{font-size:29px}.cnt td,.cnt th{padding:6px 14px 2px 6px}.cnt .tt td{background:#eef2f4}.cnt .gg td{background:var(--hot)}.cp{font-size:27px;line-height:1.3;margin-top:10px}.cp.la{font-size:38px;font-weight:700}
+.dl2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;align-items:baseline;padding:7px 0 4px;border-bottom:2px solid #dbe2e0}.dl2 b{font-size:32px;white-space:nowrap}.dl2 span{font-size:26px;line-height:1.25;color:#2c3850}.dl2.up b{color:var(--grn)}.dvf .fg{max-height:330px;width:min(100%,calc(var(--w)*1.7))}.dcode{margin-top:10px}.dcode>div{display:grid;gap:2px;margin-bottom:8px}.dcode code{justify-self:start}.dcode span{font-size:26px;line-height:1.25}
+dialog textarea{display:block;width:100%;font:500 24px/1.4 JB;padding:12px;border:2px solid #7f8c98;border-radius:8px;margin:12px 0;resize:vertical}
+.rr.d .st{stroke:#9aa6b1;stroke-dasharray:7 7}.rr.y .fl{fill:var(--hot)}
+.port .rn.ct{grid-template-columns:minmax(0,1fr)}
+/* the tree takes the place that is left, so nothing goes out of the board */
+#stage:not(.port) .nolog .fl2>.fgx{display:flex;flex-direction:column;height:100%;min-height:0;justify-content:flex-start}#stage:not(.port) .nolog .fl2 .tf{flex:0 1 auto;min-height:0;height:330px}#stage:not(.port) .nolog .fl2>.fgx>*:not(.tf):not(.bt){flex:none}#stage:not(.port) .nolog .fl2 .bt{flex:0 1 auto;min-height:0;height:240px;display:flex}#stage:not(.port) .nolog .fl2 .bt .tf{height:100%}
+.cs{margin-top:6px}.dv h2{font-size:38px;line-height:1.15}.dv .eqn{font-size:36px;margin:2px 0 4px}.dv .p{margin:6px 0 8px;font-size:29px;line-height:1.3}.dv .mr{font-size:30px;margin:4px 0 8px}.dv .mr td{padding-top:4px;padding-bottom:1px}.dv .big{font-size:36px;margin-bottom:6px}.mth.dv{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.port .mth.dv{grid-template-columns:minmax(0,1fr)}
+#stage:not(.port) .nolog .fl2>.fgx{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,370px);grid-auto-rows:auto;gap:6px 14px;align-content:start}
+#stage:not(.port) .nolog .fl2 .fgx>.tf,#stage:not(.port) .nolog .fl2 .fgx>.bt,#stage:not(.port) .nolog .fl2 .fgx>.fg:first-child{grid-column:1;grid-row:1;height:100%!important;width:100%!important;max-width:none!important;max-height:none!important}
+#stage:not(.port) .nolog .fl2 .fgx>.vb:not(.cs){grid-column:2;grid-row:1;flex-direction:column;flex-wrap:nowrap;align-self:start;margin:4px 0 0}#stage:not(.port) .nolog .fl2 .fgx>*{grid-column:1/-1}#stage:not(.port) .nolog .fl2 .bt .tf{max-width:none!important}
+.dcode code{font-size:23px}.vb:not(.cs):empty{display:none}
+.rn.nolog{grid-template-columns:minmax(0,1fr) 680px}.port .rn.nolog{grid-template-columns:minmax(0,1fr)}
+.rn.ct{grid-template-columns:minmax(650px,1fr) minmax(0,1.05fr)}.port .rn.ct{grid-template-columns:minmax(0,1fr)}.ct .cl{height:calc(var(--lh)*.74)}.ct .fgx .fg{max-height:180px}
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;grid-column:1/-1}.ab>div{min-width:0}.ab .fg{width:100%;height:auto;max-height:110px}
+.port .ab{grid-template-columns:1fr 1fr}
+.ph h2{white-space:nowrap}
+.prg2{display:grid;gap:0 30px;margin-top:14px}.prg2 pre{font:500 var(--pf)/1.36 JB;font-variant-ligatures:none;margin:0;white-space:pre;min-width:0}.prg2 pre+pre{border-left:2px solid var(--line);padding-left:28px}
+.port .prg2{grid-template-columns:minmax(0,1fr)!important;gap:26px}.port .prg2 pre{font-size:22px;overflow-x:auto}.port .prg2 pre+pre{border-left:0;padding-left:0}
+.fl2 .tw{width:min(100%,calc(var(--w)*1.05))!important;max-width:760px!important;max-height:170px}.tk .fgx .tw{max-width:620px}
+.outl .used{color:#8d98a5;border-style:dashed}
+.tk .fgx .sm{max-height:270px!important;width:min(100%,430px)!important;display:block;margin:0 auto}.tk .fgx .mx{margin:8px auto 0;font-size:25px}.tk .fgx .mx td{height:40px;min-width:54px;padding:2px 6px 0}.tk .fgx .mx th{padding:3px 8px}
+.al{display:grid;gap:6px;margin:12px auto 0;width:max-content;font:500 24px JB}.al div{display:flex;align-items:center;gap:8px}.al b{border:2.5px solid var(--ink);padding:4px 14px 2px;background:var(--bluf);color:var(--blu)}.al span{border:2.5px solid var(--ink);padding:4px 14px 2px;background:#fff}.al i{font-style:normal;color:#36435a}
+.rv{margin-top:10px}.gm{display:grid;grid-template-columns:minmax(0,1.15fr) auto;gap:10px 20px;align-items:center}.gm .fg{width:100%;max-height:330px}.gm .mx{font-size:29px}.gm .mx td{min-width:60px;height:50px;padding:3px 6px 0}
+.gm.bg{width:100%;max-width:1150px;margin:0 auto}.gm.bg .fg{max-height:400px}.gm.bg .mx{font-size:36px}.gm.bg .mx td{min-width:84px;height:66px}.gm.bg .mx th{font-size:26px}
+.port .gm{grid-template-columns:minmax(0,1fr);justify-items:center}.port .gm .fg{max-width:560px}
+.fl2 .k2{margin-top:2px}.k2 .fg{max-height:120px!important;width:100%!important;max-width:none!important}.k2{grid-template-columns:1.4fr 1fr!important}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:20px}.tri>div{text-align:center;border:2px solid #d5dddb;border-radius:12px;padding:12px}.tri .on{border-color:var(--grn);background:#f1faf4}.tri .fg{width:100%;max-height:260px}.tri b{font:700 30px Kalam}.port .tri{gap:8px}.port .tri>div{padding:4px}
+.ct .code{zoom:.95}
+.wk h3{font-size:36px}.wk .ci{font-size:28px;line-height:1.3;margin:12px 0 4px}.wk .cl{height:calc(var(--lh)*.82)}
+.wr{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:9px 0 6px;border-bottom:2px solid #dbe2e0;font-size:29px;line-height:1.22}.wr b{font-size:32px;color:var(--blu)}.wr em{font-style:normal;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:282px;font-weight:700}.wr i{width:25px;height:25px;border:2.5px solid var(--grn);background:var(--grnf);border-radius:5px;display:inline-block}
+.wr.hd{font:650 23px Anek;color:#36435a;padding:0 0 4px}.wr.hd b,.wr.hd em{font:inherit;color:inherit}
+.wt{font-size:32px;line-height:1.25;background:var(--hot);border-radius:8px;padding:10px 14px 5px;margin-top:12px}.wk .cp{font-size:28px;margin-top:11px}.wk .cp.la{font-size:40px}
+.port .wr{grid-template-columns:96px minmax(0,1fr) auto}
+.wk .ci b{white-space:nowrap}
+/* program page: equal columns, one letter size, both columns end at the same line */
+.zz:has(.prg2){display:flex;flex-direction:column}#stage:not(.port) .zz .prg2{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:0;margin-top:12px;grid-template-rows:minmax(0,1fr)}#stage:not(.port) .pc2{min-height:0}
+.pc2{display:flex;flex-direction:column;gap:16px;min-width:0;padding-right:26px}.pc2+.pc2{padding:0 0 0 28px;border-left:2px solid var(--line)}
+.prg2 .pc2 pre{font:500 22.5px/var(--pl,30px) JB;font-variant-ligatures:none;margin:0;padding:0;border:0;white-space:pre}
+.pn{flex:1;min-height:0;background:#f3f6f8;border:2px solid #d5dddb;border-radius:12px;padding:14px 20px;font-size:27px;line-height:1.28;display:flex;flex-direction:column;justify-content:space-evenly}.pn h4{font:650 22px Anek;color:#36435a;margin:0}.pn p{margin:0}.pn p b{color:var(--blu)}.pn ol{margin:0;padding-left:34px}.pn li{padding:3px 0}.pn .ot code{font-size:24px;white-space:normal;line-height:1.5}
+.port .prg2{gap:24px}.port .pc2,.port .pc2+.pc2{padding:0;border:0}.port .prg2 .pc2 pre{font-size:24px;line-height:33px}.port .pn{flex:none;gap:10px}
+.pn{justify-content:safe center;overflow:hidden;gap:12px}.pn h4{font-size:24px}.pn .ot code{font-size:.92em}.pf{flex:1 1 0;min-height:0;display:flex;justify-content:center}.pf .fg{height:100%;width:100%;max-width:520px}.port .pf .fg{height:260px}
+.pn{padding:9px 18px;gap:9px}.pn:not(:has(h4)){padding:4px 18px 2px;gap:4px;line-height:1.22}
 </style></head><body>
 <div id="stage">
 <header><button class="btn" id="home" aria-label="All topics of Unit 2"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 8h22M4 15h22M4 22h22"/></svg><span id="ttl">Unit 2</span></button><nav id="tabs" aria-label="Slides"></nav>
@@ -215,16 +265,16 @@ function tableSlide(n,h,cols,rows,o={}){return{n,max:rows.length-1+(o.end?1:0),h
 /* code panel: a line is written on the board when it runs for the first time */
 function codeLines(C,fn){return C[fn].split('\n')}
 function lineNo(C,fn,sub){const[t,k]=sub.split('~'),m=codeLines(C,fn).map((l,i)=>l.includes(t)?i:-1).filter(i=>i>=0),i=m[(k||1)-1]??-1;if(i<0)throw Error(`no line "${sub}" in ${fn}`);return i}
-function codePanel(C,fn,seen,hot,note,all,fin){const L=codeLines(C,fn),brace=l=>/^\s*[{}]*\s*$/.test(l),n=L.length,len=Math.max(...L.map((l,i)=>l.length+(note[i]?String(note[i]).replace(/<[^>]*>/g,'').length*.8+2:0)),24),fz=Math.min(24,560/(len*.602),(600/n)*.64),lh=Math.min(46,600/n);let pv=false;const mxs=Math.max(-1,...seen),aux=l=>/^\s*(\}\s*else\s*\{|else\s*\{|for \(.*|(int|char|struct node)\b[^(]*;|char c = s\[i\];)$/.test(l);
+function codePanel(C,fn,seen,hot,note,all,fin){const L=codeLines(C,fn),brace=l=>/^\s*[{}]*\s*$/.test(l),n=L.length,len=Math.max(...L.map((l,i)=>l.length+(note[i]?String(note[i]).replace(/<[^>]*>/g,'').length*.8+2:0)),24),fz=Math.min(24,(typeof CW==='number'?CW:560)/(len*.602),(600/n)*.64),lh=Math.min(46,600/n);let pv=false;const mxs=Math.max(-1,...seen),aux=l=>/^\s*(\}\s*else\s*\{|else\s*\{|for \(.*|(int|char|struct node)\b[^(]*;|char c = s\[i\];)$/.test(l);
 return `<div class="code" style="font-size:${fz.toFixed(1)}px;--lh:${lh.toFixed(1)}px">${L.map((l,i)=>{const on=all||seen.has(i)||(brace(l)&&pv)||(i===0&&!brace(l))||(aux(l)&&mxs>i);if(!brace(l))pv=on;return on||fin?`<div class="cl ${hot.includes(i)?'hot':on?'':'off'}"><span>${esc(l)||' '}</span>${note[i]?`<i>${note[i]}</i>`:''}</div>`:`<div class="cl gh"><span style="margin-left:${(l.match(/^ */)[0].length*.6).toFixed(1)}em;width:${(l.trim().length*.6).toFixed(1)}em"></span></div>`}).join('')}</div>`}
 /* numerical: every frame comes out of a simulation, nothing is typed by hand */
-function runSlide(n,o){const S={n,run:true,code:o.code,ask:o.ask&&{...o.ask,set(v){const F=o.make(v);if(!F.length)throw Error('Nothing to do');S.val=v;S.F=F;S.max=F.length}}};
+function runSlide(n,o){const S={n,run:true,code:o.code,wait:o.full?s=>s?readF(S.F[s-1]):400:null,ask:o.ask&&{...o.ask,set(v){const F=o.make(v);if(!F.length)throw Error('Nothing to do');S.val=v;S.F=F;S.max=F.length}}};
 S.hint=s=>s<S.max?(S.F[s].hint||'next step'):'';
 S.html=s=>{const F=S.F,f=s?F[s-1]:null,b=f||{fig:F[0].before??F[0].fig,say:o.start||'Tap Next to begin.',calc:'',fn:F[0].fn,hot:[],note:{},log:0},seen=new Set;F.slice(0,s).forEach(x=>{if(x.fn===b.fn)x.hot.forEach(i=>seen.add(i))});
 const rows=(F.rows||[]).slice(0,b.log||0);
-return `<div class="rn ${o.wide?'wide':''} ${F.cols?'':'nolog'}"><div class="lf"><div class="q">${o.title?`<b>${o.title}</b> `:''}${F.q?F.q(f):esc(S.val)}${S.ask?` <button class="btn sm" data-ask>Change question</button>`:''}</div>
+return `<div class="rn ${o.wide?'wide':''} ${F.cols?'':'nolog'}"><div class="lf"><div class="q">${o.title?`<b>${typeof o.title==='function'?o.title(S.val):o.title}</b> `:''}${o.sentence?'':F.q?F.q(f):esc(S.val)}${S.ask?` <button class="btn sm" data-ask>Change question</button>`:''}</div>
 <div class="say ${b.c||''}" data-now>${b.say||'&nbsp;'}</div><div class="calc" data-now>${b.calc||'&nbsp;'}</div><div class="fl2"><div class="fgx">${b.fig}</div>${F.cols?`<div class="log"><table class="tb lg"><tr>${F.cols.map(c=>`<th>${c}</th>`).join('')}</tr>${rows.map((r,i)=>`<tr class="${i===rows.length-1?'last':''}">${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`:''}</div></div>
-<div class="rt"><span class="tag">${o.ctag||'C code, written as it runs'}</span>${codePanel(o.code,b.fn,seen,b.hot,b.note,false,s===S.max)}</div></div>`};
+<div class="rt"><span class="tag">${o.ctag||'C code, written as it runs'}</span>${codePanel(o.code,b.fn,seen,b.hot,b.note,false,o.full||s===S.max)}</div></div>`};
 S.F=o.make(o.ask?o.ask.value:o.value);S.val=o.ask?o.ask.value:o.value||'';S.max=S.F.length;return S}
 /* structures: state + operations -> frames */
 function parseOps(spec,str,max=12){const it=String(str).split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);if(!it.length)throw Error('Write at least one step.');if(it.length>max)throw Error(`Keep it to ${max} steps, so it fits in class.`);
@@ -257,7 +307,31 @@ function mathSlide(o){const p=o.p||0;return{n:'Time: math',max:6,hint:s=>['make 
 <div data-s="4"><div class="p">Our a = 1, so use the middle row.<br>Put p = ${p}: n<sup>${p}+1</sup> = ${p?'n<sup>2</sup>':'n'}</div><span class="big">Time = O(${p?'n²':'n'})</span></div><div class="p" data-s="5">${o.mean}</div><div data-s="6"><span class="tag">5. Space</span><div class="p">${o.space}</div></div></div></div>`}}
 /* full program, made from the same code panels, so it is always the same code */
 const progText=(C,main,skip=[])=>'#include <stdio.h>\n'+(/malloc|calloc|exit/.test(Object.values(C).join())?'#include <stdlib.h>\n':'')+(/isalnum|isdigit/.test(Object.values(C).join())?'#include <ctype.h>\n':'')+(/str(len|cpy)/.test(Object.values(C).join())?'#include <string.h>\n':'')+Object.entries(C).filter(([k])=>!skip.includes(k)).map(([,t])=>t).join('\n')+'\n'+main;
-function progSlide(C,main,out,skip){const T=progText(C,main,skip);return{n:'Program',max:0,hint:()=>'',prog:T,out,html:()=>{const L=T.split('\n'),nc=L.length>62?3:L.length>16?2:1;return `<div class="ph"><h2>Full program</h2><button class="btn sm" data-copy>Copy code</button><span class="sp"></span><span class="k">Output: ${mono(out)}</span></div><pre class="prg" style="columns:${nc}">${esc(T)}</pre>`}}}
+/* what every function does, in one simple line */
+const FN={findDegree:'counts the children. If the parent of a place is this node, degree becomes 1 more.',findLevel:'goes up to the parent again and again till the root. It counts the moves.',createNode:'takes memory for one new node and keeps the value in it.',search:'checks this node first. If it does not match, it calls itself for each child.','insert+parentValue':'first finds the parent. Then it keeps the new node in the next empty place of the parent.',insert:'joins the new node at the first empty place, row by row.',removeChild:'frees one child. Then it moves the next children one place left. So no gap is left.',deleteLeaf:'finds the parent of the leaf. Then it calls removeChild to remove the leaf.',countNodes:'counts 1 for this node and adds the counts of its children.',findHeight:'takes the biggest height below this node and adds 1.',addChild:'joins a child to its parent.',preorder:'prints the root first. Then it goes to the children.',postorder:'goes to all the children first. It prints the root last.',inorder:'goes to the left side. Then it prints the root. Then it goes to the right side.',levelOrder:'takes a node out of the queue and prints it. Then it puts its children in the queue.',showChildren:'finds the two children of place i. Left is at 2i + 1. Right is at 2i + 2.',build:'makes the node of place i. Then it calls itself for the left child and for the right child.',fillQueue:'puts all the nodes in the queue, row by row.',deleteNode:'copies the last node into the place of the node to be deleted. Then it removes the last node.','buildTree+start':'takes the root from preorder. It finds the root in inorder. Then it makes the left side and the right side.','buildTree+postfix':'reads the postfix. A number goes in the stack. An operator joins two nodes.',buildTree:'joins the two smallest weights again and again till one tree is left.',convert:'puts the first child on the left. It puts the next sibling on the right. Then it does the same for each child.',findSmallest:'gives back the smallest one that is waiting.',printCodes:'goes left and writes 0. It goes right and writes 1. At a letter it prints the code.',findValue:'gives back a number at a leaf. At an operator it finds both sides first. Then it calculates.',bfs:'takes a vertex out of the queue and prints it. Then it puts its new neighbours in the queue.',dfs:'marks a vertex and prints it. Then it goes at once to a neighbour that is not marked.',checkTree:'joins the edges one by one. Same group means a cycle. Then it gives back -1.',sortEdges:'puts the edges in order, from small weight to big weight. This is bubble sort.',kruskal:'takes the smallest edge each time. If both ends are in the same group, it leaves the edge.',prim:'brings in the vertex with the smallest cost. Then it makes the cost of its neighbours less, if possible.',floyd:'takes each vertex as the middle. If the way through the middle is shorter, it writes the new distance.',printMatrix:'prints the table, one row on each line.',findNearest:'looks at all the vertices that are not final. It gives back the nearest one.',dijkstra:'makes the nearest vertex final. Then it checks if its neighbours get a shorter way.'};
+FN.main='is where the program starts. It makes the data and calls the functions one by one.';
+const fnNote=b=>{const m=b[0].match(/(\w+)\(([^)]*)/);if(!m)return null;const k=Object.keys(FN).find(k=>{const[a,p]=k.split('+');return a===m[1]&&p&&m[2].includes(p)})||m[1];if(!FN[k])return null;return[m[1],FN[k]]};
+/* a long line goes to the next line at a comma or an operator, never inside quotes */
+const PW=50,cutL=l=>{if(l.length<=PW)return[l];const lead=l.match(/^ */)[0].length;let q='',dp=0,best=null;for(let i=0;i<l.length;i++){const c=l[i];if(q){if(c===q)q='';continue}if(c==='"'||c==="'"){q=c;continue}if('([{'.includes(c))dp++;if(')]}'.includes(c))dp--;let at=0,w=dp;if(c===','&&l[i+1]===' ')at=i+2;else if(l.startsWith(' = ',i)){at=i+3;w=dp+.5}else if(/^ (&&|\|\||\+|!=|<) /.test(l.slice(i,i+4)))at=i+1;if(at&&at<=PW+1&&at>lead+8&&(!best||w<=best[1]))best=[at,w]}if(!best)return[l];return[l.slice(0,best[0]).trimEnd(),...cutL(' '.repeat(lead+4)+l.slice(best[0]))]};
+/* same letters on every page. Two equal columns. The place that is left tells what the code does */
+function progSlide(C,main,out,skip,o={}){const T=progText(C,main,skip),CAP=21,B=[[]];
+T.split('\n').forEach(l=>{if(/^[a-z].*\) \{$/.test(l))B.push([]);B[B.length-1].push(...cutL(l))});
+const n=B.length,H=(a,b)=>{let h=b-a-1;for(let i=a;i<b;i++)h+=B[i].length;return h};
+/* room that a text box needs, counted in code lines */
+const tl=(x,w=52)=>Math.ceil(String(x).length/w)*35+6,need=Math.ceil(((o.run||[]).reduce((s,x)=>s+tl(x),0)+70+Math.ceil(out.length/40)*38+60)/31);
+const rowsN=([p,q])=>Math.ceil((p+q).length/53)*34;
+const note=(a,b,room)=>{const L=B.slice(a,b).map((x,i)=>{const f=a+i===0?o.top&&['Data:',o.top]:fnNote(x);return f&&{f,len:x.length,i}}).filter(Boolean),r=[];let y=46;[...L].sort((p,q)=>q.len-p.len).forEach(x=>{const h=rowsN(x.f)+12;if(y+h<=room){y+=h;r.push(x)}});return{ns:r.sort((p,q)=>p.i-q.i).map(x=>x.f),head:y+34<=room,all:r.length===L.length}};
+/* k columns, whole functions, as even as possible. The last one keeps room for the output */
+const split=(k,room)=>{const W=Array.from({length:k+1},()=>Array(n+1).fill(null));W[0][0]=[0,-1];for(let q=1;q<=k;q++)for(let e=1;e<=n;e++)for(let s=0;s<e;s++){const h=H(s,e)+(e===n?room:0);if(!W[q-1][s]||h>CAP)continue;const c=W[q-1][s][0]+(CAP-h)**2+(e<n&&CAP-h>2&&!note(s,e,(CAP-h)*30-16).ns.length?500:0);if(!W[q][e]||c<W[q][e][0])W[q][e]=[c,s]}if(!W[k][n])return null;const r=[];for(let e=n,q=k;q>0;q--){const s=W[q][e][1];r.unshift([s,e]);e=s}return r};
+let cols=null;for(let k=2;!cols&&k<14;k+=2){const x=split(k,need);if(x)cols=x;else{const y=split(k-1,0);if(y)cols=[...y,null]}}if(!cols)cols=B.map((x,i)=>[i,i+1]).concat(n%2?[null]:[]);const N=cols.length/2;
+const run=()=>`<h4>What happens when we run it</h4><ol>${(o.run||[]).map(x=>`<li>${x}</li>`).join('')}</ol><h4>Output</h4><div class="ot">${mono(out)}</div>`;
+const pf=()=>`<h4>${o.fc||'The tree in this program'}</h4><div class="pf">${o.fig()}</div>`;
+const F0=o.fig&&CAP-H(...cols[0])>=15;
+/* a short box for a column with very little place left. fitNote takes it away if it does not fit */
+const small=c=>{const L=B.slice(...c).map((x,i)=>c[0]+i===0?['Data:',o.top]:fnNote(x)).filter(f=>f&&f[1]).sort((p,q)=>p[1].length-q[1].length)[0];return L?`<div class="pn mb"><p><b>${L[0]}</b> ${L[1]}</p></div>`:''};
+const col=(c,last,nx)=>{const code=c?B.slice(...c).map(x=>x.join('\n')).join('\n\n'):'',h=c?H(...c):0,room=(CAP-h)*30-(h?16:0),big=c&&nx&&o.fig&&!F0&&CAP-h>=10,t=c&&!last&&!big?note(...c,room):null;
+return `<div class="pc2">${c?`<pre>${esc(code)}</pre>`:''}${last?`<div class="pn">${!c&&o.fig&&!F0&&!nx?pf():''}${run()}</div>`:big?`<div class="pn">${pf()}</div>`:t.ns.length?`<div class="pn">${t.head?'<h4>In simple words</h4>':''}${t.ns.map(([a,b])=>`<p><b>${a}</b> ${b}</p>`).join('')}${c[0]===0&&F0?pf():''}</div>`:CAP-h>2?small(c):''}</div>`};
+return{n:'Program',max:N-1,hint:()=>'more functions',prog:T,out,html:k=>{const c=cols.slice(2*k,2*k+2),L=k===N-1;return `<div class="ph"><h2>Full program${N>1?` ${k+1} of ${N}`:''}</h2><button class="btn sm" data-copy>Copy code</button></div><div class="prg2">${col(c[0],false,L&&!c[1])}${col(c[1],L,L&&!c[1]&&CAP-H(...c[0])>=10)}</div>`}}}
 /* exam page */
 function examSlide(def,pts,qs){const nb=t=>t.replace(/[^\s,]*->[^\s,]*/g,'<span class="nw">$&</span>');pts=pts.map(nb);qs=qs.map(nb);return{n:'Exam',max:2,hint:s=>['points to write','practice questions'][s]||'',html:()=>`<div class="ex"><div><span class="tag">Definition</span><div class="p">${def}</div><div data-s="1"><span class="tag">Points to write</span><ul>${pts.map(p=>`<li>${p}</li>`).join('')}</ul></div></div><div class="side" data-s="2"><span class="tag">Practice questions</span><ol>${qs.map(p=>`<li>${p}</li>`).join('')}</ol></div></div>`}}
 
@@ -281,8 +355,8 @@ const wl=(x,y,t,c='',z=24)=>`<text x="${x}" y="${y}" font-size="${z}" class="b w
 /* nodes {id,v,x,y,cls,tag,sub}, edges {a,b,cls,w,dash}. x and y are in steps */
 function treeFig(N,E,o={}){const gx=o.gx||78,gy=o.gy||82,R=o.r||26,X0=o.x0??44,Y0=o.y0??(N.some(n=>n.tag&&!n.y)?58:34),by={};let b='',mx=0,my=0;N.forEach(n=>{by[n.id]=n;n.X=X0+n.x*gx;n.Y=Y0+n.y*gy;mx=Math.max(mx,n.X);my=Math.max(my,n.Y)});
 E.forEach(e=>{const p=by[e.a],q=by[e.b];if(!p||!q)return;const d=Math.hypot(q.X-p.X,q.Y-p.Y)||1,ux=(q.X-p.X)/d,uy=(q.Y-p.Y)/d,x1=p.X+ux*R,y1=p.Y+uy*R,x2=q.X-ux*(R+1),y2=q.Y-uy*(R+1);b+=e.ar?ar(x1,y1,x2,y2,e.cls||''):`<path class="ln ${e.cls||''}" ${e.dash?'stroke-dasharray="7 8"':''} d="M${x1} ${y1}L${x2} ${y2}"/>`;if(has(e.w))b+=wl((p.X+q.X)/2+(q.X<p.X?-13:q.X>p.X?13:14),(p.Y+q.Y)/2+6,e.w,e.cls||'dim')});
-N.forEach(n=>{const s=String(n.v),z=s.length>3?17:s.length>2?21:s.length>1?25:30;b+=`<g data-id="t${n.id}" data-x="${n.X}" data-y="${n.Y}">${rc(n.X,n.Y,R,n.cls||'')}${tx(n.X,n.Y+z*.37,esc(s),z,'b '+(n.cls||''))}${has(n.tag)?tx(n.X,n.Y-R-(o.tz?5:9),n.tag,o.tz||21,'b red'):''}${has(n.sub)?tm(n.X,n.Y+R+20,n.sub,17,'dim'):''}${o.side&&has(o.side[n.v])?tx(n.X+R+5,n.Y+9,o.side[n.v],24,'b blu','start'):''}</g>`});
-return svg(Math.max(mx+X0,o.minw||0),my+(N.some(n=>has(n.sub))?56:36)+(o.pad||0),b).replace('class="fg"','class="fg tf" preserveAspectRatio="xMinYMin meet"')}
+N.forEach(n=>{const s=String(n.v),z=s.length>3?17:s.length>2?21:s.length>1?25:30;b+=`<g data-id="t${n.id}" data-x="${n.X}" data-y="${n.Y}">${rc(n.X,n.Y,R,n.cls||'')}${tx(n.X,n.Y+z*.37,esc(s),z,'b '+(n.cls||''))}${has(n.tag)?tx(n.X,n.Y-R-(o.tz?5:9),n.tag,o.tz||21,'b red'):''}${has(n.sub)?(o.sz?tx(n.X,n.Y+R+24,n.sub,o.sz,'b blu'):tm(n.X,n.Y+R+20,n.sub,17,'dim')):''}${o.side&&has(o.side[n.id]??o.side[n.v])?tx(n.X+R+5,n.Y+9,o.side[n.id]??o.side[n.v],24,'b blu','start'):''}</g>`});
+return svg(Math.max(mx+X0,o.minw||0),Math.max(o.minh||0,my+(N.some(n=>has(n.sub))?56:36)+(o.pad||0)),b).replace('class="fg"','class="fg tf" preserveAspectRatio="xMinYMin meet"')}
 /* general tree: {v, ch:[]} */
 let tid=0;const gn=(v,...ch)=>({id:'g'+tid++,v,ch});
 const walk=(t,f,d=0,p=null)=>{if(!t)return;f(t,d,p);t.ch.forEach(c=>walk(c,f,d+1,t))};
@@ -300,14 +374,14 @@ function bFig(t,o={}){const k=o.key||(n=>n.id),N=bLay(t).map(({n,x,y})=>({id:n.i
 function bParse(str,max=11,pat=/^[A-Za-z]$|^-?\d{1,2}$/){const w=String(str).trim().split(/[\s,]+/);if(!w[0]||w[0]==='-')throw Error('The first value is the root, so it cannot be empty.');const none=x=>x==='-'||x==='.';w.forEach(x=>{if(!none(x)&&!pat.test(x))throw Error(`"${esc(x)}" is not clear. Use letters or numbers up to 2 digits, and - for no child.`)});if(w.length>15)throw Error('Keep it to 15 places (4 levels).');const nd=w.map(x=>none(x)?null:bn(x.toUpperCase()));if(nd.filter(Boolean).length>max)throw Error(`Keep it to ${max} nodes, so it fits on the board.`);nd.forEach((n,i)=>{if(!n||!i)return;const p=nd[(i-1)>>1];if(!p)throw Error(`${n.v} has no parent. Its parent place is empty.`);if(i%2)p.l=n;else p.r=n});return nd[0]}
 const BQ={label:'Write the binary tree level by level. Use - for an empty place.',help:'Example: A B C D E - F. The children of place i are at 2i + 1 and 2i + 2.',fmt:'a binary tree in level order with spaces, using - for an empty place, like "A B C D E - F". Values are single letters or numbers up to 2 digits. At most 15 places and 10 nodes. A node cannot come under an empty place'};
 /* graphs. "AB4 AC2": edge and weight */
-const PL={3:[[90,60],[400,60],[245,250]],4:[[80,56],[400,56],[80,266],[400,266]],5:[[70,70],[270,44],[70,262],[290,280],[446,160]],6:[[56,160],[190,46],[190,274],[340,46],[340,274],[474,160]]};
+const PL={3:[[90,60],[400,60],[245,250]],4:[[80,56],[400,56],[80,266],[400,266]],5:[[60,166],[200,50],[200,280],[350,50],[470,176]],6:[[270,44],[120,110],[420,110],[56,240],[215,284],[410,240]]};
 function gr(str,o={}){const tk=String(str).trim().toUpperCase().split(/[\s,;]+/).filter(Boolean),E=[],V=new Set;if(!tk.length)throw Error('Write at least one edge.');const w=o.w!==false;tk.forEach(t=>{const m=t.match(w?/^([A-H])([A-H])(\d{1,2})$/:/^([A-H])([A-H])$/);if(!m)throw Error(`"${esc(t)}" is not clear. Write an edge like ${w?'AB4':'AB'}.`);if(m[1]===m[2])throw Error('An edge joins two different vertices.');if(w&&!+m[3])throw Error('The weight should be 1 or more.');if(E.some(e=>e.u+e.v===m[1]+m[2]||!o.dir&&e.v+e.u===m[1]+m[2]))throw Error(`The edge ${m[1]}${m[2]} comes two times.`);E.push({u:m[1],v:m[2],w:+m[3]||1});V.add(m[1]);V.add(m[2])});const L=[...V].sort();if(L.length<3)throw Error('Use at least 3 vertices.');if(L.length>(o.max||6))throw Error(`Keep it to ${o.max||6} vertices.`);L.forEach((v,i)=>{if(v!==String.fromCharCode(65+i))throw Error(`Use the letters A to ${String.fromCharCode(64+L.length)}, without leaving any.`)});if(E.length>(o.maxE||10))throw Error(`Keep it to ${o.maxE||10} edges.`);
 const n=L.length,g=L.map(()=>L.map(()=>0)),ix=v=>v.charCodeAt(0)-65;E.forEach(e=>{g[ix(e.u)][ix(e.v)]=e.w;if(!o.dir)g[ix(e.v)][ix(e.u)]=e.w});if(o.conn!==false){const s=new Set([0]),q=[0];while(q.length){const x=q.pop();g.forEach((r,j)=>{if((g[x][j]||g[j][x])&&!s.has(j)){s.add(j);q.push(j)}})}if(s.size<n)throw Error('Every vertex should be reachable. This graph is in two pieces.')}return{L,E,g,n,dir:o.dir,ix}}
 const GW=(dir)=>({help:`Example: ${dir?'AB3 BC2 CA5':'AB4 AC2 BC1'}. Use the letters A, B, C in order.`,fmt:`a list of ${dir?'directed ':''}weighted edges with spaces, like "AB4 AC2 BC1 BD5". Each edge is two different letters and a weight from 1 to 20. Use letters A, B, C and so on without skipping. Use 4 to ${dir?4:6} vertices and at most 9 edges, and the graph must be connected`});
 function graphFig(G,o={}){const P=PL[G.n]||G.L.map((v,i)=>[270+200*Math.cos(-Math.PI/2+i*2*Math.PI/G.n),170+130*Math.sin(-Math.PI/2+i*2*Math.PI/G.n)]),R=27;let b='';const pair=(a,c)=>G.dir&&G.g[G.ix(c)][G.ix(a)];
-G.E.forEach(e=>{const[x1,y1]=P[G.ix(e.u)],[x2,y2]=P[G.ix(e.v)],c=(o.ec||{})[e.u+e.v]??(o.ec||{})[e.v+e.u]??(o.rest||''),d=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/d,uy=(y2-y1)/d,k=pair(e.u,e.v)?11:0,nx=-uy*k,ny=ux*k,A=[x1+ux*R+nx,y1+uy*R+ny],B=[x2-ux*(R+2)+nx,y2-uy*(R+2)+ny];b+=G.dir?ar(A[0],A[1],B[0],B[1],c):`<path class="ln ${c}" ${c==='dim'?'stroke-dasharray="6 8"':''} d="M${A[0]} ${A[1]}L${B[0]} ${B[1]}"/>`;if(o.w!==false){const t=k?.36:.42,px=A[0]+(B[0]-A[0])*t+nx*1.1,py=A[1]+(B[1]-A[1])*t+ny*1.1;b+=wl(px,py+9,e.w,c==='dim'?'dim':c||'blu',27)}});
+G.E.forEach(e=>{const[x1,y1]=P[G.ix(e.u)],[x2,y2]=P[G.ix(e.v)],c=(o.ec||{})[e.u+e.v]??(G.dir?undefined:(o.ec||{})[e.v+e.u])??(o.rest||''),d=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/d,uy=(y2-y1)/d,k=pair(e.u,e.v)?11:0,nx=-uy*k,ny=ux*k,A=[x1+ux*R+nx,y1+uy*R+ny],B=[x2-ux*(R+2)+nx,y2-uy*(R+2)+ny];b+=G.dir?ar(A[0],A[1],B[0],B[1],c):`<path class="ln ${c}" ${c==='dim'?'stroke-dasharray="6 8"':''} d="M${A[0]} ${A[1]}L${B[0]} ${B[1]}"/>`;if(o.w!==false){const t=k?.36:.42,px=A[0]+(B[0]-A[0])*t+nx*1.1,py=A[1]+(B[1]-A[1])*t+ny*1.1;b+=wl(px,py+9,e.w,c==='dim'?'dim':c||'blu',27)}});
 G.L.forEach((v,i)=>{const[x,y]=P[i],c=(o.nc||{})[v]||'';b+=rc(x,y,R,c)+tx(x,y+11,v,30,'b '+c);const t=(o.tag||{})[v];if(has(t))b+=tx(x,y<150?y-R-9:y+R+27,t,24,'b red')});
-return svg(540,340,`<g transform="translate(0 14)">${b}</g>`)}
+return svg(540,352,`<g transform="translate(0 14)">${b}</g>`)}
 /* a matrix drawn as a table. hl(i,j) gives a class */
 const mat=(H,M,hl=()=>'',cor='')=>`<table class="mx"><tr><th>${cor}</th>${H.map(h=>`<th>${h}</th>`).join('')}</tr>${M.map((r,i)=>`<tr><th>${H[i]}</th>${r.map((x,j)=>`<td class="${hl(i,j)}">${x}</td>`).join('')}</tr>`).join('')}</table>`;
 const INF='&#8734;';
@@ -377,8 +451,8 @@ function curve(p){let d=`M${p[0].x} ${p[0].y}`;for(let i=0;i<p.length-1;i++){con
 /* ================= See it: one picture that changes, very few words ================= */
 /* o: pos {id:[x,y]}, v {id:label}, e "AB AC", cls, ec, en (edge labels), tag, sub, seq [ids], back, over */
 function scene(o){const P=o.pos,H=o.h||400,R=o.R||34,D=.55;let b=o.back||'';const E=(o.e||'').split(' ').filter(Boolean);
-E.forEach((k,i)=>{const p=P[k[0]],q=P[k[1]];if(!p||!q)return;const d=Math.hypot(q[0]-p[0],q[1]-p[1]),ux=(q[0]-p[0])/d,uy=(q[1]-p[1])/d,c=(o.ec||{})[k]||'';b+=`<path class="ln ef ${c}" ${c==='dim'?'stroke-dasharray="7 9"':''} d="M${p[0]+ux*R} ${p[1]+uy*R}L${q[0]-ux*R} ${q[1]-uy*R}"/>`;const t=(o.en||{})[k];if(has(t))b+=wl((p[0]+q[0])/2+(q[0]<p[0]?-20:20),(p[1]+q[1])/2+8,t,'red ef',30)});
-const sq=o.seq||[];Object.keys(P).forEach(id=>{const[x,y]=P[id],c=(o.cls||{})[id]||'',t=has((o.v||{})[id])?o.v[id]:id[0],i=sq.indexOf(id);b+=`<g data-id="s${id}" data-x="${x}" data-y="${y}" ${o.pick?`data-pk="${t}"`:''}>${o.box?rr(x-R,y-R,2*R,2*R,c):rc(x,y,R,c)}${tx(x,y+13,t,37,'b '+c)}${i>=0?`<g class="pop" style="animation-delay:${.5+i*D}s">${rc(x,y,R,'g')}${tx(x,y+13,t,37,'b grn')}<circle cx="${x-R-7}" cy="${y-R+5}" r="16" fill="#c62823"/><text x="${x-R-7}" y="${y-R+13}" font-size="23" class="b" text-anchor="middle" style="fill:#fff">${i+1}</text></g>`:''}${has((o.tag||{})[id])?tx(x+(o.tx||0),y-R-12,o.tag[id],27,'b red ef'):''}${has((o.sub||{})[id])?`<g class="ef">${tx(x+R+10,y+14,o.sub[id],31,'b blu','start')}</g>`:''}</g>`});
+E.forEach((k,i)=>{const p=P[k[0]],q=P[k[1]];if(!p||!q)return;const d=Math.hypot(q[0]-p[0],q[1]-p[1]),ux=(q[0]-p[0])/d,uy=(q[1]-p[1])/d,c=(o.ec||{})[k]||'';b+=`<path class="ln ef ${c}" ${c==='dim'?'stroke-dasharray="7 9"':''} d="M${p[0]+ux*R} ${p[1]+uy*R}L${q[0]-ux*R} ${q[1]-uy*R}"/>`;const t=(o.en||{})[k];if(has(t))b+=wl((p[0]+q[0])/2+(o.eb?0:q[0]<p[0]?-20:20),(p[1]+q[1])/2+(o.eb?11:8),t,(o.eb?(c&&c!=='dim'?c:c||'blu'):'red')+' ef',o.eb?34:30)});
+const sq=o.seq||[];Object.keys(P).forEach(id=>{const[x,y]=P[id],c=(o.cls||{})[id]||'',t=has((o.v||{})[id])?o.v[id]:id[0],i=sq.indexOf(id);b+=`<g data-id="s${id}" data-x="${x}" data-y="${y}" ${o.pick?`data-pk="${t}"`:''}>${o.box?rr(x-R,y-R,2*R,2*R,c):rc(x,y,R,c)}${tx(x,y+13,t,37,'b '+c)}${i>=0?`<g class="pop" style="animation-delay:${.5+i*D}s">${rc(x,y,R,'g')}${tx(x,y+13,t,37,'b grn')}<circle cx="${x-R-7}" cy="${y-R+5}" r="16" fill="#c62823"/><text x="${x-R-7}" y="${y-R+13}" font-size="23" class="b" text-anchor="middle" style="fill:#fff">${i+1}</text></g>`:''}${has((o.tag||{})[id])?tx(x+(o.tx||0),o.eb&&y>250?y+R+32:y-R-12,o.tag[id],o.eb?33:27,'b red ef'):''}${has((o.sub||{})[id])?`<g class="ef">${tx(x+R+10,y+14,o.sub[id],31,'b blu','start')}</g>`:''}</g>`});
 return `<svg class="fg sv" viewBox="0 0 1000 ${H}" role="img" aria-label="Diagram">${b}${o.over||''}</svg>`+(sq.length?`<div class="outl mid"><em>${o.ol||'Output'}</em>${sq.map((id,i)=>`<span class="pop" style="animation-delay:${.5+i*D}s">${has((o.v||{})[id])?o.v[id]:id[0]}</span>`).join('')}</div>`:'')}
 const bands=(ys,H=92,w=1000)=>ys.map((y,i)=>`<g class="ef"><rect x="4" y="${y-H/2}" width="${w-8}" height="${H}" rx="14" fill="${['#fff3c4','#e3eefc','#def3e6','#fde4e2'][i%4]}" opacity=".75"/>${tx(22,y+11,'level '+i,28,'b dim','start')}</g>`).join('');
 const ring=(x,y,r=34)=>`<circle class="ef" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#14754a" stroke-width="4" stroke-dasharray="7 8"/>`;
@@ -402,100 +476,213 @@ R:['T(n) = T(n/2) + 1','T(n) = T(n/4) + 2','T(n) = T(n/8) + 3','After k steps: T
 two:{h:'Where does O(n) come from?',a:'Take n = 8',L:[['T(8) = 2 T(4) + 1','1 root: 1 step'],['T(8) = 4 T(2) + 2 + 1','2 nodes: 2 steps'],['T(8) = 8 T(1) + 4 + 2 + 1','4 nodes: 4 steps'],[`T(8) = 8 + 4 + 2 + 1 = ${red('15')}`,'15 = 2 × 8 - 1']],n0:'T(1) = 1. Each level has double the nodes, so it has double the steps.',
 R:['T(n) = 2 T(n/2) + 1','T(n) = 4 T(n/4) + 2 + 1','T(n) = 8 T(n/8) + 4 + 2 + 1','After k steps: 2<sup>k</sup> T(n/2<sup>k</sup>) + (2<sup>k</sup> - 1)'],e:['Stop when n/2<sup>k</sup> = 1, so 2<sup>k</sup> = n.',`T(n) = n × 1 + n - 1 = ${red('2n - 1')}. Drop 2 and -1.`],r:'O(n)',m:'Two sides do not make it slower than n, because each node is still visited only once.'}}[kind];
 return{n:'Derive',max:9,hint:s=>s<3?'next line':s===3?'now with n':s<7?'next line':s===7?'when do we stop?':s===8?'the answer':'',html:()=>`<div class="mth dv"><div><h2>${D.h}</h2><div class="p">${why}</div><span class="tag">1. ${D.a}</span><div class="dn0">${D.n0}</div>${D.L.map(([t,c],i)=>`<div class="dl" data-s="${i}"><b>${t}</b><span class="dc">${c}</span></div>`).join('')}</div><div class="side"><div data-s="4"><span class="tag">2. Now the same with n</span></div>${D.R.map((t,i)=>`<div class="dl" data-s="${i+4}"><b>${t}</b></div>`).join('')}<div class="p" data-s="8" style="margin-top:14px">${D.e[0]}</div><div data-s="9"><div class="p">${D.e[1]}</div><span class="big">Time = ${D.r}</span><div class="p">${D.m}</div></div></div></div>`}}
+const CW=640;
+/* ================= Unit 2, second edition: one line of code at a time ================= */
+/* boxes that show what every variable holds now. A changed one is yellow */
+const mkVb=()=>{let old={};return o=>{const h=`<div class="vb">${Object.keys(o).length?"<em>Values now</em>":""}${Object.entries(o).map(([k,v])=>`<span class="${String(old[k])!==String(v)?'ch':''}"><b>${k}</b> = ${v}</span>`).join('')}</div>`;old={...o};return h}};
+const calls=a=>{const w=a.slice(0,-1).map(t=>(t.match(/\(([A-Z])/)||[])[1]).filter(Boolean);return `<div class="vb cs"><em>Waiting</em>${w.length?w.map(t=>`<span>${t}</span>`).join(""):dim("no one")}</div>`};
+const Q20=o=>({rows:o.rows||4,...o});
+/* queue as it is in memory: places, front and rear */
+function qFig(L,front,rear,size,o={}){const w=62,x0=14;let b='';for(let i=0;i<size;i++){const v=L[i],gone=i<front;b+=rr(x0+i*w,50,w,58,gone?'d':v?(i===o.hot?'g':'b'):'')+(v?tx(x0+i*w+w/2,90,v,31,'b '+(gone?'dim':i===o.hot?'grn':'')):'')+tm(x0+i*w+w/2,130,i,18,'dim')}
+const cx=i=>x0+Math.min(i,size)*w+w/2;b+=tx(cx(front),20,'front',23,'b red')+ar(cx(front),25,cx(front),47,'red')+tx(cx(rear),182,'rear',23,'b blu')+ar(cx(rear),162,cx(rear),138,'blu');return svg(x0*2+(size+1)*w,190,b).replace('class="fg"','class="fg qf"')}
+/* one node of a general tree, opened */
+function nodeBox(n,o={}){const x=14;let b=rr(x,34,74,56,'b')+tx(x+37,73,n?n.v:'',31,'b blu')+rr(x+74,34,112,56,o.cc?'y':'')+tx(x+130,73,n?n.ch.length:'',29,'b')+tx(x+37,24,'data',19,'dim')+tx(x+130,24,'childCount',19,'dim');for(let i=0;i<3;i++){const c=n&&n.ch[i];b+=rr(x+186+i*92,34,92,56,i===o.slot?'g':'')+tx(x+232+i*92,73,c?c.v:'',31,'b '+(i===o.slot?'grn':''))+tm(x+232+i*92,24,`child[${i}]`,16,'dim')}return svg(490,98,b).replace('class="fg"','class="fg nb"')}
+/* dry run slide: whole code is on the board, the yellow line is running */
+const dry=(n,o)=>runSlide(n,{full:true,ctag:'C code. The yellow line is running now.',...o});
+const readF=f=>Math.max(3600,1500+62*String((f.say||'')+(f.calc||'')).replace(/<[^>]*>/g,'').length);
+/* Play: the student moves it. Back, Next, Play, Pause and speed */
+function stepper(o){return{n:'Play',max:0,hint:()=>'',play:true,html:()=>`<div class="rn pl nolog"><div class="lf"><div class="pb">${o.btns.map((b,i)=>`<button class="btn ${i?'':'main'}" data-pb="${i}">${b[0]}</button>`).join('')}</div><div class="q" id="pq">&nbsp;</div><div class="say" id="psay">&nbsp;</div><div class="calc" id="pcalc">&nbsp;</div><div class="fl2"><div class="fgx" id="pfig"></div></div><div class="pc"><button class="btn" data-c="b">Back</button><button class="btn main" data-c="n">Next step</button><button class="btn" data-c="p">Play</button><label>Speed <select id="psp"><option value="1.7">Slow</option><option value="1" selected>Normal</option><option value=".5">Fast</option></select></label><span id="pno"></span></div></div><div class="rt"><span class="tag">C code. The yellow line is running now.</span><div id="pcode"></div></div></div>`,
+mount(el){const st=o.init();let F=[],i=-1,T=null,on=false,q='';const fig=$('#pfig',el),B=c=>$(`[data-c="${c}"]`,el);
+const show=an=>{const x=i<0?{...F[0],fig:F[0].before??F[0].fig,hot:[],note:{},say:o.start||'Press Next step. Read, look at the tree, then press again.',calc:'',c:''}:F[i],old=an?spots(fig):null;fig.innerHTML=x.fig;if(old)glide(fig,old);$('#pcode',el).innerHTML=codePanel(o.code,x.fn,new Set,x.hot,x.note,true);const s=$('#psay',el);s.className='say '+(x.c||'');s.innerHTML=x.say||'&nbsp;';$('#pcalc',el).innerHTML=x.calc||'&nbsp;';$('#pq',el).innerHTML=q||'&nbsp;';B('b').disabled=i<0;B('n').disabled=i>=F.length-1;B('p').disabled=i>=F.length-1&&!on;B('p').textContent=on?'Pause':'Play';$('#pno',el).textContent=`Step ${i+1} of ${F.length}`};
+const stop=()=>{clearTimeout(T);on=false},tick=()=>{T=setTimeout(()=>{if(i>=F.length-1){stop();show();return}i++;show(true);tick()},i<0?300:readF(F[i])*+$('#psp',el).value)};
+const load=k=>{stop();const r=o.btns[k][1](st);F=r.F;q=r.q;i=-1;show()};load(0);
+el.onclick=e=>{const b=e.target.closest('[data-pb]'),c=e.target.closest('[data-c]');if(b)load(+b.dataset.pb);else if(c){const k=c.dataset.c;if(k==='p'){if(on)stop();else{on=true;tick()}show()}else{stop();i=Math.min(F.length-1,Math.max(-1,i+(k==='n'?1:-1)));show(true)}}};return()=>{clearTimeout(T);el.onclick=null}}}}
+/* ================= time from code: count on a small real tree, then n ================= */
+/* o: h, why, fig(row), code, fn, tag {substr:'a'}, cols, rows, tot, gen, then [text], big */
+function countSlide(o){const R=o.rows.length,mx=R+2+o.then.length;return{n:'Time: code',max:mx,hint:s=>s<R?`count for ${o.rows[s][0]}`:s===R?'add each column':s===R+1?'now for any tree':s<mx?'next step':'',html:s=>{const L=codeLines(o.code,o.fn),note={};L.forEach((l,i)=>{const m=Object.entries(o.tag).find(([k])=>l.includes(k));if(m)note[i]=`<u class="lt">${m[1]}</u>`});
+return `<div class="rn ct"><div class="lf"><h3>${o.h}</h3><div class="ci">${o.why}</div>${codePanel(o.code,o.fn,new Set,[],note,true)}<div class="fgx">${o.fig(s>0&&s<=R?s-1:-1)}</div></div><div class="rt"><table class="tb cnt"><tr>${o.cols.map((c,i)=>`<th>${i?`<u class="lt">${c[0]}</u> ${c.slice(2)}`:c}</th>`).join('')}</tr>${o.rows.map((r,i)=>`<tr data-s="${i+1}">${r.map((c,k)=>`<td class="${k?'':'b'}">${c}</td>`).join('')}</tr>`).join('')}<tr class="tt" data-s="${R+1}">${o.tot.map(c=>`<td class="b">${c}</td>`).join('')}</tr><tr class="gg" data-s="${R+2}">${o.gen.map(c=>`<td class="b red">${c}</td>`).join('')}</tr></table>${o.then.map((t,i)=>`<div class="cp ${i===o.then.length-1?'la':''}" data-s="${R+3+i}">${t}</div>`).join('')}</div></div>`}}}
+/* ================= derive: real tree first, then n ================= */
+function derive1(o){const D=o.down.length,U=o.up.length,mx=D+U+o.code.length;return{n:'Derive',max:mx,hint:s=>s<D-1?'next node':s===D-1?'where does it stop?':s<D+U?'put the values back':s<mx?'see it in the code':'',html:s=>`<div class="mth dv"><div><h2>${o.h}</h2><div class="p" data-s="0">${o.mean}</div><div class="fgx dvf">${o.fig(Math.min(s,D))}</div></div><div class="side">${o.down.map(([e,t],i)=>`<div class="dl2" data-s="${i+1}"><b>${e}</b><span>${t}</span></div>`).join('')}${o.up.map(([e,t],i)=>`<div class="dl2 up" data-s="${D+1+i}"><b>${e}</b><span>${t}</span></div>`).join('')}<div class="dcode">${o.code.map(([c,t],i)=>`<div data-s="${D+U+1+i}">${mono(c)}<span>${t}</span></div>`).join('')}</div></div></div>`}}
+function derive2(o){const mx=o.L.length+o.R.length-1;return{n:'Derive: n',max:mx,hint:s=>s<mx?'next line':'',html:()=>`<div class="mth dv"><div><h2>${o.h}</h2>${o.L.map(([e,t],i)=>`<div class="dl2" data-s="${i}"><b>${e}</b><span>${t}</span></div>`).join('')}</div><div class="side">${o.R.map((t,i)=>`<div class="${/class="big"/.test(t)?'':'p'}" data-s="${o.L.length+i}">${t}</div>`).join('')}</div></div>`}}
+const lineL=[['T(n) = T(n-1) + 1','1 step for this node, and n - 1 nodes are left.'],['T(n-1) = T(n-2) + 1','The same rule for n - 1 nodes.'],['T(n) = T(n-2) + 1 + 1 = T(n-2) + 2','Put the second line in the first line.'],['T(n) = T(n-3) + 3','One more time. Look at the pattern: 1 and 1, 2 and 2, 3 and 3.'],['T(n) = T(n-k) + k','So after k nodes, it looks like this.']];
+const lineR=[`We stop when only 1 node is left. So n - k = 1, and k = n - 1.`,`Put k = n - 1:<br><b>T(n) = T(1) + (n - 1)</b>`,`T(1) = 1. So <b>T(n) = 1 + n - 1 = ${red('n')}</b>`,`<span class="big">Time = O(n)</span>`,`Check it: 4 nodes took 4 steps. 100 nodes will take 100 steps.`];
+/* a picture of a small tree where finished nodes turn green */
+const doneFig=(str,order,bin)=>k=>{const m={};order.slice(0,k).forEach((v,i)=>m[v]=i===k-1?'r':'g');return bin?bFig(bParse(str),{key:n=>n.v,cls:m,gx:80}):gFig(gParse(str),{cls:m})};
+const allTimes=(rows)=>tableSlide('All times','Time and memory of each operation',['Work','Why','Time'],rows.map(r=>[r[0],r[1],red('<b>'+r[2]+'</b>')]));
+/* question with one parent on each line */
+const TQ=(t,x='')=>({...GQ,rows:5,label:'Write the tree. One parent on each line, then its children.'+x,help:'Example: A: B C, and on the next line B: D E'});
+const nl=s=>s.replace(/,\s*/g,'\n');
+const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const gfind=(t,v)=>{let r=null,p=null;walk(t,(n,d,q)=>{if(n.v===v){r=n;p=q}});return[r,p]},gall=t=>{const a=[];walk(t,n=>a.push(n));return a},freeL=t=>[...letters].find(c=>!gall(t).some(n=>n.v===c)),pickOf=a=>a[ri(0,a.length-1)];
+const gstr=t=>gall(t).filter(n=>n.ch.length).map(n=>`${n.v}: ${n.ch.map(c=>c.v).join(' ')}`).join(', ')||t.v+':';
+/* "tree lines + Find E" */
+function treeAnd(str,word){const L=String(str).split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean),i=L.findIndex(x=>new RegExp('^'+word+'\\b','i').test(x));if(i<0)throw Error(`Write the last line as "${word} E".`);const m=L[i].match(/([A-Za-z])\s*$/);if(!m||L[i].trim().toLowerCase()===word.toLowerCase())throw Error(`Write one letter after "${word}".`);L.splice(i,1);return[gParse(L.join('\n')),m[1].toUpperCase()]}
+const last=v=>String(v).trim().slice(-1).toUpperCase();
+/* one page: with n on the left, the formula on the right. Both give the same answer */
+function mathTwo(o){const{a=1,b=1,p=0,div=false}=o,bp=b**p,cs=div?(a<bp?0:a===bp?1:2):1,rl=o.L[0][0];
+const T=div?[['a / b<sup>p</sup> < 1','O(n<sup>p</sup>)'],['a / b<sup>p</sup> = 1','O(n<sup>p</sup> log n)'],['a / b<sup>p</sup> > 1','O(n<sup>log<sub>b</sub> a</sup>)']]:[['a < 1','O(n<sup>p</sup>)'],['a = 1','O(n<sup>p+1</sup>)'],['a > 1','O(n<sup>p</sup> × a<sup>n/b</sup>)']],nL=o.L.length;
+return{n:'Time: math',max:nL+4,hint:s=>s<nL-1?'next line':s===nL-1?'now by formula':s===nL?'find a, b and p':s===nL+1?'use the table':s===nL+2?'the answer':s===nL+3?'memory':'',html:()=>`<div class="mth dv"><div><h2>Way 1: ${o.h||'go on till no node is left'}</h2>${o.L.map(([e,t],i)=>`<div class="dl2" data-s="${i}"><b>${e}</b><span>${t}</span></div>`).join('')}</div><div class="side"><div data-s="${nL}"><h2>Way 2: master theorem</h2><div class="p">The formula is <b>T(n) = a T(${div?'n / b':'n - b'}) + n<sup>p</sup></b><br>Our line is <b>${rl}</b></div></div><div data-s="${nL+1}"><div class="eqn">${red('a = '+a)} &nbsp; ${blu('b = '+b)} &nbsp; ${grn('p = '+p)}</div><div class="ci">${p===0?'The last part is 1. We know 1 = n<sup>0</sup>. So p = 0.':p===1?'The last part is n. We know n = n<sup>1</sup>. So p = 1.':`The last part is n<sup>${p}</sup>. So p = ${p}.`}<br>${div?`Now find <b>a / b<sup>p</sup> = ${a} / ${b}<sup>${p}</sup> = ${a} / ${bp} = ${a/bp}</b>`:`Here n becomes n - b. So check only <b>a</b>. If n becomes n / b, then check <b>a / b<sup>p</sup></b>.`}</div></div><table class="tb mr" data-s="${nL+2}">${T.map(([q,r],i)=>`<tr class="${i===cs?'pick':''}"><td class="${i===cs?'b':''}">${q}</td><td class="${i===cs?'b':''}">${r}</td></tr>`).join('')}</table><div data-s="${nL+3}"><div class="p">${o.put}</div><span class="big">Time = ${o.ans}</span></div><div class="p" data-s="${nL+4}">${o.mem}</div></div></div>`}}
+
+const LA=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+
+/* ================= time from code, in the simplest way: count only the main work, one small box = 1 step ================= */
+/* o: ask, main (sentence), code, fn, line, rows [[name, steps, sentence]], fig(k), total, gen [text], big */
+function workSlide(o){const R=o.rows.length,mx=R+1+o.gen.length+1;return{n:'Time: code',max:mx,hint:s=>s<R?`count for ${o.rows[s][0]}`:s===R?'how many in all?':s<mx-1?'now for n':s<mx?'the answer':'',html:s=>{const L=codeLines(o.code,o.fn),i=L.findIndex(l=>l.includes(o.line));if(i<0)throw Error('no main line '+o.line);let k=0;
+return `<div class="rn ct wk"><div class="lf"><h3>${o.ask}</h3>${codePanel(o.code,o.fn,new Set,[i],{[i]:'main work'},true)}<div class="ci">${o.main}</div><div class="fgx">${o.fig(s>0&&s<=R?s-1:s>R?R:-1)}</div></div><div class="rt"><div class="wr hd"><b>${o.at||'At'}</b><span>What do we do?</span><em>Steps</em></div>${o.rows.map((r,j)=>`<div class="wr" data-s="${j+1}"><b>${r[0]}</b><span>${r[2]}</span><em>${r[1]?Array.from({length:r[1]},()=>{k++;return'<i></i>'}).join(''):'0'}</em></div>`).join('')}<div class="wt" data-s="${R+1}">${o.total}</div>${o.gen.map((t,j)=>`<div class="cp" data-s="${R+2+j}">${t}</div>`).join('')}<div class="cp la" data-s="${mx}">${o.big}</div></div></div>`}}}
+/* the general tree in C, used in topics 2 and 3 */
+const GN={decl:`#define MAX 3
+struct node {
+  char data;
+  int childCount;
+  struct node *child[MAX];
+};`,createNode:`struct node *createNode(char value) {
+  struct node *newNode = malloc(sizeof(struct node));
+  newNode->data = value;
+  newNode->childCount = 0;
+  return newNode;
+}`};
+const GJOIN=`void addChild(struct node *parent, struct node *child) {
+  parent->child[parent->childCount] = child;
+  parent->childCount = parent->childCount + 1;
+}`;
+const T6='A: B C D, B: E F',T5='A: B C, B: D E';
+const BN={decl:`struct node {
+  char data;
+  struct node *left, *right;
+};`,createNode:`struct node *createNode(char value) {
+  struct node *newNode = malloc(sizeof(struct node));
+  newNode->data = value;
+  newNode->left = NULL;
+  newNode->right = NULL;
+  return newNode;
+}`};
+const B6='A B C D E F',BTQ=(v,rows)=>({...BQ,value:v,help:'Write level by level, from left to right. Use - for an empty place. Example: A B C D E - F'});
+const binPic=(str,o={})=>bFig(tree15(str),{key:n=>n.i,...o}),tree15=s=>{const t=bParse(s,15,/^[A-Za-z]$/),f=(n,i)=>{if(n){n.i=i;f(n.l,2*i+1);f(n.r,2*i+2)}};f(t,0);return t};
+/* boxes with place numbers. c: class by place, up: text above by place */
+const places=(w,c={},up={},z=62)=>{let b='';w.forEach((v,i)=>{b+=rr(14+i*z,34,z,58,c[i]||'')+tx(14+i*z+z/2,75,v==='-'?'':v,31,'b '+(c[i]&&c[i]!=='y'?c[i]:''))+tm(14+i*z+z/2,116,i,18,'dim')+(has(up[i])?tx(14+i*z+z/2,24,up[i],23,'b red'):'')});return svg(28+w.length*z,126,b).replace('class="fg"','class="fg qf"')};
+/* helpers for topics 6 to 14 */
+const inn=s=>{const m=s.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"[^>]*>([\s\S]*)<\/svg>/);return[+m[1],+m[2],m[3]]};
+/* two pictures in one, side by side */
+const side2=(a,b,ta,tb)=>{const[w1,h1,i1]=inn(a),[w2,h2,i2]=inn(b);return svg(w1+w2+50,Math.max(h1,h2)+40,tx(20,28,ta,24,'b dim','start')+`<g transform="translate(0 40)">${i1}</g>`+ln(w1+20,20,w1+20,Math.max(h1,h2)+20,'dim')+tx(w1+50,28,tb,24,'b dim','start')+`<g transform="translate(${w1+40} 40)">${i2}</g>`)};
+/* small table under the picture: [{h,v:[..],c:{i:cls}}] */
+const tabFig=(rows,o={})=>{const z=o.z||62,x=o.x||104,H=48;let b='';rows.forEach((r,j)=>{b+=tx(x-12,j*H+42,r.h,23,'b dim','end');r.v.forEach((v,i)=>{const c=(r.c||{})[i]||'';b+=rr(x+i*z,8+j*H,z,H-4,c)+tx(x+i*z+z/2,j*H+40,v,27,'b '+(c&&c!=='y'?c==='d'?'dim':c:''))})});return svg(x+rows[0].v.length*z+14,rows.length*H+14,b).replace('class="fg"','class="fg tw"')};
+/* many binary trees in one picture. sub, tag, cls, side by node id */
+const forest=(ts,o={})=>{let off=0;const N=[],E=[];ts.forEach(t=>{const P=bLay(t);P.forEach(({n,x,y})=>N.push({id:n.id,v:n.v,x:x+off,y,cls:(o.cls||{})[n.id]||'',tag:(o.tag||{})[n.id],sub:(o.sub||{})[n.id]}));bwalk(t,n=>['l','r'].forEach(s=>n[s]&&E.push({a:n.id,b:n[s].id,cls:(o.ec||{})[n[s].id]||'',w:o.w?o.w(n,s):undefined})));off+=P.length+.35});return N.length?treeFig(N,E,{gx:62,y0:58,sz:26,...o}):svg(400,120,tx(200,70,'empty',28,'dim'))};
+/* graph + "Start A" */
+const gAnd=(str,word,o)=>{const m=String(str).match(new RegExp('^([\\s\\S]*?)[,;\\s]*\\b'+word+'\\s+([A-Za-z])\\s*$','i'));if(!m)throw Error(`Write the edges, a comma, and then "${word} A".`);const G=gr(m[1],o),v=m[2].toUpperCase();if(!G.L.includes(v))throw Error(`${v} is not in this graph.`);return[G,v]};
+const nbr=(G,v)=>G.L.filter((x,j)=>G.g[G.ix(v)][j]);
+const cMat=G=>`{\n${G.g.map(r=>'  {'+r.join(', ')+'}').join(',\n')}\n}`;
+const roundsL=(w,p)=>[[`T(n) = T(n-1) + ${w}`,`1 round is done. It took ${w} steps. n - 1 rounds are left.`],[`T(n) = T(n-2) + 2${w}`,'2 rounds are done.'],[`T(n) = T(n-3) + 3${w}`,'3 rounds are done.'],[`T(n) = n × ${w}`,`Go on till all n rounds are done. Each round takes ${w} steps.`],[`T(n) = n<sup>${p}</sup>`,p===2?'n × n = n<sup>2</sup>':'n × n<sup>2</sup> = n<sup>3</sup>']];
+/* helpers for spanning trees and shortest paths */
+const rowv=h=>h.replace('class="vb"','class="vb cs rv"');
+const GW5='AB2 AC3 BC1 BD4 CD5 CE7 DE6',GW4='AB2 AC3 BC1 BD4 CD5',W5={AB:2,AC:3,BC:1,BD:4,CD:5,CE:7,DE:6},SP5={A:[120,205],B:[350,70],C:[350,340],D:[640,70],E:[860,215]},SE5='AB AC BC BD CD CE DE';
+const ek=(G,e)=>e.u+e.v,wOf=(G,a,b)=>G.g[G.ix(a)][G.ix(b)];
+/* derive: k rounds, every round takes p steps */
+const roundDer=o=>{const n=o.names.length,p=o.per;return derive1({h:o.h,mean:o.mean,fig:o.fig,down:o.names.map((v,i)=>{const k=n-i;return k>1?[`T(${k}) = T(${k-1}) + ${p}`,`${v} is done: ${p} steps. Then ${k-1} ${k===2?'round is':'rounds are'} left.`]:[`T(1) = ${p}`,`${v} is done: ${p} steps. No round is left. So stop.`]}),up:Array.from({length:n-1},(_,i)=>[`T(${i+2}) = ${p*(i+1)} + ${p} = ${p*(i+2)}`,i===0?'Now put the values back, from the bottom.':i===n-2?o.end:'']),code:o.code})};
+const PUT1='Our a is 1. So use the middle row.<br>Put p = 1. n<sup>1+1</sup> = n<sup>2</sup>.';
+const gNew=(n,m,dir)=>rndGraph(n,m,true,dir);
+const GWQ=(v,label)=>({label:label||'Write each edge with its weight.',value:v,help:'Example: AB4 AC2 BC1. AB4 means: edge from A to B, weight 4.',fmt:'a connected undirected weighted graph as edges with spaces, like "AB2 AC3 BC1 BD4". Use letters A, B, C and so on without skipping. 4 to 6 vertices, at most 8 edges, weights from 1 to 20'});
+const SWQ=v=>({...GWQ(v,'Write each edge with its weight. Then write where to start.'),help:'Example: AB4 AC2 BC1, Start A. AB4 means: edge from A to B, weight 4.',fmt:'a connected undirected weighted graph, then a comma and "Start" with one letter, like "AB2 AC3 BC1 BD4, Start A". Use letters A, B, C and so on without skipping. 4 to 6 vertices, at most 9 edges, weights from 1 to 20'});
 /* ================= 1. general trees ================= */
 {const C={decl:`#define MAX 20
-char data[MAX] = "ABCDEFG";
+char name[MAX] = "ABCDEFG";
 int parent[MAX] = {-1, 0, 0, 0, 1, 1, 3};
-int n = 7;`,degree:`int degree(int i) {
-  int j, d = 0;
-  for (j = 0; j < n; j++)
-    if (parent[j] == i)
-      d++;
-  return d;
-}`,level:`int level(int i) {
-  int l = 0;
-  while (parent[i] != -1) {
-    i = parent[i];
-    l++;
+int total = 7;`,findDegree:`int findDegree(int node) {
+  int place, degree = 0;
+  for (place = 0; place < total; place++)
+    if (parent[place] == node)
+      degree = degree + 1;
+  return degree;
+}`,findLevel:`int findLevel(int node) {
+  int level = 0;
+  while (parent[node] != -1) {
+    node = parent[node];
+    level = level + 1;
   }
-  return l;
-}`,height:`int height() {
-  int i, h = 0;
-  for (i = 0; i < n; i++)
-    if (level(i) > h)
-      h = level(i);
-  return h;
+  return level;
 }`};
-const make=str=>{const t=gParse(str),O=t.ord,par={},by={};walk(t,(n,d,p)=>{by[n.v]=n;par[n.v]=p?p.v:null});const P=O.map(v=>par[v]?O.indexOf(par[v]):-1);let cls={},ec={},mark={};
-const F=rec(C,['Node','Parent','Degree','Level','Leaf?'],()=>gFig(t,{cls,ec})+cap('parent array: place of the parent',arrFig(P,{z:62,cls:mark})));let md=0,ml=0;const lf=[];
-O.forEach((v,i)=>{const k=by[v].ch,p=[];let q=v;while(par[q]){p.push(q);q=par[q]}cls={[v]:'b'};ec={};mark={};k.forEach(c=>{cls[c.v]='g';ec[v+c.v]='grn';mark[O.indexOf(c.v)]='g'});
-F.f('degree',['for','if (parent[j]',...(k.length?['d++']:[]),'return d'],{'if (parent[j]':k.length?`j = ${k.map(c=>O.indexOf(c.v)).join(', ')}`:'never true','return d':k.length},k.length?`${v} has ${k.length} ${k.length>1?'children':'child'}: ${k.map(c=>c.v).join(', ')}. So its degree is ${k.length}.`:`${v} has no child. Its degree is 0, so it is a leaf.`,`Count the places where parent = ${i}`,k.length?'grn':'');
-cls={[v]:'b'};ec={};mark={[i]:'r'};let z=v;p.forEach(x=>{ec[par[x]+x]='red';if(par[x])cls[par[x]]='r'});cls[v]='b';
-F.f('level',['while',...(p.length?['i = parent[i]','l++']:[]),'return l'],{while:p.length?`${p.length} time${p.length>1?'s':''}`:'false at once','return l':p.length},p.length?`Go up from ${v} to the root: ${[v,...p.map(x=>par[x])].join(' &#8594; ')}.`:`${v} is the root, so its level is 0.`,p.length?`${p.length} edge${p.length>1?'s':''}, so level = ${p.length}`:'parent = -1 means there is no parent','red');
-F.row(`<b>${v}</b>`,par[v]||'none',k.length,p.length,k.length?'no':'yes');md=Math.max(md,k.length);ml=Math.max(ml,p.length);if(!k.length)lf.push(v)});
-cls={};lf.forEach(v=>cls[v]='g');ec={};mark={};F.f('height',['for','if (level(i)','h = level(i)','return h'],{'return h':ml},`The largest level is ${ml}, so the height is ${ml}.`,`The largest degree is ${md}, so degree of the tree = ${md}. Leaves: ${lf.join(', ')}`,'blu');F.q=()=>'';return F};
-const T=()=>gParse(GEX),pic=(c,e={},tag)=>gFig(T(),{cls:c,ec:e,tag});
-const col=s=>s<1?svg(560,120,[...'ABCDE'].map((v,i)=>rr(14+i*110,30,66,60)+tx(47+i*110,72,v,32,'b')+(i?ar(14+i*110-42,60,14+i*110-4,60):'')).join('')):pic(s===1?{A:'r',B:'b',C:'b',D:'b'}:{A:'r'},s===1?{AB:'red',AC:'red',AD:'red'}:{});
+const info=str=>{const t=typeof str==='string'?gParse(str):str,O=t.ord,par={},by={};walk(t,(n,d,p)=>{by[n.v]=n;par[n.v]=p?p.v:null});return{t,O,par,by,P:O.map(v=>par[v]?O.indexOf(par[v]):-1)}};
+/* two rows: name and parent */
+const two=(O,P,c={},h=-1)=>{const z=58,x=96;let b=tx(84,44,'name',24,'b dim','end')+tx(84,102,'parent',24,'b dim','end');O.forEach((v,i)=>{b+=rr(x+i*z,8,z,52,h===i?'b':'')+tx(x+i*z+z/2,46,v,30,'b '+(h===i?'blu':''))+rr(x+i*z,60,z,56,c[i]||'')+tx(x+i*z+z/2,100,P[i]??'',30,'b '+(c[i]&&c[i]!=='y'?c[i]:''))+tm(x+i*z+z/2,140,i,18,'dim')});return svg(x+O.length*z+14,150,b).replace('class="fg"','class="fg two"')};
+const mkDeg=str=>{const[tr,v]=askNode(str),{t,O,par,by,P}=info(tr),x=O.indexOf(v);let cls={[v]:'b'},ec={},c={},h=-1,vars={},tag={[v]:'node'};const vb=mkVb();const F=rec(C,null,()=>gFig(t,{cls,ec,tag,y0:58,side:Object.fromEntries(O.map((n,i)=>[n,i]))})+two(O,P,c,h)+vb(vars));F.cols=null;let deg=0;
+vars={node:`${x} (${v})`,degree:0};F.f('findDegree','int place',{'int place':'degree = 0'},`We want the degree of ${v}. ${v} is at place ${x}. So node = ${x}.`,`Degree means number of children. Start from 0.`,'');
+O.forEach((q,i)=>{const y=P[i]===x;c={[i]:y?'g':'y'};h=i;if(y){deg++;cls[q]='g';ec[v+q]='grn'}vars={node:`${x} (${v})`,place:i,degree:deg};F.f('findDegree',['if (parent',...(y?['degree = degree + 1']:[])],{'if (parent':`${P[i]} == ${x} ? ${y?'yes':'no'}`,...(y?{'degree = degree + 1':deg}:{})},y?`Parent of ${q} is ${x}. Place ${x} is ${v}. So ${q} is a child of ${v}.`:P[i]<0?`Parent of ${q} is -1. So ${q} is the root. It is not a child of ${v}.`:`Parent of ${q} is ${P[i]}. Place ${P[i]} is ${O[P[i]]}. So ${q} is not a child of ${v}.`,y?`degree becomes ${deg}`:`degree stays ${deg}`,y?'grn':'')});
+c={};h=-1;F.f('findDegree','return degree',{'return degree':deg},`All ${O.length} places are checked. Degree of ${v} = ${deg}.`,deg?`Children of ${v}: ${by[v].ch.map(k=>k.v).join(', ')}`:`${v} has no child. So ${v} is a leaf.`,'red');return F};
+const mkLev=str=>{const[tr,v]=askNode(str),{t,O,par,P}=info(tr);let cls={},ec={},c={},h=O.indexOf(v),vars={},cur=v,l=0;const vb=mkVb();const F=rec(C,null,()=>gFig(t,{cls,ec,tag:{[cur]:'node'},y0:58,side:Object.fromEntries(O.map((n,i)=>[n,i]))})+two(O,P,c,h)+vb(vars));F.cols=null;const set=()=>{vars={node:`${O.indexOf(cur)} (${cur})`,level:l}};
+cls={[cur]:'b'};set();F.f('findLevel','int level',{'int level':0},`We want the level of ${v}. Start at ${v} and go up to the root.`,'Every move up adds 1 to the level.','');
+while(par[cur]){const i=O.indexOf(cur);c={[i]:'y'};h=i;F.f('findLevel','while',{while:`${P[i]} is not -1, go in`},`Parent of ${cur} is ${P[i]}. Place ${P[i]} is ${par[cur]}. So ${cur} is not the root.`,'','');const from=cur;cur=par[cur];l++;cls={...cls,[from]:'g',[cur]:'b'};ec={...ec,[cur+from]:'red'};c={};h=O.indexOf(cur);set();F.f('findLevel',['node = parent','level = level + 1'],{'node = parent':`${P[i]} (${cur})`,'level = level + 1':l},`Move up from ${from} to ${cur}.`,`1 more edge. So level = ${l}`,'red')}
+const i=O.indexOf(cur);c={[i]:'r'};F.f('findLevel','while',{while:'-1. So stop'},`Parent of ${cur} is -1. So ${cur} is the root. The loop stops.`,'','');F.f('findLevel','return level',{'return level':l},`Level of ${v} = ${l}.`,l?`We moved up ${l} time${l>1?'s':''} to reach the root.`:'The root is always at level 0.','grn');return F};
+function askNode(str){return treeAnd(str,'Node')}
+const NQ=v=>({...TQ('',' Write the node on the last line.'),value:`${GEX}, Node ${v}`,rows:6,fmt:'a general tree and one node, one part on each line. First the tree lines like "A: B C D", then a last line "Node B". The first line is the root. At most 9 nodes, at most 3 children for a node'});
+const T=()=>gParse(GEX),pic=(c,e={},o={})=>gFig(T(),{cls:c,ec:e,...o}),num={A:0,B:1,C:2,D:3,E:4,F:5,G:6},PP=[-1,0,0,0,1,1,3];
+const LS=[...'ABCDE'].map((v,i)=>rr(14+i*110,30,66,60)+tx(47+i*110,72,v,32,'b')+(i?ar(14+i*110-42,60,14+i*110-4,60):'')).join('');
 const SP={A:[500,56],B:[270,196],C:[500,196],D:[730,196],E:[170,336],F:[370,336],G:[730,336]},SE='AB AC AD BE BF DG',X=o=>scene({pos:SP,e:SE,...o});
 const SEE=seeSlide([
-['Unit 1: a straight line','In Unit 1, every item was joined only to the next one.',()=>scene({pos:Object.fromEntries([...'ABCDEFG'].map((v,i)=>[v,[110+i*130,190]])),e:'AB BC CD DE EF FG',box:true})],
-['One item, many items below it','When one item is joined to many items below it, the line becomes a tree.',()=>X({})],
-['Root',`The tree starts at the ${red('root')}. There is no node above it.`,()=>X({cls:{A:'r'}})],
-['Parent and child',`A is the ${blu('parent')}. B, C and D are its ${grn('children')}.`,()=>X({cls:{A:'b',B:'g',C:'g',D:'g'},ec:{AB:'grn',AC:'grn',AD:'grn'}})],
-['Every node can have its own children','B is a child of A, and it is also the parent of E and F.',()=>X({cls:{B:'b',E:'g',F:'g'},ec:{AB:'blu',BE:'grn',BF:'grn'}})],
-['Leaf',`A ${grn('leaf')} has no child: C, E, F and G.`,()=>X({cls:{C:'g',E:'g',F:'g',G:'g'}})],
-['Degree','Degree = number of children. A has 3, B has 2, D has 1, and a leaf has 0.',()=>X({sub:{A:3,B:2,C:0,D:1,E:0,F:0,G:0}})],
+['Before: a straight line','Every item has only one next item.',()=>scene({pos:Object.fromEntries([...'ABCDEFG'].map((v,i)=>[v,[110+i*130,190]])),e:'AB BC CD DE EF FG',box:true})],
+['Now: one item, many items below it','A has B, C and D below it. The line opens into branches. This is a tree.',()=>X({})],
+['Root',`${red('A')} is at the top. No node is above it. So A is the root.`,()=>X({cls:{A:'r'}})],
+['Parent and child',`A is just above B, C and D. So A is the ${blu('parent')}. B, C and D are its ${grn('children')}.`,()=>X({cls:{A:'b',B:'g',C:'g',D:'g'},ec:{AB:'grn',AC:'grn',AD:'grn'}})],
+['A child can also be a parent','B is a child of A. But E and F are below B. So B is also a parent.',()=>X({cls:{B:'b',E:'g',F:'g'},ec:{AB:'blu',BE:'grn',BF:'grn'}})],
+['Leaf',`C, E, F and G have nothing below them. They are the ${grn('leaves')}.`,()=>X({cls:{C:'g',E:'g',F:'g',G:'g'}})],
+['Degree','Degree is the number of children. See the blue number beside each node.',()=>X({sub:{A:3,B:2,C:0,D:1,E:0,F:0,G:0}})],
 ['Level','The root is at level 0. Each step down adds 1.',()=>X({back:bands([56,196,336])})],
-['Height',`The longest way down from the root has 2 edges. So ${red('height = 2')}.`,()=>X({cls:{A:'r',B:'r',E:'r'},ec:{AB:'red',BE:'red'},en:{AB:1,BE:2}})],
-['Edges = n - 1',`Every node except the root has one edge above it. So 7 nodes have ${red('6 edges')}.`,()=>X({cls:{A:'r'},en:{AB:1,AC:2,AD:3,BE:4,BF:5,DG:6}})],
-['This is not a tree',`If we join C and F, then F has two parents and a ${red('closed path')} is made.`,()=>X({e:SE+' CF',ec:{CF:'red',AB:'red',AC:'red',BF:'red'},cls:{F:'r'}})]],
-{q:'Click the node that has only one child.',fig:()=>X({pick:true}),opt:['A','B','D'],a:'D',why:'D has only one child, G.',hint:'Not this one. Count the lines going down.'});
+['Height',`Go down from A by the longest way. We cross 2 edges. So ${red('height = 2')}.`,()=>X({cls:{A:'r',B:'r',E:'r'},ec:{AB:'red',BE:'red'},en:{AB:1,BE:2}})],
+['Number of edges',`Every node has one edge above it. Only the root has no edge above it. So 7 nodes have ${red('6 edges')}.`,()=>X({cls:{A:'r'},en:{AB:1,AC:2,AD:3,BE:4,BF:5,DG:6}})],
+['This is not a tree',`Join C and F. Now F has ${red('two parents')}. There are two ways from A to F. So it is not a tree.`,()=>X({e:SE+' CF',ec:{CF:'red',AB:'red',AC:'red',BF:'red'},cls:{F:'r'}})]],
+{q:'Click the node that has only one child.',fig:()=>X({pick:true}),opt:['A','B','D'],a:'D',why:'Only one line goes down from D, to G.',hint:'Not this one. Count the lines going down.'});
 add({id:'gen-tree',g:G1,t:'General trees',slides:[
-SEE,
 talk('Idea','From a line to a tree',[
-`In an array, stack, queue or linked list, every item is joined only to the next one. This is ${blu('linear')} data.`,
-`But sometimes one item is joined to ${red('many')} items below it, like folders inside a folder. A line cannot show this.`,
-`A ${red('tree')} can. It has one top node called the root, and every other node is joined below exactly one node.`,
-`In a ${blu('general tree')}, a node can have ${blu('any number of children')}: 0, 1, 2, 3 or more.`,
-`From the root, there is ${grn('only one path')} to any node. So a tree never has a closed path.`],s=>s<3?col(s):pic(s===4?{A:'g',B:'g',F:'g'}:{A:'r'},s===4?{AB:'grn',BF:'grn'}:{}),{hints:['one item, many below','definition','general tree','only one path']}),
+`Look at an array or a linked list. Every item has only ${blu('one next item')}. So the data is like a straight line. We call it linear data.`,
+`But what if one item has many items below it? A straight line cannot show this. We need branches.`,
+`A ${red('tree')} has branches. It starts from one node at the top. This node is called the ${red('root')}. All other nodes are below it, level by level.`,
+`Every node has only one node just above it. So there is ${grn('only one way')} to reach any node from the root.`,
+`In a ${blu('general tree')}, a node can have any number of children. Here A has 3 children and D has 1.`],s=>s<1?svg(560,120,LS):pic(s===1?{A:'r',B:'b',C:'b',D:'b'}:s===2?{A:'r'}:s===3?{A:'g',B:'g',F:'g'}:{A:'b',B:'b',C:'b',D:'b'},s===1?{AB:'red',AC:'red',AD:'red'}:s===3?{AB:'grn',BF:'grn'}:{},s===4?{side:{A:3,B:2,C:0,D:1}}:{}),{hints:['why a line is not enough','the tree','only one way','general tree']}),
 talk('Words','Names of the parts of a tree',[
-`A is the ${red('root')}. It is the only node with no parent.`,
-`A line that joins two nodes is an ${blu('edge')}. A tree of n nodes has ${red('n - 1 edges')}, because every node except the root has one edge to its parent.`,
-`A is the ${blu('parent')} of B, and B is a ${grn('child')} of A.`,
-`B, C and D have the same parent, so they are ${grn('siblings')}.`,
-`${red('Degree')} of a node = number of its children. B has degree 2. The largest degree, 3, is the degree of the tree.`,
-`A node of degree 0 is a ${grn('leaf')}: C, E, F and G. The other nodes are internal nodes.`],s=>pic([{A:'r'},{},{A:'b',B:'g'},{B:'g',C:'g',D:'g'},{B:'r',E:'g',F:'g'},{C:'g',E:'g',F:'g',G:'g'}][s],s===1?{AB:'red',AC:'red',AD:'red',BE:'red',BF:'red',DG:'red'}:s===2?{AB:'blu'}:s===4?{BE:'red',BF:'red'}:{}),{hints:['edge','parent and child','siblings','degree','leaf']}),
+`${red('Root')} is the top node. It has no parent. Here A is the root.`,
+`${blu('Edge')} is the line between two nodes. 7 nodes have 6 edges. Every node has one edge above it. Only the root does not.`,
+`${blu('Parent')} and ${grn('child')}: A is just above B. So A is the parent and B is its child.`,
+`${grn('Siblings')} have the same parent. B, C and D are siblings.`,
+`${red('Degree')} means number of children. B has 2 children. So the degree of B is 2.`,
+`${grn('Leaf')} is a node with no child. Here C, E, F and G are leaves.`],s=>pic([{A:'r'},{},{A:'b',B:'g'},{B:'g',C:'g',D:'g'},{B:'r',E:'g',F:'g'},{C:'g',E:'g',F:'g',G:'g'}][s],s===1?{AB:'red',AC:'red',AD:'red',BE:'red',BF:'red',DG:'red'}:s===2?{AB:'blu'}:s===4?{BE:'red',BF:'red'}:{}),{hints:['edge','parent and child','siblings','degree','leaf']}),
 talk('Level','Level, depth and height',[
-`The root is at ${red('level 0')}. Its children are at level 1, and their children are at level 2.`,
-`${blu('Depth')} of a node = number of edges from the root to it. F has depth 2, the same as its level.`,
-`${grn('Height')} of a node = number of edges on the longest way down to a leaf. B has height 1. A leaf has height 0.`,
-`${red('Height of the tree')} = height of the root. Here it is 2.`,
-`Some books start from level 1. Then this height is 3. So first write in the exam: root is at level 0.`,
-`B with all nodes below it is a ${blu('subtree')}. If we remove the root, separate trees are left. This is a ${red('forest')}.`],s=>s===5?gFig(T(),{cls:{B:'b',E:'b',F:'b'},ec:{AB:'dim',AC:'dim',AD:'dim',BE:'blu',BF:'blu'}}):svg(470,250,'').replace('</svg>','')&&gFig(T(),{cls:[{A:'r',B:'b',C:'b',D:'b',E:'g',F:'g',G:'g'},{F:'b'},{B:'g'},{A:'r'},{A:'r'}][s],ec:[{},{AB:'blu',BF:'blu'},{BE:'grn'},{AB:'red',BE:'red'},{AB:'red',BE:'red'}][s],sub:s===0?{}:undefined,tag:s===0?{A:'level 0',B:'1',C:'',D:'1',E:'2',F:'2',G:'2'}:s===1?{F:'2'}:s===2?{B:'1'}:{A:s===4?'2, or 3':'2'}}),{hints:['depth','height of a node','height of the tree','be careful','subtree and forest']}),
-runSlide('Dry run',{code:C,make,title:'Dry run. Find degree, level and height:',start:'The array stores the place number of each parent.',ask:{...GQ,value:GEX}}),
-tableSlide('Store it','How do we store a general tree in C?',['Way','What a node keeps','Good','Problem'],[
-['Parent array','only the place of its parent','very simple, less memory','to find the children, we must check the full array'],
-['Array of child pointers','data and child[MAX]','we reach any child directly','unused pointers waste memory, and MAX is fixed'],
-['First child, next sibling','data and only two pointers','any number of children, no waste','the last child is reached after its brothers']],{end:`The third way changes a general tree into a ${red('binary tree')}. We will do that in topic 6.`}),
-playAlgo({code:C,make,value:GEX,rnd:rndTree,ms:1500}),
-timeSum({code:C,fn:'level',marks:{'int l = 0':'1',while:'h + 1',"i = parent":'h','l++':'h','return l':'1'},sum:['h = number of edges up to the root. The loop runs h times, and one last check stops it.','Add all lines: 1 + (h + 1) + h + h + 1 = 3h + 3','If h = 1000, then 3h + 3 = 3003. The + 3 does not matter, and it grows only when h grows.','Keep the biggest part, drop 3 and + 3: O(h)'],rows:[['Level, worst case','In a straight line tree, h = n - 1.','O(n)'],['Degree, one node','We check the parent of all n nodes.','O(n)'],['Space','The parent array has n places.','O(n)'],['Extra space','Only the variables i and l.','O(1)']]}),
-deriveSlide('line','Worst tree: one straight line. To find the level of the last node, we go up node by node.'),
-mathGen({one:`Take the worst tree: a straight line, where every node has one child. Moving up one edge is constant work.`,many:`After moving up 1 node, n-1 nodes are left above it.`,mean:`So finding a level takes O(n) in a straight tree. If the height h is small, it takes only O(h).`,space:`The parent array needs n places, so space is O(n).`}),
+`${red('Level')} tells how far a node is from the root. The root is at level 0. Its children are at level 1.`,
+`${blu('Depth')} of a node is the number of edges above it. F has 2 edges above it. So its depth is 2. It is the same as its level.`,
+`${grn('Height')} of a node is the number of edges below it on the longest way down. Below B there is only 1 edge. So the height of B is 1.`,
+`${red('Height of the tree')} is the height of the root. The longest way is A to B to E. It has 2 edges. So the height is 2.`,
+`Some books start from level 1. So in the exam, first write this line: root is at level 0.`,
+`${blu('Subtree')} is a node with everything below it. B with E and F is a subtree.`],s=>pic([{A:'r',B:'b',C:'b',D:'b',E:'g',F:'g',G:'g'},{F:'b'},{B:'g'},{A:'r'},{A:'r'},{B:'b',E:'b',F:'b'}][s],[{},{AB:'blu',BF:'blu'},{BE:'grn'},{AB:'red',BE:'red'},{AB:'red',BE:'red'},{AB:'dim',AC:'dim',AD:'dim',BE:'blu',BF:'blu'}][s],{side:[{A:'level 0',D:'level 1',G:'level 2'},{F:'depth 2'},{B:1},{A:'height 2'},{A:'2 or 3'},{}][s],minw:360}),{hints:['depth','height of a node','height of the tree','be careful','subtree']}),
+SEE,
+talk('Store it','How do we keep this tree in C?',[
+`C cannot store a picture. It can store numbers. So give every node a ${blu('place number')}. A is 0. B is 1. C is 2.`,
+`Now we must store who is below whom. Every node has ${red('only one parent')}. So for each node we write one number. It is the place of its parent.`,
+`B, C and D are below A. A is at place 0. So write ${red('0')} for B, C and D.`,
+`E and F are below B. B is at place 1. So write ${red('1')} for them. G is below D. So write ${red('3')} for G.`,
+`A has no parent. So write ${red('-1')} for A. There is no place -1. So -1 tells us that this is the root.`,
+`This is called the ${blu('parent array')}. Now the full tree is inside two small arrays.`],s=>pic(s===2?{A:'b',B:'r',C:'r',D:'r'}:s===3?{B:'b',D:'b',E:'r',F:'r',G:'r'}:s===4?{A:'r'}:{},s===2?{AB:'red',AC:'red',AD:'red'}:s===3?{BE:'red',BF:'red',DG:'red'}:{},{side:num})+two([...'ABCDEFG'],PP.map((p,i)=>s<2?'':s===2?(p===0?0:''):s===3?(p>=0?p:''):p),s===2?{1:'r',2:'r',3:'r'}:s===3?{4:'r',5:'r',6:'r'}:s===4?{0:'r'}:{}),{hints:['only one parent','children of A','next level','the root','parent array']}),
+dry('Find degree',{code:C,make:mkDeg,sentence:true,title:v=>`Question: find the degree of ${last(v)}.`,start:'Degree = number of children. So count how many nodes have this node as their parent.',ask:NQ('B')}),
+dry('Find level',{code:C,make:mkLev,sentence:true,title:v=>`Question: find the level of ${last(v)}.`,start:'Level = number of edges up to the root. So go up from the node and count the moves.',ask:NQ('E')}),
+stepper({code:C,init:()=>({q:GEX}),start:'Press Next step. Look at the tree, the array and the yellow line together.',btns:[['New tree',st=>{st.q=rndTree();const v=pickOf(info(st.q).O);return{F:mkDeg(st.q+', Node '+v),q:`New tree. Find the degree of <b>${v}</b>.`}}],['Find degree',st=>{const v=pickOf(info(st.q).O);return{F:mkDeg(st.q+', Node '+v),q:`Find the degree of <b>${v}</b>.`}}],['Find level',st=>{const v=pickOf(info(st.q).O.slice(1));return{F:mkLev(st.q+', Node '+v),q:`Find the level of <b>${v}</b>.`}}]]}),
+workSlide({ask:'How many times do we go up?',main:'To find the level of E we go up to the parent again and again. So going up is the main work. <b>1 move = 1 step.</b>',code:C,fn:'findLevel',line:'node = parent[node]',rows:[['E',1,'E is not the root. Go up to B.'],['B',1,'B is not the root. Go up to A.'],['A',0,'A is the root. Stop here.']],fig:k=>pic(k<0?{E:'b'}:k>2?{E:'g',B:'g',A:'g'}:{[['E','B','A'][k]]:'r'},k===0?{BE:'red'}:k===1?{BE:'red',AB:'red'}:k>1?{BE:'red',AB:'red'}:{}),total:'Total: <b>2 steps</b>. Look at the tree. There are 2 red edges between E and A.',gen:['1 edge = 1 step. The longest way down has h edges, because the height is h. So we need at most <b>h steps</b>.','The line level = level + 1 also runs with every move. The other lines run only once. So they do not change the answer.'],big:`So the time is ${red('O(h)')}`}),
+derive1({h:'Worst tree: one straight line',mean:'We start from the last node D. We go up to the root. <b>T(4)</b> means: number of steps when 4 nodes are in the line.',fig:k=>doneFig('A: B, B: C, C: D',['D','C','B','A'])(k),
+down:[['T(4) = T(3) + 1','Finish D: 1 step. Then 3 nodes are left above.'],['T(3) = T(2) + 1','Finish C: 1 step. Then 2 nodes are left.'],['T(2) = T(1) + 1','Finish B: 1 step. Then 1 node is left.'],['T(1) = 1','Only the root A is left. 1 step and stop.']],
+up:[['T(2) = 1 + 1 = 2','Now put the values back, from the bottom.'],['T(3) = 2 + 1 = 3',''],['T(4) = 3 + 1 = 4','4 nodes, 4 steps.']],
+code:[['node = parent[node];','This line leaves one node. So n nodes become n - 1 nodes. This is T(n-1).'],['level = level + 1;','This is the 1 step. This is + 1.']]}),
+mathTwo({L:[['T(n) = T(n-1) + 1','1 step for this node. n - 1 nodes are left.'],['T(n) = T(n-2) + 2','2 steps are done. n - 2 nodes are left.'],['T(n) = T(n-3) + 3','3 steps are done. n - 3 nodes are left.'],['T(n) = n','Go on till all n nodes are done. So n steps are done.']],put:'Our a is 1. So use the middle row.<br>Put p = 0. n<sup>0+1</sup> = n.',ans:'O(n)',mem:'Memory: the parent array has n places. So it is O(n).'}),
 progSlide(C,`int main() {
-  int i;
-  for (i = 0; i < n; i++)
-    printf("%c:%d,%d ", data[i], degree(i), level(i));
-  printf("height=%d", height());
+  int node;
+  for (node = 0; node < total; node++) {
+    printf("%c:", name[node]);
+    printf("%d,", findDegree(node));
+    printf("%d ", findLevel(node));
+  }
   return 0;
-}`,'A:3,0 B:2,1 C:0,1 D:1,1 E:0,2 F:0,2 G:0,2 height=2'),
-examSlide('A general tree is a non-linear data structure. It is a finite set of nodes in which one node is the root, and the other nodes are divided into separate subtrees. A node can have any number of children.',[
-`A tree with n nodes has n - 1 edges.`,
+}`,'A:3,0 B:2,1 C:0,1 D:1,1 E:0,2 F:0,2 G:0,2',[],{top:"name keeps the letters. parent keeps the place of each parent. The root has -1.",fig:()=>gFig(gParse('A: B C D, B: E F, D: G')),run:["main takes the nodes one by one, from A to G.", "For each node it prints the degree and then the level.", "A:3,0 means: A has degree 3 and level 0."]}),
+examSlide('A general tree is a non-linear data structure that stores data in hierarchical order. It has one root node, and all the other nodes are divided into separate subtrees of the root. A node can have any number of children.',[
 `Every node except the root has exactly one parent.`,
-`Degree of a node = number of its children. Leaf = node of degree 0.`,
-`Level of the root is 0. Height = number of edges on the longest path from the root to a leaf.`,
-`Ancestors are the nodes above, up to the root. Descendants are all the nodes below.`,
-`It is stored by a parent array, by child pointers, or by first child and next sibling.`,
-`Uses: folders in a computer, a family tree, the departments of a company.`],['Define a tree. Explain root, leaf, degree, level and height with a diagram.','Prove that a tree with n nodes has n - 1 edges.','For the tree A: B C, B: D E F, C: G, find the degree of the tree, its height and its leaves.','What is the difference between depth and height?','Explain any two ways to store a general tree.'])]})}
+`So a tree of n nodes has n - 1 edges.`,
+`Degree of a node = number of its children. A leaf has degree 0.`,
+`The root is at level 0. Height = number of edges on the longest way from the root to a leaf.`,
+`In C, a tree can be stored in a parent array. The root has -1.`],['Define a tree. Explain root, leaf, degree, level and height with a diagram.','Why does a tree with n nodes have n - 1 edges?','A has children B and C. B has children D, E and F. C has a child G. Find the degree of the tree, its height and its leaves.','Write the parent array for the tree of question 3.','What is the difference between depth and height?','Write a C function to find the level of a node.'])]})}
 
 </script>
 <script>
@@ -505,7 +692,9 @@ const slide=()=>T<0?null:TOPICS[T].slides[S],k2=()=>T<0?'home':`${T}.${S}`;
 const homeHtml=()=>`<div class="hm"><h2>Data Structure, Unit ${UNO}</h2><div class="p dim">Pick a topic. Each one starts from zero and ends with exam points.</div><div class="hg">${[...new Set(TOPICS.map(t=>t.g))].map(g=>`<div><h3>${g}</h3>${TOPICS.map((t,i)=>t.g===g?`<button data-go="${i}"><b>${i+1}</b><span>${t.t}</span></button>`:'').join('')}</div>`).join('')}</div></div>`;
 function reveal(root,s,an){$$('[data-s]',root).forEach(e=>{const a=+e.dataset.s;e.classList.toggle('in',s>=a);if(an&&s===a&&e.tagName!=='TR')e.classList.add('wr')});if(an)$$('[data-now]',root).forEach(e=>e.classList.add('wr'))}
 /* use the full board: grow the page as much as it fits, one size for all steps of a slide */
-const zs={};function zoom(pg,sl){const z=pg.firstChild;if(sl.run||sl.play||sl.see||$('#stage').classList.contains('port')){z.style.height='100%';return}const k=k2()+pg.clientWidth+pg.clientHeight;if(!zs[k]){const top=sl.prog?2:1.300,pr=$('.prg',z),el=pr||z;const nc=pr?+pr.style.columns.match(/\d/)[0]:1;let v=pr?Math.min(top,1470/(nc*Math.max(...sl.prog.split('\n').map(l=>l.length))*6.95+(nc-1)*24)):top;const v0=v;for(;v>(pr?1:.8);v-=.05){el.style.zoom=v;if(pg.scrollHeight<=pg.clientHeight&&pg.scrollWidth<=pg.clientWidth&&(!pr||pr.scrollWidth<=pr.clientWidth))break}zs[k]=Math.max(sl.prog?Math.min(v0,1.300):.8,v)}($('.prg',z)||z).style.zoom=zs[k]}
+const zs={};/* text box beside the program: the biggest letters that fit */
+function fitNote(pg){if($('#stage').classList.contains('port'))return;const G=$('.prg2',pg);G.style.setProperty('--pl',Math.max(30,Math.min(37,Math.floor(G.clientHeight/21*2)/2))+'px');$$('.pn',pg).forEach(e=>{let f=30;for(;f>24;f-=1){e.style.fontSize=f+'px';if(e.scrollHeight<=e.clientHeight+1)break}if(e.matches('.mb')&&e.scrollHeight>e.clientHeight+2)return e.remove();const v=$('.pf',e);if(v&&v.clientHeight<120){v.previousElementSibling.remove();v.remove();for(f=30;f>24;f--){e.style.fontSize=f+'px';if(e.scrollHeight<=e.clientHeight+1)break}}})}
+function zoom(pg,sl){const z=pg.firstChild;if(sl.run||sl.play||sl.see||sl.prog||$('#stage').classList.contains('port')){z.style.height='100%';if(sl.prog)fitNote(pg);return}const k=k2()+pg.clientWidth+pg.clientHeight;if(!zs[k]){const top=sl.prog?2:1.300,pr=$('.prg',z),el=pr||z;const nc=pr?+pr.style.columns.match(/\d/)[0]:1;let v=pr?Math.min(top,1470/(nc*Math.max(...sl.prog.split('\n').map(l=>l.length))*6.95+(nc-1)*24)):top;const v0=v;for(;v>(pr?.75:.8);v-=.05){el.style.zoom=v;if(pg.scrollHeight<=pg.clientHeight&&pg.scrollWidth<=pg.clientWidth&&(!pr||pr.scrollWidth<=pr.clientWidth))break}zs[k]=Math.max(sl.prog?.75:.8,v)}($('.prg',z)||z).style.zoom=zs[k]}
 function render(an){if(off){off();off=null}const pg=$('#page'),sl=slide(),s=at[k2()]||0;if(!sl){pg.innerHTML=homeHtml();foot();paint();return}
 const old=an?spots(pg):{};seed=0;pg.innerHTML=`<div class="zz">${sl.html(s)}</div>`;zoom(pg,sl);reveal(pg,s,an);if(an)glide(pg,old);$$('.log',pg).forEach(l=>l.scrollTop=l.scrollHeight);if(sl.mount)off=sl.mount(pg);foot();paint()}
 function go(t,s=0){stopAuto();T=t;S=s;setBlank(false,1);$('#ttl').textContent=t<0?'Unit '+UNO:(ONE?'':t+1+'. ')+(TOPICS[t].s||TOPICS[t].t);$('#tabs').innerHTML=t<0?'':TOPICS[t].slides.map((x,i)=>`<button data-t="${i}">${x.n}</button>`).join('');$('#tabs').classList.toggle('many',t>=0&&TOPICS[t].slides.length>8);const h=t<0?'':TOPICS[t].id;if(!ONE)try{if(location.hash.slice(1)!==h)history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}$('#page').scrollTop=0;render(false);aiReset()}
@@ -514,14 +703,14 @@ const H=$('#hint');H.innerHTML=h;H.hidden=pen;$('#tools').hidden=!pen;$('#nav').
 function next(){const sl=slide();if(blank||!sl)return;const k=k2();if((at[k]||0)<sl.max){at[k]=(at[k]||0)+1;render(true)}else if(S<TOPICS[T].slides.length-1){S++;$('#page').scrollTop=0;render(false);aiReset()}else if(T<TOPICS.length-1)go(T+1)}
 function back(){const sl=slide();if(blank||!sl)return;stopAuto();const k=k2();if(at[k]>0){at[k]--;render(false)}else if(S>0){S--;render(false);aiReset()}else if(T>0){const t=T-1;go(t,TOPICS[t].slides.length-1)}else if(!ONE)go(-1)}
 function stopAuto(){clearTimeout(auto);auto=null}
-function playAuto(){const k=k2(),sl=slide();if((at[k]||0)>=sl.max){at[k]=0;render(false)}const f=()=>{if(k2()!==k||(at[k]||0)>=sl.max){stopAuto();foot();return}at[k]=(at[k]||0)+1;auto=setTimeout(f,sl.see?sl.wait(at[k]):2300);render(true)};auto=setTimeout(f,400);foot()}
+function playAuto(){const k=k2(),sl=slide();if((at[k]||0)>=sl.max){at[k]=0;render(false)}const f=()=>{if(k2()!==k||(at[k]||0)>=sl.max){stopAuto();foot();return}at[k]=(at[k]||0)+1;auto=setTimeout(f,sl.wait?sl.wait(at[k]):2300);render(true)};auto=setTimeout(f,400);foot()}
 $('#next').onclick=()=>{stopAuto();next()};$('#back').onclick=back;$('#home').onclick=()=>go(ONE?0:-1);if(ONE){$('#home').setAttribute('aria-label','Go to the first slide');$('#home svg').remove()}$('#auto').onclick=()=>{if(auto){stopAuto();foot()}else playAuto()};
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){stopAuto();S=+b.dataset.t;setBlank(false,1);$('#page').scrollTop=0;render(false);aiReset()}};
 $('#page').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)return go(+g.dataset.go);if(e.target.closest('[data-ask]'))return ask();const c=e.target.closest('[data-copy]');if(c){const t=slide().prog;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>c.textContent='Copied',()=>{const r=document.createRange();r.selectNodeContents($('.prg'));const x=getSelection();x.removeAllRanges();x.addRange(r);c.textContent='Press Ctrl+C'})}});
-addEventListener('keydown',e=>{if($('#dlg').open)return;const k=e.key;if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='z'&&pen){e.preventDefault();undo();return}if(e.target.matches('input,select')||e.ctrlKey||e.metaKey||e.altKey)return;
+addEventListener('keydown',e=>{if($('#dlg').open)return;const k=e.key;if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='z'&&pen){e.preventDefault();undo();return}if(e.target.matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
 if(k==='ArrowRight'||k==='PageDown'){e.preventDefault();stopAuto();next()}else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();back()}else if(k==='w'||k==='W')setPen(!pen);else if(k==='b'||k==='B'){if(!pen)setPen(true);setBlank(!blank)}else if(k==='Escape'){if(!$('#ai').hidden)showAi(false);else if(pen)setPen(false)}else if(k===' '&&!e.target.matches('button')){e.preventDefault();stopAuto();next()}});
 /* change the question: the same solver runs again */
-function ask(){const a=slide().ask;stopAuto();$('#dq').textContent=a.label;$('#din').value=slide().val;$('#dh').textContent=a.help||'';$('#err').textContent='';$('#dlg').showModal()}
+function ask(){const a=slide().ask;stopAuto();$('#dq').textContent=a.label;{const d=$('#din'),want=a.rows?'TEXTAREA':'INPUT';if(d.tagName!==want){const x=document.createElement(want);[...d.attributes].forEach(q=>x.setAttribute(q.name,q.value));if(a.rows)x.rows=a.rows;d.replaceWith(x)}}$('#din').value=a.rows?slide().val.replace(/,\s*/g,'\n'):slide().val;$('#dh').textContent=a.help||'';$('#err').textContent='';$('#dlg').showModal()}
 function setQ(v){slide().ask.set(v);at[k2()]=0;render(false)}
 $('#dx').onclick=()=>$('#dlg').close();$('#dlg form').onsubmit=e=>{try{setQ($('#din').value.trim())}catch(x){e.preventDefault();$('#err').innerHTML=x.message}};
 /* ================= whiteboard ================= */
