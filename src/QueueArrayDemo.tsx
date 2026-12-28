@@ -1,14 +1,19 @@
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
+import { DemoControlsShutter } from './DemoControlsShutter'
+import { QueueArrayExplainerVideo } from './QueueArrayExplainerVideo'
+import { QueueProblemExplainerVideo } from './QueueProblemExplainerVideo'
+import { QueueTimeCodeExplainerVideo } from './QueueTimeCodeExplainerVideo'
+import { QueueProgramExplainerVideo } from './QueueProgramExplainerVideo'
 import './basicTerminologyDemo.css'
 
 const SLIDES = [
-  { n: 'Queue', max: 4 },
+  { n: 'Queue', max: 0 },
   { n: 'Numerical', max: 0 },
   { n: 'Play', max: 0 },
-  { n: 'Problem', max: 4 },
-  { n: 'Time: code', max: 5 },
+  { n: 'Problem', max: 0 },
+  { n: 'Time: code', max: 0 },
   { n: 'Time: math', max: 6 },
   { n: 'Program', max: 0 },
   { n: 'Exam', max: 2 },
@@ -434,11 +439,23 @@ function CodeBox({
   )
 }
 
-export function QueueArrayDemo({index: slide, select: setSlide, active}: {index:number;select:React.Dispatch<React.SetStateAction<number>>;active:boolean}) {
+export function QueueArrayDemo({
+  isFullscreen,
+  onToggleFullscreen,
+  onSwitchToClassic: _onSwitchToClassic,
+  onSwitchPart,
+}: {
+  isFullscreen: boolean
+  onToggleFullscreen: () => void
+  onSwitchToClassic: () => void
+  onSwitchPart?: (part: 'array' | 'linked') => void
+}) {
+  const [slide, setSlide] = useState(0)
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [autoPlay, setAutoPlay] = useState(false)
-  useEffect(() => { if (!active) setAutoPlay(false) }, [active])
   const [copied, setCopied] = useState(false)
+  const [showVideo, setShowVideo] = useState(false)
+  const [boardZoom, setBoardZoom] = useState(1)
 
   const [numStr, setNumStr] = useState('delete, insert 10, insert 20, insert 30, insert 40, delete, delete, insert 50')
   const [askOpen, setAskOpen] = useState(false)
@@ -485,7 +502,6 @@ export function QueueArrayDemo({index: slide, select: setSlide, active}: {index:
   }, [playQueue])
 
   useEffect(() => {
-    if (!active) return
     function onKey(e: KeyboardEvent) {
       if (askOpen) return
       if ((e.target as HTMLElement).closest('input,select,textarea,button')) return
@@ -503,14 +519,24 @@ export function QueueArrayDemo({index: slide, select: setSlide, active}: {index:
     return () => window.removeEventListener('keydown', onKey)
   })
 
+  const hasVideo = slide === 0 || slide === 3 || slide === 4 || slide === 6
+
   function goNext() {
-    if (step < curMax) setSteps((p) => ({ ...p, [slide]: step + 1 }))
-    else if (slide < SLIDES.length - 1) setSlide(slide + 1)
+    if (!showVideo && step < curMax) setSteps((p) => ({ ...p, [slide]: step + 1 }))
+    else if (hasVideo && !showVideo) setShowVideo(true)
+    else if (slide < SLIDES.length - 1) {
+      setShowVideo(false)
+      setSlide(slide + 1)
+    }
   }
 
   function goBack() {
-    if (step > 0) setSteps((p) => ({ ...p, [slide]: step - 1 }))
-    else if (slide > 0) setSlide(slide - 1)
+    if (showVideo) setShowVideo(false)
+    else if (step > 0) setSteps((p) => ({ ...p, [slide]: step - 1 }))
+    else if (slide > 0) {
+      setShowVideo(false)
+      setSlide(slide - 1)
+    }
   }
 
   function triggerPlayOp(cmd: string) {
@@ -533,44 +559,91 @@ export function QueueArrayDemo({index: slide, select: setSlide, active}: {index:
 
   const curNum = slide === 1 && step > 0 ? numSim.frames[step - 1] : null
 
-  if (!active) return null
   return (
-    <div className="live-lesson" role="region" aria-label="Queue using array classroom lesson">
-      <div ref={boardNavigation} className="bt-body">
-        {slide === 0 && (
-          <div className="bt-grid">
-            <div>
-              <h2>What is a queue?</h2>
-              <div className={`bt-point ${step >= 0 ? 'in' : ''}`}>
-                Think of the line at a ticket counter. A new person joins at the back, and the person at the front gets
-                the ticket first.
-              </div>
-              <div className={`bt-point ${step >= 1 ? 'in' : ''}`}>
-                So the person who came first also leaves first. This rule is called <b className="red">FIFO</b>: first in,
-                first out.
-              </div>
-              <div className={`bt-point ${step >= 2 ? 'in' : ''}`}>
-                A <b className="red">queue</b> is a linear list that follows this rule. We insert at one end, called the{' '}
-                <b className="blu">rear</b>, and delete from the other end, called the <b className="blu">front</b>.
-              </div>
-              <div className={`bt-point ${step >= 3 ? 'in' : ''}`}>
-                Inserting is also called <b className="blu">enqueue</b>, and deleting is also called{' '}
-                <b className="blu">dequeue</b>.
-              </div>
-              <div className={`bt-point ${step >= 4 ? 'in' : ''}`}>
-                There are four types: <b className="grn">simple queue</b>, <b className="grn">circular queue</b>,{' '}
-                <b className="grn">D-queue</b> and <b className="grn">priority queue</b>. We start with the simple one.
-              </div>
-            </div>
-            <div className="bt-fig">
-              <ArrFig
-                v={step === 1 ? [10, 20, 30, 40] : [10, 20, 30, '']}
-                cls={step === 1 ? { 3: 'g', 0: 'r' } : {}}
-                ptr={step >= 2 ? { front: 0, rear: 2 } : undefined}
-              />
-            </div>
+    <div
+      className="bt-demo"
+      role="region"
+      aria-label="Queue using array classroom lesson"
+      style={{ '--board-zoom': boardZoom } as React.CSSProperties}
+    >
+      <div className="bt-head">
+        {onSwitchPart && (
+          <div className="bt-part-switch" role="group" aria-label="Queue representation">
+            <button
+              type="button"
+              className="bt-part-btn is-active"
+              aria-pressed="true"
+              onClick={() => onSwitchPart('array')}
+            >
+              Array
+            </button>
+            <button
+              type="button"
+              className="bt-part-btn"
+              aria-pressed="false"
+              onClick={() => onSwitchPart('linked')}
+            >
+              Linked list
+            </button>
           </div>
         )}
+        <div className="bt-tabs" role="tablist" aria-label="Queue slides">
+          {SLIDES.map((s, i) => (
+            <button
+              key={s.n}
+              type="button"
+              role="tab"
+              aria-selected={slide === i}
+              onClick={() => {
+                setAutoPlay(false)
+                setShowVideo(false)
+                setSlide(i)
+              }}
+            >
+              {i + 1}. {s.n}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div ref={boardNavigation} className="bt-body">
+        {slide === 0 &&
+          (showVideo ? (
+            <QueueArrayExplainerVideo />
+          ) : (
+            <div className="bt-grid">
+              <div>
+                <h2>What is a queue?</h2>
+                <div className="bt-point in">
+                  Think of the line at a ticket counter. A new person joins at the back, and the person at the front gets
+                  the ticket first.
+                </div>
+                <div className="bt-point in">
+                  So the person who came first also leaves first. This rule is called <b className="red">FIFO</b>: first in,
+                  first out.
+                </div>
+                <div className="bt-point in">
+                  A <b className="red">queue</b> is a linear list that follows this rule. We insert at one end, called the{' '}
+                  <b className="blu">rear</b>, and delete from the other end, called the <b className="blu">front</b>.
+                </div>
+                <div className="bt-point in">
+                  Inserting is also called <b className="blu">enqueue</b>, and deleting is also called{' '}
+                  <b className="blu">dequeue</b>.
+                </div>
+                <div className="bt-point in">
+                  There are four types: <b className="grn">simple queue</b>, <b className="grn">circular queue</b>,{' '}
+                  <b className="grn">D-queue</b> and <b className="grn">priority queue</b>. We start with the simple one.
+                </div>
+              </div>
+              <div className="bt-fig">
+                <ArrFig
+                  v={[10, 20, 30, 40]}
+                  cls={{ 3: 'g', 0: 'r' }}
+                  ptr={{ front: 0, rear: 2 }}
+                />
+              </div>
+            </div>
+          ))}
 
         {slide === 1 && (
           <div className="bt-run-grid">
@@ -726,86 +799,90 @@ export function QueueArrayDemo({index: slide, select: setSlide, active}: {index:
           </div>
         )}
 
-        {slide === 3 && (
-          <div className="bt-grid">
-            <div>
-              <h2>The drawback of a simple queue</h2>
-              <div className={`bt-point ${step >= 0 ? 'in' : ''}`}>
-                Every delete moves front one box ahead. Here two items are deleted, so front is at box 2.
+        {slide === 3 &&
+          (showVideo ? (
+            <QueueProblemExplainerVideo />
+          ) : (
+            <div className="bt-grid">
+              <div>
+                <h2>The drawback of a simple queue</h2>
+                <div className="bt-point in">
+                  Every delete moves front one box ahead. Here two items are deleted, so front is at box 2.
+                </div>
+                <div className="bt-point in">
+                  rear is already at the last box. If we insert now, the program says <b className="red">overflow</b>.
+                </div>
+                <div className="bt-point in">
+                  But boxes 0 and 1 are empty. So the queue says it is full even when there is free space.
+                </div>
+                <div className="bt-point in">
+                  One way is to shift all the items to the left after a delete. But shifting needs a loop, so it takes{' '}
+                  <b className="red">O(n)</b> time.
+                </div>
+                <div className="bt-point in">
+                  A better way is to go back to box 0 after the last box. This is a <b className="grn">circular queue</b>,
+                  and it still takes only <b className="grn">O(1)</b> time.
+                </div>
               </div>
-              <div className={`bt-point ${step >= 1 ? 'in' : ''}`}>
-                rear is already at the last box. If we insert now, the program says <b className="red">overflow</b>.
-              </div>
-              <div className={`bt-point ${step >= 2 ? 'in' : ''}`}>
-                But boxes 0 and 1 are empty. So the queue says it is full even when there is free space.
-              </div>
-              <div className={`bt-point ${step >= 3 ? 'in' : ''}`}>
-                One way is to shift all the items to the left after a delete. But shifting needs a loop, so it takes{' '}
-                <b className="red">O(n)</b> time.
-              </div>
-              <div className={`bt-point ${step >= 4 ? 'in' : ''}`}>
-                A better way is to go back to box 0 after the last box. This is a <b className="grn">circular queue</b>,
-                and it still takes only <b className="grn">O(1)</b> time.
+              <div className="bt-fig">
+                <ArrFig
+                  v={['', '', 30, 40]}
+                  cls={{ 0: 'r', 1: 'r' }}
+                  ptr={{ front: 2, rear: 3 }}
+                />
               </div>
             </div>
-            <div className="bt-fig">
-              <ArrFig
-                v={step === 3 ? [30, 40, '', ''] : ['', '', 30, 40]}
-                cls={step === 2 ? { 0: 'r', 1: 'r' } : step === 3 ? { 0: 'b', 1: 'b' } : step === 4 ? { 0: 'g' } : {}}
-                ptr={step === 3 ? { front: 0, rear: 1 } : { front: 2, rear: 3 }}
-              />
-            </div>
-          </div>
-        )}
+          ))}
 
-        {slide === 4 && (
-          <div className="bt-run-grid">
-            <div>
-              <span className="bt-tag">How many times does each line run?</span>
-              {(() => {
-                const lines = QUEUE_CODE.insert.split('\n')
-                const note: Record<number, string> = {}
-                if (step >= 1) {
+        {slide === 4 &&
+          (showVideo ? (
+            <QueueTimeCodeExplainerVideo />
+          ) : (
+            <div className="bt-run-grid">
+              <div>
+                <span className="bt-tag">How many times does each line run?</span>
+                {(() => {
+                  const lines = QUEUE_CODE.insert.split('\n')
+                  const note: Record<number, string> = {}
                   lines.forEach((l, i) => {
                     if (!/^\s*[{}]*\s*$/.test(l) && i && !/else/.test(l)) note[i] = '1'
                   })
-                }
-                return <CodeBox code={QUEUE_CODE.insert} seen={new Set()} hot={[]} note={note} all />
-              })()}
-            </div>
-            <div className="bt-run-right">
-              <table className="bt-table sm">
-                <thead>
-                  <tr>
-                    <th>Work</th>
-                    <th>Why</th>
-                    <th>Time</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    ['Insert', 'There is no loop. The same few lines run every time.', 'O(1)'],
-                    ['Delete', 'There is no loop here also.', 'O(1)'],
-                    ['Print all', 'One loop goes through n items.', 'O(n)'],
-                    ['Space', 'The array has n boxes.', 'O(n)'],
-                    ['Extra space', 'Insert does not make a new array.', 'O(1)'],
-                  ].map((r, i) => (
-                    <tr
-                      key={r[0]}
-                      className={`bt-row ${step >= i + 1 ? 'in' : ''} ${/^space/i.test(r[0]) ? 'bt-spc' : ''}`}
-                    >
-                      <td className="b">{r[0]}</td>
-                      <td>{r[1]}</td>
-                      <td className="b">
-                        <b className="red nw">{r[2]}</b>
-                      </td>
+                  return <CodeBox code={QUEUE_CODE.insert} seen={new Set()} hot={[]} note={note} all />
+                })()}
+              </div>
+              <div className="bt-run-right">
+                <table className="bt-table sm">
+                  <thead>
+                    <tr>
+                      <th>Work</th>
+                      <th>Why</th>
+                      <th>Time</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {[
+                      ['Insert', 'There is no loop. The same few lines run every time.', 'O(1)'],
+                      ['Delete', 'There is no loop here also.', 'O(1)'],
+                      ['Print all', 'One loop goes through n items.', 'O(n)'],
+                      ['Space', 'The array has n boxes.', 'O(n)'],
+                      ['Extra space', 'Insert does not make a new array.', 'O(1)'],
+                    ].map((r) => (
+                      <tr
+                        key={r[0]}
+                        className={`bt-row in ${/^space/i.test(r[0]) ? 'bt-spc' : ''}`}
+                      >
+                        <td className="b">{r[0]}</td>
+                        <td>{r[1]}</td>
+                        <td className="b">
+                          <b className="red nw">{r[2]}</b>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
-        )}
+          ))}
 
         {slide === 5 && (
           <div className="bt-grid">
@@ -891,29 +968,32 @@ export function QueueArrayDemo({index: slide, select: setSlide, active}: {index:
           </div>
         )}
 
-        {slide === 6 && (
-          <div>
-            <div className="bt-prog-head">
-              <h2>Full program</h2>
-              <button
-                type="button"
-                className="bt-btn sm"
-                onClick={() => {
-                  navigator.clipboard?.writeText(FULL_PROG).then(() => {
-                    setCopied(true)
-                    setTimeout(() => setCopied(false), 1600)
-                  })
-                }}
-              >
-                {copied ? 'Copied' : 'Copy code'}
-              </button>
-              <span className="bt-prog-out">
-                Output: <code>Underflow 10 20 Overflow 30</code>
-              </span>
+        {slide === 6 &&
+          (showVideo ? (
+            <QueueProgramExplainerVideo />
+          ) : (
+            <div>
+              <div className="bt-prog-head">
+                <h2>Full program</h2>
+                <button
+                  type="button"
+                  className="bt-btn sm"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(FULL_PROG).then(() => {
+                      setCopied(true)
+                      setTimeout(() => setCopied(false), 1600)
+                    })
+                  }}
+                >
+                  {copied ? 'Copied' : 'Copy code'}
+                </button>
+                <span className="bt-prog-out">
+                  Output: <code>Underflow 10 20 Overflow 30</code>
+                </span>
+              </div>
+              <pre className="bt-prg">{FULL_PROG}</pre>
             </div>
-            <pre className="bt-prg">{FULL_PROG}</pre>
-          </div>
-        )}
+          ))}
 
         {slide === 7 && (
           <div className="bt-ex">
@@ -988,7 +1068,7 @@ export function QueueArrayDemo({index: slide, select: setSlide, active}: {index:
           <button data-board-step="next"
             type="button"
             className="bt-btn main"
-            disabled={slide === SLIDES.length - 1 && step >= curMax}
+            disabled={slide === SLIDES.length - 1 && step >= curMax && (!hasVideo || showVideo)}
             onClick={() => {
               setAutoPlay(false)
               goNext()
@@ -998,6 +1078,15 @@ export function QueueArrayDemo({index: slide, select: setSlide, active}: {index:
           </button>
         </div>
       </div>
+      <DemoControlsShutter
+        boardZoom={boardZoom}
+        onZoomChange={setBoardZoom}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={onToggleFullscreen}
+        hasVideo={hasVideo}
+        showVideo={showVideo}
+        onToggleVideo={() => setShowVideo((v) => !v)}
+      />
 
       {askOpen && (
         <div className="bt-modal-backdrop" role="dialog" aria-modal="true" onClick={() => setAskOpen(false)}>
