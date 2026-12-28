@@ -1,14 +1,18 @@
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
+import { DemoControlsShutter } from './DemoControlsShutter'
+import { CircularIdeaExplainerVideo } from './CircularIdeaExplainerVideo'
+import { CircularTimeCodeExplainerVideo } from './CircularTimeCodeExplainerVideo'
+import { CircularProgramExplainerVideo } from './CircularProgramExplainerVideo'
 import './basicTerminologyDemo.css'
 
 const SLIDES = [
-  { n: 'Idea', max: 4 },
+  { n: 'Idea', max: 0 },
   { n: 'Numerical', max: 0 },
   { n: 'Play', max: 0 },
   { n: 'Count math', max: 4 },
-  { n: 'Time: code', max: 5 },
+  { n: 'Time: code', max: 0 },
   { n: 'Time: math', max: 6 },
   { n: 'Program', max: 0 },
   { n: 'Exam', max: 2 },
@@ -311,46 +315,6 @@ function RingFig({ v, f, r, cls = {} }: { v: (number | string)[]; f: number; r: 
   )
 }
 
-function SimpleArrPreview() {
-  const vals = ['', '', 30, 40]
-  const z = 88
-  return (
-    <svg className="bt-svg" viewBox="0 0 384 185" style={{ maxWidth: 400 }} aria-hidden="true">
-      {vals.map((val, i) => {
-        const x = 16 + i * z
-        return (
-          <g key={i}>
-            <rect x={x} y={10} width={z} height={z} fill="#fff" stroke="#1d2740" strokeWidth={2.4} rx={5} />
-            {val !== '' && (
-              <text x={x + z / 2} y={64} fontSize={32} fontWeight={700} textAnchor="middle" fill="#1d2740">
-                {val}
-              </text>
-            )}
-            <text x={x + z / 2} y={120} fontSize={16} fontFamily="Consolas, monospace" textAnchor="middle" fill="#566173">
-              {i}
-            </text>
-          </g>
-        )
-      })}
-      {[
-        { idx: 2, label: 'front' },
-        { idx: 3, label: 'rear' },
-      ].map(({ idx, label }) => {
-        const x = 16 + idx * z + z / 2
-        return (
-          <g key={label}>
-            <line x1={x} y1={154} x2={x} y2={130} stroke="#cf2f2a" strokeWidth={2.5} />
-            <path d={`M ${x - 6} 138 L ${x} 130 L ${x + 6} 138`} fill="none" stroke="#cf2f2a" strokeWidth={2.5} />
-            <text x={x} y={176} fontSize={21} fontWeight={700} textAnchor="middle" fill="#cf2f2a">
-              {label}
-            </text>
-          </g>
-        )
-      })}
-    </svg>
-  )
-}
-
 function CodeBox({
   code,
   seen,
@@ -399,11 +363,21 @@ function CodeBox({
   )
 }
 
-export function CircularQueueDemo({index: slide, select: setSlide, active}: {index:number;select:React.Dispatch<React.SetStateAction<number>>;active:boolean}) {
+export function CircularQueueDemo({
+  isFullscreen,
+  onToggleFullscreen,
+  onSwitchToClassic: _onSwitchToClassic,
+}: {
+  isFullscreen: boolean
+  onToggleFullscreen: () => void
+  onSwitchToClassic: () => void
+}) {
+  const [slide, setSlide] = useState(0)
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [autoPlay, setAutoPlay] = useState(false)
-  useEffect(() => { if (!active) setAutoPlay(false) }, [active])
   const [copied, setCopied] = useState(false)
+  const [showVideo, setShowVideo] = useState(false)
+  const [boardZoom, setBoardZoom] = useState(1)
 
   const [numStr, setNumStr] = useState(
     'insert 10, insert 20, insert 30, insert 40, delete, delete, insert 50, insert 60, insert 70',
@@ -451,7 +425,6 @@ export function CircularQueueDemo({index: slide, select: setSlide, active}: {ind
   }, [playQueue])
 
   useEffect(() => {
-    if (!active) return
     function onKey(e: KeyboardEvent) {
       if (askOpen) return
       if ((e.target as HTMLElement).closest('input,select,textarea,button')) return
@@ -469,14 +442,24 @@ export function CircularQueueDemo({index: slide, select: setSlide, active}: {ind
     return () => window.removeEventListener('keydown', onKey)
   })
 
+  const hasVideo = slide === 0 || slide === 4 || slide === 6
+
   function goNext() {
-    if (step < curMax) setSteps((p) => ({ ...p, [slide]: step + 1 }))
-    else if (slide < SLIDES.length - 1) setSlide(slide + 1)
+    if (!showVideo && step < curMax) setSteps((p) => ({ ...p, [slide]: step + 1 }))
+    else if (hasVideo && !showVideo) setShowVideo(true)
+    else if (slide < SLIDES.length - 1) {
+      setShowVideo(false)
+      setSlide(slide + 1)
+    }
   }
 
   function goBack() {
-    if (step > 0) setSteps((p) => ({ ...p, [slide]: step - 1 }))
-    else if (slide > 0) setSlide(slide - 1)
+    if (showVideo) setShowVideo(false)
+    else if (step > 0) setSteps((p) => ({ ...p, [slide]: step - 1 }))
+    else if (slide > 0) {
+      setShowVideo(false)
+      setSlide(slide - 1)
+    }
   }
 
   function triggerPlayOp(cmd: string) {
@@ -499,53 +482,76 @@ export function CircularQueueDemo({index: slide, select: setSlide, active}: {ind
 
   const curNum = slide === 1 && step > 0 ? numSim.frames[step - 1] : null
 
-  if (!active) return null
   return (
-    <div className="live-lesson" role="region" aria-label="Circular queue classroom lesson">
+    <div
+      className="bt-demo"
+      role="region"
+      aria-label="Circular queue classroom lesson"
+      style={{ '--board-zoom': boardZoom } as React.CSSProperties}
+    >
+      <div className="bt-head">
+        <div className="bt-tabs" role="tablist" aria-label="Circular queue slides">
+          {SLIDES.map((s, i) => (
+            <button
+              key={s.n}
+              type="button"
+              role="tab"
+              aria-selected={slide === i}
+              onClick={() => {
+                setAutoPlay(false)
+                setShowVideo(false)
+                setSlide(i)
+              }}
+            >
+              {i + 1}. {s.n}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div ref={boardNavigation} className="bt-body">
-        {slide === 0 && (
-          <div className="bt-grid">
-            <div>
-              <h2>What is a circular queue?</h2>
-              <div className={`bt-point ${step >= 0 ? 'in' : ''}`}>
-                In a simple queue, the empty boxes at the start cannot be used again. A circular queue solves this
-                problem.
+        {slide === 0 &&
+          (showVideo ? (
+            <CircularIdeaExplainerVideo />
+          ) : (
+            <div className="bt-grid">
+              <div>
+                <h2>What is a circular queue?</h2>
+                <div className="bt-point in">
+                  In a simple queue, the empty boxes at the start cannot be used again. A circular queue solves this
+                  problem.
+                </div>
+                <div className="bt-point in">
+                  In a <b className="red">circular queue</b>, box 0 comes after the last box, just like 1 comes after 12 on
+                  a clock.
+                </div>
+                <div className="bt-point in">
+                  It is still a normal array. We only change how rear moves:
+                  <br />
+                  <code>rear = (rear + 1) % MAX</code>
+                </div>
+                <div className="bt-point in">
+                  <b className="red">%</b> gives the remainder. If rear is 3 and MAX is 4, then (3 + 1) % 4 = 0. So rear
+                  goes back to box 0.
+                </div>
+                <div className="bt-point in">
+                  The queue is <b className="blu">full</b> when the next place of rear is front:
+                  <br />
+                  <code>(rear + 1) % MAX == front</code>
+                  <br />
+                  It is <b className="blu">empty</b> when front is -1.
+                </div>
               </div>
-              <div className={`bt-point ${step >= 1 ? 'in' : ''}`}>
-                In a <b className="red">circular queue</b>, box 0 comes after the last box, just like 1 comes after 12 on
-                a clock.
-              </div>
-              <div className={`bt-point ${step >= 2 ? 'in' : ''}`}>
-                It is still a normal array. We only change how rear moves:
-                <br />
-                <code>rear = (rear + 1) % MAX</code>
-              </div>
-              <div className={`bt-point ${step >= 3 ? 'in' : ''}`}>
-                <b className="red">%</b> gives the remainder. If rear is 3 and MAX is 4, then (3 + 1) % 4 = 0. So rear
-                goes back to box 0.
-              </div>
-              <div className={`bt-point ${step >= 4 ? 'in' : ''}`}>
-                The queue is <b className="blu">full</b> when the next place of rear is front:
-                <br />
-                <code>(rear + 1) % MAX == front</code>
-                <br />
-                It is <b className="blu">empty</b> when front is -1.
-              </div>
-            </div>
-            <div className="bt-fig">
-              {step < 1 ? (
-                <SimpleArrPreview />
-              ) : (
+              <div className="bt-fig">
                 <RingFig
-                  v={step >= 4 ? [50, 60, 30, 40] : step === 3 ? [50, '', 30, 40] : ['', '', 30, 40]}
+                  v={[50, 60, 30, 40]}
                   f={2}
-                  r={step >= 4 ? 1 : step === 3 ? 0 : 3}
-                  cls={step === 3 ? { 0: 'g' } : {}}
+                  r={1}
+                  cls={{ 0: 'g' }}
                 />
-              )}
+              </div>
             </div>
-          </div>
-        )}
+          ))}
 
         {slide === 1 && (
           <div className="bt-run-grid">
@@ -735,54 +741,55 @@ export function CircularQueueDemo({index: slide, select: setSlide, active}: {ind
           </div>
         )}
 
-        {slide === 4 && (
-          <div className="bt-run-grid">
-            <div>
-              <span className="bt-tag">How many times does each line run?</span>
-              {(() => {
-                const lines = CQ_CODE.insert.split('\n')
-                const note: Record<number, string> = {}
-                if (step >= 1) {
+        {slide === 4 &&
+          (showVideo ? (
+            <CircularTimeCodeExplainerVideo />
+          ) : (
+            <div className="bt-run-grid">
+              <div>
+                <span className="bt-tag">How many times does each line run?</span>
+                {(() => {
+                  const lines = CQ_CODE.insert.split('\n')
+                  const note: Record<number, string> = {}
                   lines.forEach((l, i) => {
                     if (!/^\s*[{}]*\s*$/.test(l) && i && !/else/.test(l)) note[i] = '1'
                   })
-                }
-                return <CodeBox code={CQ_CODE.insert} seen={new Set()} hot={[]} note={note} all />
-              })()}
-            </div>
-            <div className="bt-run-right">
-              <table className="bt-table sm">
-                <thead>
-                  <tr>
-                    <th>Work</th>
-                    <th>Why</th>
-                    <th>Time</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    ['Insert', 'There is no loop. We only calculate one %.', 'O(1)'],
-                    ['Delete', 'There is no loop here also.', 'O(1)'],
-                    ['Print all', 'One loop goes through n items.', 'O(n)'],
-                    ['Space', 'The array has n boxes.', 'O(n)'],
-                    ['Extra space', 'No shifting and no new array.', 'O(1)'],
-                  ].map((r, i) => (
-                    <tr
-                      key={r[0]}
-                      className={`bt-row ${step >= i + 1 ? 'in' : ''} ${/^space/i.test(r[0]) ? 'bt-spc' : ''}`}
-                    >
-                      <td className="b">{r[0]}</td>
-                      <td>{r[1]}</td>
-                      <td className="b">
-                        <b className="red nw">{r[2]}</b>
-                      </td>
+                  return <CodeBox code={CQ_CODE.insert} seen={new Set()} hot={[]} note={note} all />
+                })()}
+              </div>
+              <div className="bt-run-right">
+                <table className="bt-table sm">
+                  <thead>
+                    <tr>
+                      <th>Work</th>
+                      <th>Why</th>
+                      <th>Time</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {[
+                      ['Insert', 'There is no loop. We only calculate one %.', 'O(1)'],
+                      ['Delete', 'There is no loop here also.', 'O(1)'],
+                      ['Print all', 'One loop goes through n items.', 'O(n)'],
+                      ['Space', 'The array has n boxes.', 'O(n)'],
+                      ['Extra space', 'No shifting and no new array.', 'O(1)'],
+                    ].map((r) => (
+                      <tr
+                        key={r[0]}
+                        className={`bt-row in ${/^space/i.test(r[0]) ? 'bt-spc' : ''}`}
+                      >
+                        <td className="b">{r[0]}</td>
+                        <td>{r[1]}</td>
+                        <td className="b">
+                          <b className="red nw">{r[2]}</b>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
-        )}
+          ))}
 
         {slide === 5 && (
           <div className="bt-grid">
@@ -869,29 +876,32 @@ export function CircularQueueDemo({index: slide, select: setSlide, active}: {ind
           </div>
         )}
 
-        {slide === 6 && (
-          <div>
-            <div className="bt-prog-head">
-              <h2>Full program</h2>
-              <button
-                type="button"
-                className="bt-btn sm"
-                onClick={() => {
-                  navigator.clipboard?.writeText(FULL_PROG).then(() => {
-                    setCopied(true)
-                    setTimeout(() => setCopied(false), 1600)
-                  })
-                }}
-              >
-                {copied ? 'Copied' : 'Copy code'}
-              </button>
-              <span className="bt-prog-out">
-                Output: <code>10 20 Overflow 30 3</code>
-              </span>
+        {slide === 6 &&
+          (showVideo ? (
+            <CircularProgramExplainerVideo />
+          ) : (
+            <div>
+              <div className="bt-prog-head">
+                <h2>Full program</h2>
+                <button
+                  type="button"
+                  className="bt-btn sm"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(FULL_PROG).then(() => {
+                      setCopied(true)
+                      setTimeout(() => setCopied(false), 1600)
+                    })
+                  }}
+                >
+                  {copied ? 'Copied' : 'Copy code'}
+                </button>
+                <span className="bt-prog-out">
+                  Output: <code>10 20 Overflow 30 3</code>
+                </span>
+              </div>
+              <pre className="bt-prg">{FULL_PROG}</pre>
             </div>
-            <pre className="bt-prg">{FULL_PROG}</pre>
-          </div>
-        )}
+          ))}
 
         {slide === 7 && (
           <div className="bt-ex">
@@ -966,7 +976,7 @@ export function CircularQueueDemo({index: slide, select: setSlide, active}: {ind
           <button data-board-step="next"
             type="button"
             className="bt-btn main"
-            disabled={slide === SLIDES.length - 1 && step >= curMax}
+            disabled={slide === SLIDES.length - 1 && step >= curMax && (!hasVideo || showVideo)}
             onClick={() => {
               setAutoPlay(false)
               goNext()
@@ -976,6 +986,15 @@ export function CircularQueueDemo({index: slide, select: setSlide, active}: {ind
           </button>
         </div>
       </div>
+      <DemoControlsShutter
+        boardZoom={boardZoom}
+        onZoomChange={setBoardZoom}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={onToggleFullscreen}
+        hasVideo={hasVideo}
+        showVideo={showVideo}
+        onToggleVideo={() => setShowVideo((v) => !v)}
+      />
 
       {askOpen && (
         <div className="bt-modal-backdrop" role="dialog" aria-modal="true" onClick={() => setAskOpen(false)}>
