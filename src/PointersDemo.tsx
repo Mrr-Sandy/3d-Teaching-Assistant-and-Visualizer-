@@ -1,6 +1,13 @@
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Copy, Pause, Play } from 'lucide-react'
+import { DemoControlsShutter, type DemoControlProps } from './DemoControlsShutter'
+import { PointerIdeaExplainerVideo } from './PointerIdeaExplainerVideo'
+import { PointerNumExplainerVideo } from './PointerNumExplainerVideo'
+import { PointerSwapExplainerVideo } from './PointerSwapExplainerVideo'
+import { PointerStructExplainerVideo } from './PointerStructExplainerVideo'
+import { PointerKindsExplainerVideo } from './PointerKindsExplainerVideo'
+import { PointerProgramExplainerVideo } from './PointerProgramExplainerVideo'
 import './basicTerminologyDemo.css'
 
 type Cell = { n: string; v: string | number; ad: number; cls?: 'r' | 'g' | 'b' }
@@ -219,28 +226,135 @@ function CodePanel({ lines, hot, note, seen, showAll }: { lines: string[]; hot: 
   )
 }
 
-export function PointersDemo({index: slideIdx, select: setSlideIdx, active}: {index:number;select:React.Dispatch<React.SetStateAction<number>>;active:boolean}) {
+function PointersNavBackdrop({ slideId }: { slideId: string }) {
+  return (
+    <div className={`bt-nav-backdrop is-${slideId}`} aria-hidden="true">
+      {slideId === 'idea' && (
+        <svg viewBox="0 0 560 52" preserveAspectRatio="xMaxYMid meet">
+          <rect x="270" y="13" width="60" height="26" rx="6" className="m-box" />
+          <circle cx="300" cy="26" r="4.5" className="m-node m-n1" />
+          <path d="M406 26 H336" className="m-arrow" />
+          <rect x="410" y="13" width="60" height="26" rx="6" className="m-cell m-c2" />
+          <circle cx="440" cy="26" r="4" className="m-node m-n2" />
+          <circle cx="406" cy="26" r="3.5" className="m-pulse" />
+        </svg>
+      )}
+      {slideId === 'num' && (
+        <svg viewBox="0 0 560 52" preserveAspectRatio="xMaxYMid meet">
+          <rect x="240" y="15" width="44" height="22" rx="5" className="m-cell m-c1" />
+          <path d="M294 26 H314 M304 16 V36" className="m-axis" />
+          <rect x="324" y="15" width="44" height="22" rx="5" className="m-cell m-c2" />
+          <path d="M378 22 H396 M378 30 H396" className="m-axis" />
+          <rect x="406" y="13" width="64" height="26" rx="6" className="m-box" />
+          <circle cx="262" cy="26" r="3.5" className="m-pulse" />
+        </svg>
+      )}
+      {slideId === 'addr' && (
+        <svg viewBox="0 0 560 52" preserveAspectRatio="xMaxYMid meet">
+          <rect x="248" y="18" width="46" height="22" rx="4" className="m-cell" />
+          <rect x="302" y="18" width="46" height="22" rx="4" className="m-cell" />
+          <rect x="356" y="18" width="46" height="22" rx="4" className="m-cell" />
+          <rect x="410" y="18" width="46" height="22" rx="4" className="m-cell" />
+          <path d="M271 16 Q298 4 325 16 M325 16 Q352 4 379 16 M379 16 Q406 4 433 16" className="m-arrow" />
+          <circle cx="271" cy="10" r="3.5" className="m-cursor" />
+        </svg>
+      )}
+      {slideId === 'swap' && (
+        <svg viewBox="0 0 560 52" preserveAspectRatio="xMaxYMid meet">
+          <rect x="256" y="14" width="56" height="24" rx="6" className="m-box" />
+          <rect x="402" y="14" width="56" height="24" rx="6" className="m-box" />
+          <path d="M316 18 Q359 2 398 18" className="m-arrow" />
+          <path d="M398 34 Q359 50 316 34" className="m-arrow" />
+          <circle cx="284" cy="26" r="4" className="m-node m-n1" />
+          <circle cx="430" cy="26" r="4" className="m-node m-n3" />
+        </svg>
+      )}
+      {slideId === 'struct' && (
+        <svg viewBox="0 0 560 52" preserveAspectRatio="xMaxYMid meet">
+          <rect x="242" y="14" width="50" height="24" rx="6" className="m-cell m-c2" />
+          <path d="M294 26 H344" className="m-arrow" />
+          <rect x="348" y="10" width="124" height="32" rx="6" className="m-frame" />
+          <line x1="410" y1="10" x2="410" y2="42" className="m-line" />
+          <circle cx="267" cy="26" r="3.5" className="m-pulse" />
+        </svg>
+      )}
+      {slideId === 'kinds' && (
+        <svg viewBox="0 0 560 52" preserveAspectRatio="xMaxYMid meet">
+          <path d="M362 12 L272 38 M362 12 L332 38 M362 12 L392 38 M362 12 L452 38" className="m-edge" />
+          <circle cx="362" cy="12" r="5" className="m-node m-n1" />
+          <circle cx="272" cy="38" r="4.5" className="m-node m-n2" />
+          <circle cx="332" cy="38" r="4.5" className="m-node m-n2" />
+          <circle cx="392" cy="38" r="4.5" className="m-node m-n3" />
+          <circle cx="452" cy="38" r="4.5" className="m-node m-n3" />
+        </svg>
+      )}
+      {slideId === 'prog' && (
+        <svg viewBox="0 0 560 52" preserveAspectRatio="xMaxYMid meet">
+          <rect x="246" y="9" width="224" height="34" rx="5" className="m-frame" />
+          <rect className="m-row-scan" x="256" y="16" width="204" height="8" rx="2.5" />
+          <line x1="256" y1="32" x2="412" y2="32" className="m-line" />
+        </svg>
+      )}
+      {slideId === 'exam' && (
+        <svg viewBox="0 0 560 52" preserveAspectRatio="xMaxYMid meet">
+          <rect x="284" y="26" width="28" height="16" rx="4" className="m-bar m-b1" />
+          <rect x="328" y="18" width="28" height="24" rx="4" className="m-bar m-b2" />
+          <rect x="372" y="11" width="28" height="31" rx="4" className="m-bar m-b3" />
+          <rect x="416" y="20" width="28" height="22" rx="4" className="m-bar m-b2" />
+        </svg>
+      )}
+    </div>
+  )
+}
+
+export function PointersDemo({
+  isFullscreen,
+  onToggleFullscreen,
+  onSwitchPart,
+  onOpenSyllabus,
+  onOpenAdvancedUnit1,
+  gridOn,
+  onToggleGrid,
+  onOpenGuide,
+  onOpenUnits,
+  onExport,
+  onSettings,
+}: DemoControlProps & {
+  onSwitchToClassic?: () => void
+  onSwitchPart?: (part: 'pointers' | 'dma') => void
+}) {
+  const [slideIdx, setSlideIdx] = useState(0)
   const [stepMap, setStepMap] = useState<Record<number, number>>({})
   const [auto, setAuto] = useState(false)
-  useEffect(() => { if (!active) setAuto(false) }, [active])
   const [copied, setCopied] = useState(false)
+  const [boardZoom, setBoardZoom] = useState(1)
+  const [showVideo, setShowVideo] = useState(false)
 
   const slide = SLIDES[slideIdx]
   const step = stepMap[slideIdx] ?? 0
-  const isRun = slide.id === 'num' || slide.id === 'addr' || slide.id === 'swap'
+  const hasVideo = slide.id === 'idea' || slide.id === 'num' || slide.id === 'swap' || slide.id === 'struct' || slide.id === 'kinds' || slide.id === 'prog'
+  const isRun = !showVideo && (slide.id === 'num' || slide.id === 'addr' || slide.id === 'swap')
 
   const setStep = (next: number) =>
     setStepMap((prev) => ({ ...prev, [slideIdx]: Math.max(0, Math.min(slide.max, next)) }))
 
   const goNext = () => {
     setAuto(false)
-    if (step < slide.max) setStep(step + 1)
-    else if (slideIdx < SLIDES.length - 1) setSlideIdx(slideIdx + 1)
+    if (!showVideo && step < slide.max) setStep(step + 1)
+    else if (hasVideo && !showVideo) setShowVideo(true)
+    else if (slideIdx < SLIDES.length - 1) {
+      setShowVideo(false)
+      setSlideIdx(slideIdx + 1)
+    }
   }
   const goBack = () => {
     setAuto(false)
-    if (step > 0) setStep(step - 1)
-    else if (slideIdx > 0) setSlideIdx(slideIdx - 1)
+    if (showVideo) setShowVideo(false)
+    else if (step > 0) setStep(step - 1)
+    else if (slideIdx > 0) {
+      setShowVideo(false)
+      setSlideIdx(slideIdx - 1)
+    }
   }
 
   useEffect(() => {
@@ -254,7 +368,6 @@ export function PointersDemo({index: slideIdx, select: setSlideIdx, active}: {in
   }, [auto, isRun, step, slide.max])
 
   useEffect(() => {
-    if (!active) return
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest('input,select,textarea,dialog')) return
       if (e.key === 'ArrowRight' || e.key === 'PageDown') {
@@ -301,7 +414,6 @@ export function PointersDemo({index: slideIdx, select: setSlideIdx, active}: {in
     )
   }
 
-  const hintText = step < slide.max ? slide.hint(step) : slideIdx < SLIDES.length - 1 ? SLIDES[slideIdx + 1].tab : ''
   const renderPoints = (items: React.ReactNode[]) =>
     items.map((node, i) => (
       <div key={i} className={'bt-point' + (step >= i ? ' in' : '') + (step === i ? ' fresh' : '')}>
@@ -309,11 +421,33 @@ export function PointersDemo({index: slideIdx, select: setSlideIdx, active}: {in
       </div>
     ))
 
-  if (!active) return null
   return (
-    <div className="live-lesson" role="region" aria-label="Pointers classroom lesson">
-      <div ref={boardNavigation} className="bt-body">
+    <div className="bt-demo" role="region" aria-label="Pointers classroom lesson">
+      <div className={`bt-head bt-head-${slide.id}`}>
+        <PointersNavBackdrop slideId={slide.id} />
+        <div className="bt-tabs" role="tablist" aria-label="Lesson slides">
+          {SLIDES.map((s, i) => (
+            <button
+              key={s.id}
+              role="tab"
+              aria-selected={i === slideIdx}
+              onClick={() => {
+                setAuto(false)
+                setShowVideo(false)
+                setSlideIdx(i)
+              }}
+            >
+              {i + 1}. {s.tab}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div ref={boardNavigation} className="bt-body" style={{ zoom: boardZoom }}>
         {slide.id === 'idea' && (
+          showVideo ? (
+            <PointerIdeaExplainerVideo />
+          ) : (
           <div className="bt-grid">
             <div>
               <h2>What is a pointer?</h2>
@@ -336,100 +470,118 @@ export function PointersDemo({index: slideIdx, select: setSlideIdx, active}: {in
               />
             </div>
           </div>
+          )
         )}
 
         {slide.id === 'num' &&
-          renderRun(
-            'Dry run:',
-            NUM_STEPS,
-            C_NUM,
-            'main',
-            <MemFig cells={[{ n: 'a', v: '', ad: 2000 }, { n: 'p', v: '', ad: 3000 }]} />,
-          )}
+          (showVideo ? (
+            <PointerNumExplainerVideo />
+          ) : (
+            renderRun(
+              'Dry run:',
+              NUM_STEPS,
+              C_NUM,
+              'main',
+              <MemFig cells={[{ n: 'a', v: '', ad: 2000 }, { n: 'p', v: '', ad: 3000 }]} />,
+            )
+          ))}
 
         {slide.id === 'addr' &&
           renderRun('Rule: p + i = address + i × size of one item', ADDR_STEPS, C_ADDR, 'main', <PtrArrayFig />)}
 
         {slide.id === 'swap' &&
-          renderRun(
-            'Call by address:',
-            SWAP_STEPS,
-            C_SWAP_MAIN,
-            'main',
-            <MemFig w={118} gap={24} cells={[{ n: 'm', v: 10, ad: 2000 }, { n: 'n', v: 20, ad: 2004 }]} />,
-          )}
+          (showVideo ? (
+            <PointerSwapExplainerVideo />
+          ) : (
+            renderRun(
+              'Call by address:',
+              SWAP_STEPS,
+              C_SWAP_MAIN,
+              'main',
+              <MemFig w={118} gap={24} cells={[{ n: 'm', v: 10, ad: 2000 }, { n: 'n', v: 20, ad: 2004 }]} />,
+            )
+          ))}
 
-        {slide.id === 'struct' && (
-          <div className="bt-grid">
-            <div>
-              <h2>Pointer to a structure</h2>
-              {renderPoints([
-                <>A <b className="red">structure</b> keeps different values together in one box. This one keeps a number and an address.</>,
-                <><code>struct node {'{'} int data; struct node *next; {'}'};</code></>,
-                <>If pointer p stores the address of this box, then *p is the box, and <code>(*p).data</code> is the number inside it.</>,
-                <>Writing this again and again is long. So C gives a short form: <b className="red"><code>p-&gt;data</code></b>. Both have the same meaning.</>,
-                <>The second part, next, stores the address of another box of the same type. So from one box we can reach the next one. This is how a linked list is made.</>,
-              ])}
+        {slide.id === 'struct' &&
+          (showVideo ? (
+            <PointerStructExplainerVideo />
+          ) : (
+            <div className="bt-grid">
+              <div>
+                <h2>Pointer to a structure</h2>
+                {renderPoints([
+                  <>A <b className="red">structure</b> keeps different values together in one box. This one keeps a number and an address.</>,
+                  <><code>struct node {'{'} int data; struct node *next; {'}'};</code></>,
+                  <>If pointer p stores the address of this box, then *p is the box, and <code>(*p).data</code> is the number inside it.</>,
+                  <>Writing this again and again is long. So C gives a short form: <b className="red"><code>p-&gt;data</code></b>. Both have the same meaning.</>,
+                  <>The second part, next, stores the address of another box of the same type. So from one box we can reach the next one. This is how a linked list is made.</>,
+                ])}
+              </div>
+              <div className="bt-fig">
+                <StructNodeFig />
+              </div>
             </div>
-            <div className="bt-fig">
-              <StructNodeFig />
-            </div>
-          </div>
-        )}
+          ))}
 
-        {slide.id === 'kinds' && (
-          <div className="bt-single">
-            <h2>Kinds of pointers</h2>
-            <table className="bt-time-table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Meaning</th>
-                  <th>Example</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  ['NULL pointer', 'It points to nothing. We can check for it before using the pointer.', 'int *p = NULL;'],
-                  ['Wild pointer', 'We never gave it an address, so it may point anywhere.', 'int *p;'],
-                  ['Dangling pointer', 'It still has the address of memory that is already freed.', 'free(p);'],
-                  ['Void pointer', 'It can store the address of any type. We must cast it before use.', 'void *p;'],
-                  ['Double pointer', 'It stores the address of another pointer.', 'int **q = &p;'],
-                ].map(([name, meaning, ex], i) => (
-                  <tr key={name} className={step >= i ? 'in' : ''}>
-                    <td className="b">{name}</td>
-                    <td>{meaning}</td>
-                    <td><code>{ex}</code></td>
+        {slide.id === 'kinds' &&
+          (showVideo ? (
+            <PointerKindsExplainerVideo />
+          ) : (
+            <div className="bt-single">
+              <h2>Kinds of pointers</h2>
+              <table className="bt-time-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Meaning</th>
+                    <th>Example</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-            <div className={'bt-point bt-summary' + (step >= 5 ? ' in fresh' : '')}>
-              When a pointer has nothing to point to, set it to <b className="red">NULL</b>. Then the program can check it safely.
+                </thead>
+                <tbody>
+                  {[
+                    ['NULL pointer', 'It points to nothing. We can check for it before using the pointer.', 'int *p = NULL;'],
+                    ['Wild pointer', 'We never gave it an address, so it may point anywhere.', 'int *p;'],
+                    ['Dangling pointer', 'It still has the address of memory that is already freed.', 'free(p);'],
+                    ['Void pointer', 'It can store the address of any type. We must cast it before use.', 'void *p;'],
+                    ['Double pointer', 'It stores the address of another pointer.', 'int **q = &p;'],
+                  ].map(([name, meaning, ex], i) => (
+                    <tr key={name} className={step >= i ? 'in' : ''}>
+                      <td className="b">{name}</td>
+                      <td>{meaning}</td>
+                      <td><code>{ex}</code></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className={'bt-point bt-summary' + (step >= 5 ? ' in fresh' : '')}>
+                When a pointer has nothing to point to, set it to <b className="red">NULL</b>. Then the program can check it safely.
+              </div>
             </div>
-          </div>
-        )}
+          ))}
 
-        {slide.id === 'prog' && (
-          <div className="bt-single">
-            <div className="bt-prog-head">
-              <h2>Full program</h2>
-              <button
-                className="bt-pill-btn"
-                onClick={() => {
-                  navigator.clipboard?.writeText(FULL_PROGRAM).catch(() => {})
-                  setCopied(true)
-                  window.setTimeout(() => setCopied(false), 1800)
-                }}
-              >
-                {copied ? <Check /> : <Copy />}
-                <span>{copied ? 'Copied' : 'Copy code'}</span>
-              </button>
-              <span className="bt-prog-out">Output: <code>10 20 10 20 20 10</code></span>
+        {slide.id === 'prog' &&
+          (showVideo ? (
+            <PointerProgramExplainerVideo />
+          ) : (
+            <div className="bt-single">
+              <div className="bt-prog-head">
+                <h2>Full program</h2>
+                <button
+                  className="bt-pill-btn"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(FULL_PROGRAM).catch(() => {})
+                    setCopied(true)
+                    window.setTimeout(() => setCopied(false), 1800)
+                  }}
+                >
+                  {copied ? <Check /> : <Copy />}
+                  <span>{copied ? 'Copied' : 'Copy code'}</span>
+                </button>
+                <span className="bt-prog-out">Output: <code>10 20 10 20 20 10</code></span>
+              </div>
+              <pre className="bt-prg">{FULL_PROGRAM}</pre>
             </div>
-            <pre className="bt-prg">{FULL_PROGRAM}</pre>
-          </div>
-        )}
+          ))}
 
         {slide.id === 'exam' && (
           <div className="bt-grid">
@@ -466,9 +618,16 @@ export function PointersDemo({index: slideIdx, select: setSlideIdx, active}: {in
       </div>
 
       <div className="bt-foot">
-        <div className="bt-hint" aria-live="polite">
-          {hintText ? `Next: ${hintText}` : 'End of Pointers'}
-        </div>
+        {onSwitchPart && (
+          <div className="bt-part-switch" role="group" aria-label="Topic part">
+            <button aria-pressed="true" onClick={() => onSwitchPart('pointers')}>
+              Pointers
+            </button>
+            <button aria-pressed="false" onClick={() => onSwitchPart('dma')}>
+              Dynamic memory
+            </button>
+          </div>
+        )}
         <div className="bt-nav">
           {isRun && (
             <button
@@ -489,6 +648,23 @@ export function PointersDemo({index: slideIdx, select: setSlideIdx, active}: {in
           </button>
         </div>
       </div>
+      <DemoControlsShutter
+        boardZoom={boardZoom}
+        onZoomChange={setBoardZoom}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={onToggleFullscreen}
+        hasVideo={hasVideo}
+        showVideo={showVideo}
+        onToggleVideo={() => setShowVideo((v) => !v)}
+        onOpenSyllabus={onOpenSyllabus}
+        onOpenAdvancedUnit1={onOpenAdvancedUnit1}
+        gridOn={gridOn}
+        onToggleGrid={onToggleGrid}
+        onOpenGuide={onOpenGuide}
+        onOpenUnits={onOpenUnits}
+        onExport={onExport}
+        onSettings={onSettings}
+      />
     </div>
   )
 }
