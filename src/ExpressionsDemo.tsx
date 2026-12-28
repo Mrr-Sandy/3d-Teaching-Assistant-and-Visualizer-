@@ -1,18 +1,24 @@
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
+import { DemoControlsShutter, type DemoControlProps } from './DemoControlsShutter'
+import { ExprIdeaExplainerVideo } from './ExprIdeaExplainerVideo'
+import { ExprPriorityExplainerVideo } from './ExprPriorityExplainerVideo'
+import { ExprTimeCodeExplainerVideo } from './ExprTimeCodeExplainerVideo'
+import { ExprProgramExplainerVideo } from './ExprProgramExplainerVideo'
+import { ExprProgram2ExplainerVideo } from './ExprProgram2ExplainerVideo'
 import './basicTerminologyDemo.css'
 
 const SLIDES = [
   { n: 'Idea', max: 4 },
-  { n: 'Priority', max: 4 },
+  { n: 'Priority', max: 0 },
   { n: 'By hand', max: 4 },
   { n: 'To postfix', max: 0 },
   { n: 'To prefix', max: 0 },
   { n: 'Solve postfix', max: 0 },
   { n: 'Solve prefix', max: 0 },
   { n: 'Back to infix', max: 0 },
-  { n: 'Time: code', max: 5 },
+  { n: 'Time: code', max: 0 },
   { n: 'Time: math', max: 6 },
   { n: 'Program', max: 0 },
   { n: 'Program 2', max: 0 },
@@ -782,11 +788,26 @@ function CodeBox({
   )
 }
 
-export function ExpressionsDemo({index: slide, select: setSlide, active}: {index:number;select:React.Dispatch<React.SetStateAction<number>>;active:boolean}) {
+export function ExpressionsDemo({
+  isFullscreen,
+  onToggleFullscreen,
+  onOpenSyllabus,
+  onOpenAdvancedUnit1,
+  gridOn,
+  onToggleGrid,
+  onOpenGuide,
+  onOpenUnits,
+  onExport,
+  onSettings,
+}: DemoControlProps & {
+  onSwitchToClassic?: () => void
+}) {
+  const [slide, setSlide] = useState(0)
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [autoPlay, setAutoPlay] = useState(false)
-  useEffect(() => { if (!active) setAutoPlay(false) }, [active])
   const [copied, setCopied] = useState<string | null>(null)
+  const [boardZoom, setBoardZoom] = useState(1)
+  const [showVideo, setShowVideo] = useState(false)
 
   const [postfixExpr, setPostfixExpr] = useState('A+B*(C^D-E)')
   const [prefixExpr, setPrefixExpr] = useState('(A+B)*C-D')
@@ -820,7 +841,8 @@ export function ExpressionsDemo({index: slide, select: setSlide, active}: {index
 
   const curMax = maxOf(slide)
   const step = Math.min(steps[slide] ?? 0, curMax)
-  const isRunSlide = slide >= 3 && slide <= 7
+  const hasVideo = slide === 0 || slide === 1 || slide === 8 || slide === 10 || slide === 11
+  const isRunSlide = !showVideo && slide >= 3 && slide <= 7
 
   useEffect(() => {
     if (!autoPlay || !isRunSlide) return
@@ -835,7 +857,6 @@ export function ExpressionsDemo({index: slide, select: setSlide, active}: {index
   }, [autoPlay, isRunSlide, slide, step, curMax])
 
   useEffect(() => {
-    if (!active) return
     function onKey(e: KeyboardEvent) {
       if (askSlide !== null) return
       if ((e.target as HTMLElement).closest('input,select,textarea,button')) return
@@ -854,13 +875,21 @@ export function ExpressionsDemo({index: slide, select: setSlide, active}: {index
   })
 
   function goNext() {
-    if (step < curMax) setSteps((p) => ({ ...p, [slide]: step + 1 }))
-    else if (slide < SLIDES.length - 1) setSlide(slide + 1)
+    if (!showVideo && step < curMax) setSteps((p) => ({ ...p, [slide]: step + 1 }))
+    else if (hasVideo && !showVideo) setShowVideo(true)
+    else if (slide < SLIDES.length - 1) {
+      setShowVideo(false)
+      setSlide(slide + 1)
+    }
   }
 
   function goBack() {
-    if (step > 0) setSteps((p) => ({ ...p, [slide]: step - 1 }))
-    else if (slide > 0) setSlide(slide - 1)
+    if (showVideo) setShowVideo(false)
+    else if (step > 0) setSteps((p) => ({ ...p, [slide]: step - 1 }))
+    else if (slide > 0) {
+      setShowVideo(false)
+      setSlide(slide - 1)
+    }
   }
 
   function openAsk(sIdx: number) {
@@ -912,92 +941,117 @@ export function ExpressionsDemo({index: slide, select: setSlide, active}: {index
   const activeSim = getSim(slide)
   const simFrame = activeSim && step > 0 ? activeSim.frames[step - 1] : null
 
-  if (!active) return null
   return (
-    <div className="live-lesson" role="region" aria-label="Infix, prefix and postfix classroom lesson">
-      <div ref={boardNavigation} className="bt-body">
-        {slide === 0 && (
-          <div className="bt-grid">
-            <div>
-              <h2>Three ways to write an expression</h2>
-              <div className={`bt-point ${step >= 0 ? 'in' : ''}`}>
-                <b className="blu">Infix</b>: the operator is written{' '}
-                <b className="red">between</b> the two values, like <span className="nw">A + B</span>. This is how we
-                write in maths.
-              </div>
-              <div className={`bt-point ${step >= 1 ? 'in' : ''}`}>
-                <b className="blu">Prefix</b>: the operator is written{' '}
-                <b className="red">before</b> the values, like <span className="nw">+ A B</span>. It is also called
-                Polish notation.
-              </div>
-              <div className={`bt-point ${step >= 2 ? 'in' : ''}`}>
-                <b className="blu">Postfix</b>: the operator is written{' '}
-                <b className="red">after</b> the values, like <span className="nw">A B +</span>. It is also called
-                reverse Polish notation.
-              </div>
-              <div className={`bt-point ${step >= 3 ? 'in' : ''}`}>
-                Infix is easy for us, but not for a computer. In <span className="nw">A + B * C</span>, it must first
-                check the brackets and the priority of each operator.
-              </div>
-              <div className={`bt-point ${step >= 4 ? 'in' : ''}`}>
-                In postfix, the operators are already in the order in which they are used. So it needs{' '}
-                <b className="grn">no brackets and no priority</b>. The computer reads it once from left to right and
-                gets the answer.
-              </div>
-            </div>
-            <div className="bt-fig">
-              <IdeaFig step={step} />
-            </div>
-          </div>
-        )}
+    <div className="bt-demo" role="region" aria-label="Infix, prefix and postfix classroom lesson">
+      <div className={`bt-head bt-head-${slide === 0 ? 'idea' : slide === 1 ? 'num' : 'prog'}`}>
+        <div className="bt-tabs" role="tablist" aria-label="Expressions slides">
+          {SLIDES.map((s, i) => (
+            <button
+              key={s.n}
+              type="button"
+              role="tab"
+              aria-selected={slide === i}
+              onClick={() => {
+                setAutoPlay(false)
+                setShowVideo(false)
+                setSlide(i)
+              }}
+            >
+              {i + 1}. {s.n}
+            </button>
+          ))}
+        </div>
+      </div>
 
-        {slide === 1 && (
-          <div>
-            <h2>Which operator is solved first?</h2>
-            <table className="bt-table">
-              <thead>
-                <tr>
-                  <th>Operator</th>
-                  <th>Priority</th>
-                  <th>If two have the same priority</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className={`bt-row ${step >= 0 ? 'in' : ''}`}>
-                  <td className="b">( )</td>
-                  <td>solved before everything</td>
-                  <td>solve the inner bracket first</td>
-                </tr>
-                <tr className={`bt-row ${step >= 1 ? 'in' : ''}`}>
-                  <td className="b">^ power</td>
-                  <td>
-                    <b className="red">3 (highest)</b>
-                  </td>
-                  <td>
-                    go from <b className="red">right to left</b>: 2^3^2 = 2^9
-                  </td>
-                </tr>
-                <tr className={`bt-row ${step >= 2 ? 'in' : ''}`}>
-                  <td className="b">* / %</td>
-                  <td>
-                    <b className="blu">2</b>
-                  </td>
-                  <td>go from left to right</td>
-                </tr>
-                <tr className={`bt-row ${step >= 3 ? 'in' : ''}`}>
-                  <td className="b">+ -</td>
-                  <td>
-                    <b className="grn">1 (lowest)</b>
-                  </td>
-                  <td>go from left to right</td>
-                </tr>
-              </tbody>
-            </table>
-            <div className={`bt-point ${step >= 4 ? 'in' : ''}`} style={{ marginTop: 18 }}>
-              Remember this table. Every conversion in this chapter uses it.
+      <div ref={boardNavigation} className="bt-body" style={{ zoom: boardZoom }}>
+        {slide === 0 &&
+          (showVideo ? (
+            <ExprIdeaExplainerVideo />
+          ) : (
+            <div className="bt-grid">
+              <div>
+                <h2>Three ways to write an expression</h2>
+                <div className={`bt-point ${step >= 0 ? 'in' : ''}`}>
+                  <b className="blu">Infix</b>: the operator is written{' '}
+                  <b className="red">between</b> the two values, like <span className="nw">A + B</span>. This is how we
+                  write in maths.
+                </div>
+                <div className={`bt-point ${step >= 1 ? 'in' : ''}`}>
+                  <b className="blu">Prefix</b>: the operator is written{' '}
+                  <b className="red">before</b> the values, like <span className="nw">+ A B</span>. It is also called
+                  Polish notation.
+                </div>
+                <div className={`bt-point ${step >= 2 ? 'in' : ''}`}>
+                  <b className="blu">Postfix</b>: the operator is written{' '}
+                  <b className="red">after</b> the values, like <span className="nw">A B +</span>. It is also called
+                  reverse Polish notation.
+                </div>
+                <div className={`bt-point ${step >= 3 ? 'in' : ''}`}>
+                  Infix is easy for us, but not for a computer. In <span className="nw">A + B * C</span>, it must first
+                  check the brackets and the priority of each operator.
+                </div>
+                <div className={`bt-point ${step >= 4 ? 'in' : ''}`}>
+                  In postfix, the operators are already in the order in which they are used. So it needs{' '}
+                  <b className="grn">no brackets and no priority</b>. The computer reads it once from left to right and
+                  gets the answer.
+                </div>
+              </div>
+              <div className="bt-fig">
+                <IdeaFig step={step} />
+              </div>
             </div>
-          </div>
-        )}
+          ))}
+
+        {slide === 1 &&
+          (showVideo ? (
+            <ExprPriorityExplainerVideo />
+          ) : (
+            <div className="bt-single">
+              <h2>Which operator is solved first?</h2>
+              <table className="bt-table" style={{ width: '100%' }}>
+                <thead>
+                  <tr>
+                    <th>Operator</th>
+                    <th>Priority</th>
+                    <th>If two have the same priority</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="bt-row in">
+                    <td className="b">( )</td>
+                    <td>solved before everything</td>
+                    <td>solve the inner bracket first</td>
+                  </tr>
+                  <tr className="bt-row in">
+                    <td className="b">^ power</td>
+                    <td>
+                      <b className="red">3 (highest)</b>
+                    </td>
+                    <td>
+                      go from <b className="red">right to left</b>: 2^3^2 = 2^9
+                    </td>
+                  </tr>
+                  <tr className="bt-row in">
+                    <td className="b">* / %</td>
+                    <td>
+                      <b className="blu">2</b>
+                    </td>
+                    <td>go from left to right</td>
+                  </tr>
+                  <tr className="bt-row in">
+                    <td className="b">+ -</td>
+                    <td>
+                      <b className="grn">1 (lowest)</b>
+                    </td>
+                    <td>go from left to right</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div className="bt-point in" style={{ marginTop: 18 }}>
+                Remember this table. Every conversion in this chapter uses it.
+              </div>
+            </div>
+          ))}
 
         {slide === 2 && (
           <div className="bt-grid">
@@ -1137,25 +1191,26 @@ export function ExpressionsDemo({index: slide, select: setSlide, active}: {index
           </div>
         )}
 
-        {slide === 8 && (
-          <div className="bt-run-grid">
+        {slide === 8 &&
+          (showVideo ? (
+            <ExprTimeCodeExplainerVideo />
+          ) : (
+            <div className="bt-run-grid">
             <div>
               <span className="bt-tag">How many times does each line run?</span>
               {(() => {
                 const lines = CODE_POSTFIX.postfix.split('\n')
                 const note: Record<number, string> = {}
-                if (step >= 1) {
-                  lines.forEach((l, i) => {
-                    if (!/^\s*[{}]*\s*$/.test(l) && i && !/else/.test(l)) {
-                      if (l.includes('for (i')) note[i] = 'n'
-                      else if (l.includes('while (st') || l.includes('while (top > -1 &&') || l.includes('out[k++] = pop')) {
-                        note[i] = 'pops'
-                      } else {
-                        note[i] = '1'
-                      }
+                lines.forEach((l, i) => {
+                  if (!/^\s*[{}]*\s*$/.test(l) && i && !/else/.test(l)) {
+                    if (l.includes('for (i')) note[i] = 'n'
+                    else if (l.includes('while (st') || l.includes('while (top > -1 &&') || l.includes('out[k++] = pop')) {
+                      note[i] = 'pops'
+                    } else {
+                      note[i] = '1'
                     }
-                  })
-                }
+                  }
+                })
                 return <CodeBox code={CODE_POSTFIX.postfix} seen={new Set()} hot={[]} note={note} all />
               })()}
             </div>
@@ -1175,8 +1230,8 @@ export function ExpressionsDemo({index: slide, select: setSlide, active}: {index
                     ['Total', 'n + n = 2n. It is not n × n.', 'O(n)'],
                     ['Solving postfix', 'One loop, with the same small work for each sign.', 'O(n)'],
                     ['Extra space', 'The stack can hold up to n signs.', 'O(n)'],
-                  ].map((r, i) => (
-                    <tr key={r[0]} className={`bt-row ${step >= i + 1 ? 'in' : ''}`}>
+                  ].map((r) => (
+                    <tr key={r[0]} className="bt-row in">
                       <td className="b">{r[0]}</td>
                       <td>{r[1]}</td>
                       <td className="b">
@@ -1188,7 +1243,7 @@ export function ExpressionsDemo({index: slide, select: setSlide, active}: {index
               </table>
             </div>
           </div>
-        )}
+          ))}
 
         {slide === 9 && (
           <div className="bt-grid">
@@ -1273,35 +1328,41 @@ export function ExpressionsDemo({index: slide, select: setSlide, active}: {index
           </div>
         )}
 
-        {slide === 10 && (
-          <div>
-            <div className="bt-prog-head">
-              <h2>Full program</h2>
-              <button type="button" className="bt-btn sm" onClick={() => copyProgram('p1', FULL_PROG_1)}>
-                {copied === 'p1' ? 'Copied' : 'Copy code'}
-              </button>
-              <span className="bt-prog-out">
-                Output: <code>ABCD^E-*+ -*+ABCD</code>
-              </span>
+        {slide === 10 &&
+          (showVideo ? (
+            <ExprProgramExplainerVideo />
+          ) : (
+            <div>
+              <div className="bt-prog-head">
+                <h2>Full program</h2>
+                <button type="button" className="bt-btn sm" onClick={() => copyProgram('p1', FULL_PROG_1)}>
+                  {copied === 'p1' ? 'Copied' : 'Copy code'}
+                </button>
+                <span className="bt-prog-out">
+                  Output: <code>ABCD^E-*+ -*+ABCD</code>
+                </span>
+              </div>
+              <pre className="bt-prg">{FULL_PROG_1}</pre>
             </div>
-            <pre className="bt-prg">{FULL_PROG_1}</pre>
-          </div>
-        )}
+          ))}
 
-        {slide === 11 && (
-          <div>
-            <div className="bt-prog-head">
-              <h2>Full program</h2>
-              <button type="button" className="bt-btn sm" onClick={() => copyProgram('p2', FULL_PROG_2)}>
-                {copied === 'p2' ? 'Copied' : 'Copy code'}
-              </button>
-              <span className="bt-prog-out">
-                Output: <code>7 7</code>
-              </span>
+        {slide === 11 &&
+          (showVideo ? (
+            <ExprProgram2ExplainerVideo />
+          ) : (
+            <div>
+              <div className="bt-prog-head">
+                <h2>Full program</h2>
+                <button type="button" className="bt-btn sm" onClick={() => copyProgram('p2', FULL_PROG_2)}>
+                  {copied === 'p2' ? 'Copied' : 'Copy code'}
+                </button>
+                <span className="bt-prog-out">
+                  Output: <code>7 7</code>
+                </span>
+              </div>
+              <pre className="bt-prg">{FULL_PROG_2}</pre>
             </div>
-            <pre className="bt-prg">{FULL_PROG_2}</pre>
-          </div>
-        )}
+          ))}
 
         {slide === 12 && (
           <div className="bt-ex">
@@ -1344,13 +1405,6 @@ export function ExpressionsDemo({index: slide, select: setSlide, active}: {index
       </div>
 
       <div className="bt-foot">
-        <div className="bt-hint" aria-live="polite">
-          {step < curMax
-            ? 'Tap Next for the next step.'
-            : slide < SLIDES.length - 1
-              ? `Next: ${SLIDES[slide + 1].n}`
-              : 'End of Infix, prefix and postfix'}
-        </div>
         <div className="bt-nav">
           {isRunSlide && (
             <button
@@ -1392,6 +1446,23 @@ export function ExpressionsDemo({index: slide, select: setSlide, active}: {index
           </button>
         </div>
       </div>
+      <DemoControlsShutter
+        boardZoom={boardZoom}
+        onZoomChange={setBoardZoom}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={onToggleFullscreen}
+        hasVideo={hasVideo}
+        showVideo={showVideo}
+        onToggleVideo={() => setShowVideo((v) => !v)}
+        onOpenSyllabus={onOpenSyllabus}
+        onOpenAdvancedUnit1={onOpenAdvancedUnit1}
+        gridOn={gridOn}
+        onToggleGrid={onToggleGrid}
+        onOpenGuide={onOpenGuide}
+        onOpenUnits={onOpenUnits}
+        onExport={onExport}
+        onSettings={onSettings}
+      />
 
       {askSlide !== null && (
         <div className="bt-modal-backdrop" role="dialog" aria-modal="true" onClick={() => setAskSlide(null)}>
