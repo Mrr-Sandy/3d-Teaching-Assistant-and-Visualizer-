@@ -1,6 +1,3 @@
-import { UnitBoard, lessonFrames, sections, traceHint } from './UnitBoard'
-import source from './unit1Board/12.json'
-import { lessonSequence, VIDEO, EXPLORE } from './lessonSequence'
 import { TraceWorkshop, type Case } from './TraceWorkshop'
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
@@ -9,8 +6,12 @@ import {
   CodeBox,
   DemoFooter,
   DemoHeader,
+  ExamView,
   FigLView,
+  ListFig,
   ProgramView,
+  TimeCodeView,
+  TimeMathView,
   addN,
   adrL,
   cloneLState,
@@ -24,10 +25,18 @@ import {
   type LFrame,
   type LState,
   type OpSpec,
+  type SlideMeta,
 } from './lessonPrimitives'
 
-const SLIDES = sections(source)
-const sequence = lessonSequence(SLIDES)
+const SLIDES: SlideMeta[] = [
+  { n: 'Idea', max: 4 },
+  { n: 'Numerical', max: 0 },
+  { n: 'Play', max: 0 },
+  { n: 'Time: code', max: 6 },
+  { n: 'Time: math', max: 6 },
+  { n: 'Program', max: 0 },
+  { n: 'Exam', max: 2 },
+]
 
 const CLL_CODE = {
   decl: `struct node {
@@ -288,12 +297,13 @@ const workshopCases: Case[] = [
 export function CircularLinkedDemo({
   isFullscreen,
   onToggleFullscreen,
+  onSwitchToClassic,
 }: {
   isFullscreen: boolean
   onToggleFullscreen: () => void
+  onSwitchToClassic: () => void
 }) {
-  const [page, setPage] = useState(0)
-  const slide = sequence[page].id
+  const [slide, setSlide] = useState(-1)
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [autoPlay, setAutoPlay] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -313,19 +323,7 @@ export function CircularLinkedDemo({
   const [playQueue, setPlayQueue] = useState<LFrame[]>([])
   const [playCur, setPlayCur] = useState<LFrame | null>(null)
 
-  const numSim = useMemo(() => {
-    const sim = simulateLMachine({ ...cllMachineCfg, input: numStr })
-    return {
-      ...sim,
-      frames: lessonFrames(
-        source.slides[1],
-        numStr,
-        sim.frames,
-        (frame) =>
-          frame.fn === 'display' && frame.hot.includes(lineNo(CLL_CODE, 'display', 't = t->next')),
-      ),
-    }
-  }, [numStr])
+  const numSim = useMemo(() => simulateLMachine({ ...cllMachineCfg, input: numStr }), [numStr])
   const curMax = slide === 1 ? numSim.frames.length : (SLIDES[slide]?.max ?? 0)
   const step = Math.min(steps[slide] ?? 0, curMax)
 
@@ -360,25 +358,25 @@ export function CircularLinkedDemo({
         e.preventDefault()
         setAutoPlay(false)
         if (step < curMax) setSteps((p) => ({ ...p, [slide]: (p[slide] ?? 0) + 1 }))
-        else if (page < sequence.length - 1) setPage((s) => s + 1)
+        else if (slide < SLIDES.length - 1) setSlide((s) => s + 1)
       } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
         e.preventDefault()
         setAutoPlay(false)
         if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-        else if (page > 0) setPage((s) => s - 1)
+        else if (slide >= 0) setSlide((s) => s - 1)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [askOpen, page, slide, step, curMax])
+  }, [askOpen, slide, step, curMax])
 
   const goNext = () => {
     if (step < curMax) setSteps((p) => ({ ...p, [slide]: (p[slide] ?? 0) + 1 }))
-    else if (page < sequence.length - 1) setPage((s) => s + 1)
+    else if (slide < SLIDES.length - 1) setSlide((s) => s + 1)
   }
   const goBack = () => {
     if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-    else if (page > 0) setPage((s) => s - 1)
+    else if (slide >= 0) setSlide((s) => s - 1)
   }
 
   const triggerPlayOp = (cmd: string) => {
@@ -413,35 +411,69 @@ export function CircularLinkedDemo({
 
   const hintText =
     step < curMax
-      ? traceHint(source, slide, step, numSim)
-      : page < sequence.length - 1
-        ? `Next: ${sequence[page + 1].n}`
+      ? 'Tap Next for the next step.'
+      : slide < SLIDES.length - 1
+        ? `Next: ${SLIDES[slide + 1].n}`
         : 'End of Circular linked list'
 
   return (
     <div className="bt-demo dq workshop">
       <DemoHeader
         title="Circular linked list"
-        slides={sequence}
-        slide={page}
+        slides={[{ n: 'Explore', max: 0 }, ...SLIDES]}
+        slide={slide + 1}
         onSelectSlide={(idx) => {
           setAutoPlay(false)
-          setPage(idx)
+          setSlide(idx - 1)
         }}
+        viewLabel="Circular linked list view"
         isFullscreen={isFullscreen}
         onToggleFullscreen={onToggleFullscreen}
+        onSwitchToClassic={onSwitchToClassic}
       />
 
-      <div key={slide < 0 ? 'workshop' : slide} ref={boardNavigation} className="bt-stage">
-        {slide < 0 && (
-          <TraceWorkshop
-            video={slide === VIDEO}
-            onExplore={() => setPage(sequence.findIndex((s) => s.id === EXPLORE))}
-            machine={cllMachineCfg}
-            cases={workshopCases}
-          />
+      <div key={slide} ref={boardNavigation} className="bt-stage">
+        {' '}
+        {slide === -1 && <TraceWorkshop machine={cllMachineCfg} cases={workshopCases} />}
+        {slide === 0 && (
+          <div className="bt-grid">
+            <div>
+              <h2>What is a circular linked list?</h2>
+              <div className="bt-points">
+                <div className="bt-point in">
+                  In a singly linked list, the last node stores NULL. From there we cannot go to any other node.
+                </div>
+                <div className={`bt-point ${step >= 1 ? 'in' : ''}`}>
+                  In a <b className="bt-red">circular linked list</b>, the last node stores the address of the{' '}
+                  <b className="bt-blu">first node</b>. So the list becomes a circle, and there is no NULL.
+                </div>
+                <div className={`bt-point ${step >= 2 ? 'in' : ''}`}>
+                  We keep a pointer to the <b className="bt-red">last</b> node, not the first. The first node is then{' '}
+                  <code>last-&gt;next</code>, so we can reach both ends directly.
+                </div>
+                <div className={`bt-point ${step >= 3 ? 'in' : ''}`}>
+                  Be careful: a loop like <code>while (t != NULL)</code> will never stop here. We must stop when t
+                  comes <b className="bt-red">back to the first node</b>.
+                </div>
+                <div className={`bt-point ${step >= 4 ? 'in' : ''}`}>
+                  It is useful when turns repeat, like players in a board game, or a CPU that gives time to each program
+                  one by one.
+                </div>
+              </div>
+            </div>
+            <div className="bt-figure">
+              <ListFig
+                circ={step >= 1}
+                nodes={[
+                  { id: 'a', v: 10, ad: 2000, x: 0, next: 'b' },
+                  { id: 'b', v: 20, ad: 3120, x: 1, next: 'c' },
+                  { id: 'c', v: 30, ad: 1480, x: 2, next: step >= 1 ? 'a' : null, cls: step >= 1 ? 'r' : '' },
+                ]}
+                ptr={step >= 2 ? { last: 'c' } : { head: 'a' }}
+              />
+            </div>
+          </div>
         )}
-        <UnitBoard source={source} slide={slide} step={step} />
 
         {slide === 1 && (
           <div className="bt-run-grid">
@@ -592,6 +624,31 @@ export function CircularLinkedDemo({
           </div>
         )}
 
+        {slide === 3 && (
+          <TimeCodeView
+            code={CLL_CODE.insertBegin}
+            step={step}
+            rows={[
+              ['Insert at the beginning', 'last->next gives the first node.', 'O(1)'],
+              ['Insert at the end', 'last already has the address.', 'O(1)'],
+              ['Delete the first node', 'We only change last->next.', 'O(1)'],
+              ['Delete the last node', 'We must find the node before it.', 'O(n)'],
+              ['Search or print', 'We visit all n nodes.', 'O(n)'],
+              ['Space', 'There are n nodes.', 'O(n)'],
+            ]}
+          />
+        )}
+
+        {slide === 4 && (
+          <TimeMathView
+            step={step}
+            one="To print the circle, we print one node and move to the next. Printing one node is constant work."
+            many="After printing 1 node, n-1 nodes are left before we come back to the first."
+            mean="So one full round takes O(n). Insert at both ends takes O(1), because we keep the address of the last node."
+            space="For n items we need n nodes, so space is O(n). It is the same as a singly linked list."
+          />
+        )}
+
         {slide === 5 && (
           <ProgramView
             program={FULL_PROG}
@@ -608,11 +665,33 @@ export function CircularLinkedDemo({
             }}
           />
         )}
+
+        {slide === 6 && (
+          <ExamView
+            step={step}
+            definition="A circular linked list is a linked list in which the next part of the last node holds the address of the first node, so the list has no NULL and forms a circle."
+            points={[
+              'If there is only one node, it points to itself: p->next = p.',
+              'The first node is last->next.',
+              'With a last pointer, insert at both ends takes O(1).',
+              'Print with a do while loop, and stop when t comes back to the first node.',
+              'From any node, we can reach every other node.',
+              'Uses: round robin scheduling, circular queue, games with turns.',
+            ]}
+            questions={[
+              'What is a circular linked list? Give two advantages over a singly linked list.',
+              'Write algorithms to insert at the beginning and at the end.',
+              'Why do we keep last and not first?',
+              'Write a C function to print a circular linked list. Why do we use do while?',
+              'Explain the Josephus problem with a circular list.',
+            ]}
+          />
+        )}
       </div>
 
       <DemoFooter
         hint={hintText}
-        canBack={!(page === 0 && step === 0)}
+        canBack={!(slide === -1 && step === 0)}
         canNext={!(slide === SLIDES.length - 1 && step >= curMax)}
         showAuto={slide === 1}
         autoPlay={autoPlay}

@@ -1,6 +1,3 @@
-import { UnitBoard, sections, traceHint } from './UnitBoard'
-import source from './unit1Board/10.json'
-import { lessonSequence, VIDEO, EXPLORE } from './lessonSequence'
 import { TraceWorkshop, type Case } from './TraceWorkshop'
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
@@ -9,8 +6,13 @@ import {
   CodeBox,
   DemoFooter,
   DemoHeader,
+  ExamView,
   FigLView,
+  ListFig,
   ProgramView,
+  TableSlideView,
+  TimeCodeView,
+  TimeMathView,
   addN,
   adrL,
   buildL,
@@ -26,10 +28,22 @@ import {
   type LFrame,
   type LState,
   type OpSpec,
+  type SlideMeta,
 } from './lessonPrimitives'
 
-const SLIDES = sections(source)
-const sequence = lessonSequence(SLIDES)
+const SLIDES: SlideMeta[] = [
+  { n: 'In memory', max: 4 },
+  { n: 'Insert', max: 0 },
+  { n: 'Delete', max: 0 },
+  { n: 'Walk', max: 0 },
+  { n: 'Reverse', max: 0 },
+  { n: 'Play', max: 0 },
+  { n: 'Time: code', max: 6 },
+  { n: 'Time: math', max: 6 },
+  { n: 'Compare', max: 4 },
+  { n: 'Program', max: 0 },
+  { n: 'Exam', max: 2 },
+]
 
 const SLL_CODE = {
   decl: `struct node {
@@ -454,6 +468,86 @@ const PLAY_SPEC: OpSpec = {
   reverse: [],
 }
 
+function MemoryTableSvg({ step }: { step: number }) {
+  const rows = [
+    ['2000', '20', '3120'],
+    ['2008', '', ''],
+    ['2016', '', ''],
+    ['3120', '30', 'NULL'],
+    ['4050', '10', '2000'],
+  ] as const
+  const clsArr = ['g', '', '', 'b', 'r'] as const
+  const col = (c: string) =>
+    c === 'g'
+      ? { fill: '#d3ecdd', stroke: '#14754a' }
+      : c === 'b'
+        ? { fill: '#dbe8fb', stroke: '#1a5cbf' }
+        : c === 'r'
+          ? { fill: '#fbdcd8', stroke: '#cf2f2a' }
+          : { fill: '#fff', stroke: '#1d2740' }
+
+  return (
+    <svg className="bt-svg" viewBox="0 0 620 360" style={{ maxWidth: 500 }} aria-hidden="true">
+      <text x={80} y={26} fontSize={17} fontFamily="Consolas, monospace" textAnchor="middle" fill="#566173">
+        address
+      </text>
+      <text x={225} y={28} fontSize={22} fontWeight={700} textAnchor="middle" fill="#566173">
+        data
+      </text>
+      <text x={359} y={28} fontSize={22} fontWeight={700} textAnchor="middle" fill="#566173">
+        next
+      </text>
+      {rows.map(([a, d, n], i) => {
+        const y = 42 + i * 62
+        const c = step >= 1 && d ? clsArr[i] : ''
+        const { fill, stroke } = col(c)
+        return (
+          <g key={a}>
+            <text
+              x={80}
+              y={y + 36}
+              fontSize={20}
+              fontFamily="Consolas, monospace"
+              textAnchor="middle"
+              fill={d ? '#1d2740' : '#8d98a5'}
+            >
+              {a}
+            </text>
+            <rect x={160} y={y} width={130} height={54} rx={5} fill={fill} stroke={stroke} strokeWidth={2.2} />
+            <rect x={294} y={y} width={130} height={54} rx={5} fill={fill} stroke={stroke} strokeWidth={2.2} />
+            <text x={225} y={y + 37} fontSize={27} fontWeight={700} textAnchor="middle" fill="#1d2740">
+              {d}
+            </text>
+            <text
+              x={359}
+              y={y + 34}
+              fontSize={19}
+              fontFamily="Consolas, monospace"
+              textAnchor="middle"
+              fill={n === 'NULL' ? '#cf2f2a' : '#1d2740'}
+            >
+              {n}
+            </text>
+          </g>
+        )
+      })}
+      {step >= 1 && (
+        <text x={445} y={42 + 4 * 62 + 36} fontSize={25} fontWeight={700} fill="#cf2f2a">
+          head = 4050
+        </text>
+      )}
+      {step >= 2 && (
+        <g fill="none" stroke="#1a5cbf" strokeWidth={2.6}>
+          <path d="M 430 316 C 500 300 500 90 430 74" />
+          <path d="M 441 66 L 430 74 L 439 84" />
+          <path d="M 430 66 C 560 80 560 250 430 256" />
+          <path d="M 440 246 L 430 256 L 441 264" />
+        </g>
+      )}
+    </svg>
+  )
+}
+
 const workshopCases: Case[] = [
   {
     label: 'Reverse',
@@ -513,12 +607,13 @@ const workshopCases: Case[] = [
 export function SinglyLinkedDemo({
   isFullscreen,
   onToggleFullscreen,
+  onSwitchToClassic,
 }: {
   isFullscreen: boolean
   onToggleFullscreen: () => void
+  onSwitchToClassic: () => void
 }) {
-  const [page, setPage] = useState(0)
-  const slide = sequence[page].id
+  const [slide, setSlide] = useState(-1)
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [autoPlay, setAutoPlay] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -590,25 +685,25 @@ export function SinglyLinkedDemo({
         e.preventDefault()
         setAutoPlay(false)
         if (step < curMax) setSteps((p) => ({ ...p, [slide]: (p[slide] ?? 0) + 1 }))
-        else if (page < sequence.length - 1) setPage((s) => s + 1)
+        else if (slide < SLIDES.length - 1) setSlide((s) => s + 1)
       } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
         e.preventDefault()
         setAutoPlay(false)
         if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-        else if (page > 0) setPage((s) => s - 1)
+        else if (slide >= 0) setSlide((s) => s - 1)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [askOpen, page, slide, step, curMax])
+  }, [askOpen, slide, step, curMax])
 
   const goNext = () => {
     if (step < curMax) setSteps((p) => ({ ...p, [slide]: (p[slide] ?? 0) + 1 }))
-    else if (page < sequence.length - 1) setPage((s) => s + 1)
+    else if (slide < SLIDES.length - 1) setSlide((s) => s + 1)
   }
   const goBack = () => {
     if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-    else if (page > 0) setPage((s) => s - 1)
+    else if (slide >= 0) setSlide((s) => s - 1)
   }
 
   const triggerPlayOp = (cmd: string) => {
@@ -644,30 +739,31 @@ export function SinglyLinkedDemo({
 
   const hintText =
     step < curMax
-      ? traceHint(source, slide, step, numSim)
-      : page < sequence.length - 1
-        ? `Next: ${sequence[page + 1].n}`
+      ? 'Tap Next for the next step.'
+      : slide < SLIDES.length - 1
+        ? `Next: ${SLIDES[slide + 1].n}`
         : 'End of Singly linked list'
 
   return (
     <div className="bt-demo dq workshop">
       <DemoHeader
         title="Singly linked list"
-        slides={sequence}
-        slide={page}
+        slides={[{ n: 'Explore', max: 0 }, ...SLIDES]}
+        slide={slide + 1}
         onSelectSlide={(idx) => {
           setAutoPlay(false)
-          setPage(idx)
+          setSlide(idx - 1)
         }}
+        viewLabel="Singly linked list view"
         isFullscreen={isFullscreen}
         onToggleFullscreen={onToggleFullscreen}
+        onSwitchToClassic={onSwitchToClassic}
       />
 
-      <div key={slide < 0 ? 'workshop' : slide} ref={boardNavigation} className="bt-stage">
-        {slide < 0 && (
+      <div key={slide} ref={boardNavigation} className="bt-stage">
+        {' '}
+        {slide === -1 && (
           <TraceWorkshop
-            video={slide === VIDEO}
-            onExplore={() => setPage(sequence.findIndex((s) => s.id === EXPLORE))}
             machine={{
               code: SLL_CODE,
               spec: PLAY_SPEC,
@@ -678,7 +774,49 @@ export function SinglyLinkedDemo({
             cases={workshopCases}
           />
         )}
-        <UnitBoard source={source} slide={slide} step={step} />
+        {slide === 0 && (
+          <div className="bt-grid">
+            <div>
+              <h2>How a linked list is kept in memory</h2>
+              <div className="bt-points">
+                <div className="bt-point in">
+                  The nodes of a linked list are not side by side. This table shows the memory. Our three nodes are at
+                  4050, 2000 and 3120.
+                </div>
+                <div className={`bt-point ${step >= 1 ? 'in' : ''}`}>
+                  Where does the list start? A pointer called <b className="bt-red">head</b> stores the address of the
+                  first node. Here head = 4050.
+                </div>
+                <div className={`bt-point ${step >= 2 ? 'in' : ''}`}>
+                  At 4050 the data is 10 and next is 2000. At 2000 the data is 20 and next is 3120. At 3120 the data is
+                  30 and next is NULL, so the list ends.
+                </div>
+                <div className={`bt-point ${step >= 3 ? 'in' : ''}`}>
+                  So the list is 10, 20, 30. The order comes from the addresses, not from the place in memory.
+                </div>
+                <div className={`bt-point ${step >= 4 ? 'in' : ''}`}>
+                  Books show this with two arrays: <b className="bt-blu">INFO</b> for data and{' '}
+                  <b className="bt-blu">LINK</b> for next. They write START for head, and{' '}
+                  <b className="bt-blu">AVAIL</b> for the list of free nodes.
+                </div>
+              </div>
+            </div>
+            <div className="bt-figure">
+              {step < 3 ? (
+                <MemoryTableSvg step={step} />
+              ) : (
+                <ListFig
+                  nodes={[
+                    { id: 'a', v: 10, ad: 4050, x: 0, next: 'b', cls: 'r' },
+                    { id: 'b', v: 20, ad: 2000, x: 1, next: 'c', cls: 'g' },
+                    { id: 'c', v: 30, ad: 3120, x: 2, next: null, cls: 'b' },
+                  ]}
+                  ptr={{ head: 'a' }}
+                />
+              )}
+            </div>
+          </div>
+        )}
 
         {isRunSlide && numSim && runCfg && (
           <div className="bt-run-grid">
@@ -831,6 +969,47 @@ export function SinglyLinkedDemo({
           </div>
         )}
 
+        {slide === 6 && (
+          <TimeCodeView
+            code={SLL_CODE.insertEnd}
+            step={step}
+            marks={{ while: 'n', 't = t->next': 'n' }}
+            rows={[
+              ['Insert at the beginning', 'head already has the address.', 'O(1)'],
+              ['Insert at the end', 'We go through all nodes to find the last one.', 'O(n)'],
+              ['Insert after a value', 'We search for the value first.', 'O(n)'],
+              ['Delete the first node', 'We only move head.', 'O(1)'],
+              ['Search, print, reverse', 'We visit all n nodes.', 'O(n)'],
+              ['Space', 'There are n nodes. Reverse uses only 3 extra pointers, which is O(1).', 'O(n)'],
+            ]}
+          />
+        )}
+
+        {slide === 7 && (
+          <TimeMathView
+            step={step}
+            one="To go through a list, we visit one node and then move to the next. Visiting one node is constant work."
+            many="After visiting 1 node, n-1 nodes are left."
+            mean="So any operation that goes through the whole list takes O(n). An operation only at head takes O(1)."
+            space="A list of n nodes needs O(n) space. Going through it needs only one pointer t, so the extra space is O(1)."
+          />
+        )}
+
+        {slide === 8 && (
+          <TableSlideView
+            heading="Array or linked list?"
+            cols={['Point', 'Array', 'Linked list']}
+            step={step}
+            rows={[
+              ['Reach item k', <><b className="bt-red">O(1)</b>, we go there directly</>, <><b className="bt-red">O(n)</b>, we go node by node</>],
+              ['Insert or delete at the start', <><b className="bt-red">O(n)</b>, all items shift</>, <><b className="bt-red">O(1)</b>, we change one address</>],
+              ['Size', 'fixed', 'can grow and shrink'],
+              ['Memory', 'stores only the data', 'stores the data and one address'],
+              ['Place in memory', 'side by side', 'anywhere'],
+            ]}
+          />
+        )}
+
         {slide === 9 && (
           <ProgramView
             program={FULL_PROG}
@@ -847,11 +1026,34 @@ export function SinglyLinkedDemo({
             }}
           />
         )}
+
+        {slide === 10 && (
+          <ExamView
+            step={step}
+            definition="A singly linked list is a linear collection of nodes, where each node has a data part and the address of the next node. The last node has NULL."
+            points={[
+              'We can move only in the forward direction.',
+              'Insert after t: first p->next = t->next, then t->next = p. If we change the order, we lose the rest of the list.',
+              'Delete t: prev->next = t->next, then free(t).',
+              'Insert at the start takes O(1). Insert at the end and search take O(n).',
+              'We cannot jump directly to item k, as we do in an array.',
+              'Uses: stack, queue, polynomial addition, hash tables.',
+            ]}
+            questions={[
+              'Write algorithms to insert a node at the beginning, at the end and after a given node.',
+              'Write an algorithm to delete a node with a given value.',
+              'Write a C function to reverse a singly linked list. Show it on 4 nodes.',
+              'Compare arrays and linked lists.',
+              'Write a function to count the nodes of a linked list.',
+              'How is a linked list kept in memory? Explain INFO, LINK, START and AVAIL.',
+            ]}
+          />
+        )}
       </div>
 
       <DemoFooter
         hint={hintText}
-        canBack={!(page === 0 && step === 0)}
+        canBack={!(slide === -1 && step === 0)}
         canNext={!(slide === SLIDES.length - 1 && step >= curMax)}
         showAuto={isRunSlide}
         autoPlay={autoPlay}

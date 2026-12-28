@@ -7,12 +7,11 @@ import { parseOps } from './lessonPrimitives'
 import { DequeVisual, Instruction, ManualVisual } from './DequeVisual'
 
 export const worked =
-  'insertRear 10, insertRear 20, insertFront 5, insertFront 2, insertRear 30, deleteRear, deleteFront'
+  'insertRear 10, insertRear 20, insertFront 5, insertFront 2, insertRear 30, deleteRear, deleteFront, deleteFront'
 export function simulateDQ(s: string) {
   return trace(parseOps(DQ_SPEC, s))
 }
-// The program and video delete once more than the HTML numerical exercise.
-const example = simulateDQ(worked + ', deleteFront')
+const example = simulateDQ(worked)
 export const pair = example.frames.filter((f) => f.opIdx === 1).at(-1)!.state
 export const wrapFrames = example.frames.filter((f) => f.opIdx === 2 || f.opIdx === 3)
 const last = trace(parseOps(DQ_SPEC, 'deleteFront'), example.state).frames
@@ -106,7 +105,7 @@ function Check({ stop }: { stop: () => void }) {
   )
 }
 
-export function DequeVideo({ close, next }: { close: () => void; next: () => void }) {
+export function DequeVideo({ close }: { close: () => void }) {
   const player = useStoryPlayer(beats, duration)
   const { beat, step, playing, go, toggle } = player
   const { frame } = beat
@@ -155,7 +154,6 @@ export function DequeVideo({ close, next }: { close: () => void; next: () => voi
             </button>
           ))}
         </div>
-        <button onClick={next}>Numerical →</button>
         <button onClick={close} aria-label="Close video">
           <X /> Close
         </button>

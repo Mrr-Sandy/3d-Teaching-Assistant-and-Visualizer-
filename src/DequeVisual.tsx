@@ -27,7 +27,7 @@ export function DequeVisual({
     if (a < 0 && b < 0) return null
     const direction = end === 'front' ? 1 : -1
     const base = direction === 1 ? 50 : 190
-    const tint = direction === 1 ? '#1a5cbf' : '#c62823'
+    const tint = direction === 1 ? '#7dd3fc' : '#ffcb76'
     const start = a < 0 ? b : a,
       finish = b < 0 ? a : b
     const point = ringTravel(start, finish, cells.length, p, 30 * direction)
@@ -59,7 +59,7 @@ export function DequeVisual({
         <g transform={'translate(' + x(point.x) + ' ' + (base + point.y) + ')'} data-end={end}>
           <rect x="-47" y="-16" width="94" height="32" rx="16" />
           <path d={'M-8 ' + direction * 14 + 'h16l-8 ' + direction * 10 + 'Z'} />
-          <text y="6" fontSize="18" fill="#ffffff">
+          <text y="6" fontSize="18" fill="#10213a">
             {end} {p < 0.5 ? start : finish}
           </text>
         </g>
@@ -71,7 +71,7 @@ export function DequeVisual({
       <div className="dq-label">
         <span>MAX = 4</span>
         {frame?.x !== undefined && (
-          <span style={{ color: '#1a5cbf', opacity: frame.stage === 'read' ? phase(p, 0, 0.6) : 1 }}>
+          <span style={{ color: '#ffda92', opacity: frame.stage === 'read' ? phase(p, 0, 0.6) : 1 }}>
             x = {frame.x}
           </span>
         )}
@@ -108,13 +108,13 @@ export function DequeVisual({
                 y="-43"
                 width="106"
                 height="86"
-                rx="5"
-                stroke={focus === i ? '#14754a' : '#1d2740'}
+                rx="13"
+                stroke={focus === i ? '#69f4cc' : '#58728f'}
                 strokeWidth={focus === i ? 4 : 2}
-                fill={focus === i ? '#d3ecdd' : '#fff'}
+                fill={cell ? '#fffaf0' : '#203654'}
                 strokeDasharray={cell || focus === i ? '' : '6 5'}
               />
-              <text y="-19" fill={cell ? '#495d78' : '#566173'} fontSize="17">
+              <text y="-19" fill={cell ? '#495d78' : '#c5d7ef'} fontSize="17">
                 q[{i}]
               </text>
               {item && visibility > 0 ? (
@@ -123,12 +123,12 @@ export function DequeVisual({
                   y={23 + (1 - visibility) * (cell ? -25 : 24)}
                   opacity={visibility}
                   fontSize="33"
-                  fill="#1d2740"
+                  fill={cell ? '#0f2139' : '#fff'}
                 >
                   {item.value}
                 </text>
               ) : (
-                <text y="21" fill="#566173" fontSize="26">
+                <text y="21" fill="#b7cadf" fontSize="26">
                   –
                 </text>
               )}
@@ -153,14 +153,14 @@ export function DequeVisual({
                 opacity={item.opacity}
                 transform={'translate(' + (40 + 80 * item.slot) + ' ' + (25 + item.offset * 22) + ')'}
               >
-                <rect x="-36" y="-21" width="72" height="42" rx="9" fill="#dbe8fb" />
-                <text textAnchor="middle" y="8" fontSize="23" fontWeight="700" fill="#1d2740">
+                <rect x="-36" y="-21" width="72" height="42" rx="9" fill="#304968" />
+                <text textAnchor="middle" y="8" fontSize="23" fontWeight="700" fill="white">
                   {item.label}
                 </text>
               </g>
             ))}
             {!list.length && p === 1 && (
-              <text x="8" y="33" fill="#1d2740" fontSize="22">
+              <text x="8" y="33" fill="white" fontSize="22">
                 Empty
               </text>
             )}

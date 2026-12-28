@@ -1,26 +1,52 @@
-import { UnitBoard, lessonFrames, sections, nextHint } from './UnitBoard'
-import source from './unit1Board/8.json'
-import { lessonSequence, VIDEO } from './lessonSequence'
 import { boardNavigation } from './boardNavigation'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useRef } from 'react'
+import { Play } from 'lucide-react'
 import {
   AskModal,
   DemoFooter,
   DemoHeader,
+  ExamView,
   ProgramView,
   CodeBox,
-  RingFig,
   parseOps,
+  type SlideMeta,
 } from './lessonPrimitives'
 import { ChoiceCheck } from './motion'
 import { DQ_CODE, DQ_SPEC, FULL_PROG, empty, trace, type Operation, type DQFrame } from './dequeTrace'
-import { DequeVideo, pair, worked, simulateDQ } from './DequeVideo'
+import { DequeVideo, pair, worked, simulateDQ, wrapFrames } from './DequeVideo'
 import { Caption, Instruction, ManualVisual } from './DequeVisual'
 import './deque.css'
 
-const SLIDES = sections(source)
+const SLIDES: SlideMeta[] = [
+  { n: 'Idea', max: 4 },
+  { n: 'Numerical', max: 0 },
+  { n: 'Play', max: 0 },
+  { n: 'Going back', max: 5 },
+  { n: 'Time: code', max: 5 },
+  { n: 'Time: math', max: 2 },
+  { n: 'Program', max: 0 },
+  { n: 'Exam', max: 2 },
+]
 
-const sequence = lessonSequence(SLIDES, false)
+const intro = [
+  [
+    'Can 5 go before 10?',
+    'A deque (say “deck”) lets you add or remove at either end. Dequeue is a removal operation.',
+  ],
+  [
+    'Move front first',
+    'From slot 0, one step back lands at slot 3. The other values stay where they are.',
+  ],
+  ['Write 5 into slot 3', 'Read from front to rear. Follow slots 3 → 0 → 1 to get 5 → 10 → 20.'],
+  [
+    'Only one way in',
+    'An input-restricted deque can accept inserts at the rear and allow removal from either end.',
+  ],
+  [
+    'Only one way out',
+    'An output-restricted deque can accept inserts at either end and allow removal only at the front.',
+  ],
+]
 const modes = ['Both ends', 'Input restricted', 'Output restricted']
 const operations: Operation[] = ['insertFront', 'insertRear', 'deleteFront', 'deleteRear']
 const labels = ['Insert front', 'Insert rear', 'Delete front', 'Delete rear']
@@ -119,18 +145,20 @@ function Cost({ step }: { step: number }) {
 export function DequeDemo({
   isFullscreen,
   onToggleFullscreen,
+  onSwitchToClassic,
 }: {
   isFullscreen: boolean
   onToggleFullscreen: () => void
+  onSwitchToClassic: () => void
 }) {
-  const [page, setPage] = useState(0)
-  const slide = sequence[page].id
-  const video = slide === VIDEO
+  const [slide, setSlide] = useState(0)
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [autoPlay, setAutoPlay] = useState(false)
   const [copied, setCopied] = useState(false)
 
   const [numStr, setNumStr] = useState(worked)
+  const [video, setVideo] = useState(false)
+  const watch = useRef<HTMLButtonElement>(null)
   const [answer, choose] = useState('')
   const [mode, setMode] = useState(0)
   const [playVal, setPlayVal] = useState('25')
@@ -145,19 +173,8 @@ export function DequeDemo({
   const [askInput, setAskInput] = useState('')
   const [askErr, setAskErr] = useState('')
 
-  const numSim = useMemo(() => {
-    const sim = simulateDQ(numStr)
-    return {
-      ...sim,
-      frames: lessonFrames(
-        source.slides[1],
-        numStr,
-        sim.frames,
-        (frame) => frame.stage === 'write' || frame.stage === 'return',
-      ),
-    }
-  }, [numStr])
-  const curMax = slide === 1 ? numSim.frames.length : sequence[page].max
+  const numSim = useMemo(() => simulateDQ(numStr), [numStr])
+  const curMax = slide === 1 ? numSim.frames.length : SLIDES[slide].max
   const step = Math.min(steps[slide] ?? 0, curMax)
 
   useEffect(() => {
@@ -186,25 +203,25 @@ export function DequeDemo({
         e.preventDefault()
         setAutoPlay(false)
         if (step < curMax) setSteps((p) => ({ ...p, [slide]: (p[slide] ?? 0) + 1 }))
-        else if (page < sequence.length - 1) setPage((s) => s + 1)
+        else if (slide < SLIDES.length - 1) setSlide((s) => s + 1)
       } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
         e.preventDefault()
         setAutoPlay(false)
         if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-        else if (page > 0) setPage((s) => s - 1)
+        else if (slide > 0) setSlide((s) => s - 1)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [askOpen, video, page, slide, step, curMax])
+  }, [askOpen, video, slide, step, curMax])
 
   const goNext = () => {
     if (step < curMax) setSteps((p) => ({ ...p, [slide]: (p[slide] ?? 0) + 1 }))
-    else if (page < sequence.length - 1) setPage((s) => s + 1)
+    else if (slide < SLIDES.length - 1) setSlide((s) => s + 1)
   }
   const goBack = () => {
     if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-    else if (page > 0) setPage((s) => s - 1)
+    else if (slide > 0) setSlide((s) => s - 1)
   }
 
   function trigger(fn: Operation, value = playVal.trim()) {
@@ -221,13 +238,6 @@ export function DequeDemo({
   }
 
   const runNumFrame = slide === 1 && step > 0 ? numSim.frames[step - 1] : null
-  const originalCode =
-    slide === 1 &&
-    numStr === source.slides[1].input &&
-    numSim.frames.length === source.slides[1].hints.length
-      ? source.slides[1].notes?.[step].code
-      : undefined
-  const numerical = runNumFrame?.state ?? empty
   const runSeen = useMemo(() => {
     const set = new Set<number>()
     if (slide !== 1) return set
@@ -240,101 +250,100 @@ export function DequeDemo({
 
   const hintText =
     step < curMax
-      ? nextHint(
-          source,
-          slide,
-          step,
-          numSim.frames[step]?.opIdx !== runNumFrame?.opIdx ? numSim.frames[step]?.command : undefined,
-        )
-      : page < sequence.length - 1
-        ? `Next: ${sequence[page + 1].n}`
+      ? 'Tap Next for the next step.'
+      : slide < SLIDES.length - 1
+        ? `Next: ${SLIDES[slide + 1].n}`
         : 'End of D-queue'
 
   return (
     <div className="bt-demo dq">
       <DemoHeader
         title="D-queue"
-        slides={sequence}
-        slide={page}
+        slides={SLIDES}
+        slide={slide}
         onSelectSlide={(idx) => {
           setAutoPlay(false)
-          setPage(idx)
+          setVideo(false)
+          setSlide(idx)
         }}
+        viewLabel="D-queue view"
         isFullscreen={isFullscreen}
         onToggleFullscreen={onToggleFullscreen}
+        onSwitchToClassic={onSwitchToClassic}
       />
 
       {video ? (
         <DequeVideo
-          next={goNext}
           close={() => {
-            setPage(0)
-            requestAnimationFrame(() =>
-              document.querySelector<HTMLButtonElement>('.dq .bt-tab[aria-selected="true"]')?.focus(),
-            )
+            setVideo(false)
+            requestAnimationFrame(() => watch.current?.focus())
           }}
         />
       ) : (
         <div key={slide} ref={boardNavigation} className="bt-stage">
-          <UnitBoard source={source} slide={slide} step={step} />
-          {slide === 3 && step === 1 && (
-            <div className="dq-quiz">
-              <strong>Which slot will insertFront(5) use?</strong>
-              <ChoiceCheck
-                label="Predict the slot"
-                selected={answer}
-                onChoose={choose}
-                prompt="Front is at 0. Take one step back."
-                choices={[
-                  {
-                    id: '0',
-                    label: 'Slot 0',
-                    correct: false,
-                    feedback: 'Slot 0 holds 10. Keep it there and step back once.',
-                  },
-                  {
-                    id: '2',
-                    label: 'Slot 2',
-                    correct: false,
-                    feedback: 'That slot comes after rear. We need the slot before front.',
-                  },
-                  {
-                    id: '3',
-                    label: 'Slot 3',
-                    correct: true,
-                    feedback: 'Yes. Slot 3 comes before 0. Step through the formula to see why.',
-                  },
-                ]}
-              />
+          {slide === 0 && (
+            <div className="dq-split">
+              <div className="dq-intro">
+                <button className="bt-btn main" ref={watch} onClick={() => setVideo(true)}>
+                  <Play /> Watch video
+                </button>
+                <h2>{intro[step][0]}</h2>
+                <p>{intro[step][1]}</p>
+                {step === 0 ? (
+                  <div className="dq-quiz">
+                    <strong>Which slot will insertFront(5) use?</strong>
+                    <ChoiceCheck
+                      label="Predict the slot"
+                      selected={answer}
+                      onChoose={choose}
+                      prompt="Front is at 0. Take one step back."
+                      choices={[
+                        {
+                          id: '0',
+                          label: 'Slot 0',
+                          correct: false,
+                          feedback: 'Slot 0 holds 10. Keep it there and step back once.',
+                        },
+                        {
+                          id: '2',
+                          label: 'Slot 2',
+                          correct: false,
+                          feedback: 'That slot comes after rear. We need the slot before front.',
+                        },
+                        {
+                          id: '3',
+                          label: 'Slot 3',
+                          correct: true,
+                          feedback: 'Yes. Slot 3 comes before 0. Press Next to watch front wrap.',
+                        },
+                      ]}
+                    />
+                  </div>
+                ) : step < 3 ? (
+                  <code>{wrapFrames[step].calc}</code>
+                ) : (
+                  <>
+                    <p>
+                      Use the same end for a stack. Insert at rear and remove at front for a FIFO queue.
+                    </p>
+                    <button
+                      className="bt-btn main"
+                      onClick={() => {
+                        setMode(step - 2)
+                        setSlide(2)
+                      }}
+                    >
+                      Try {modes[step - 2].toLowerCase()} mode
+                    </button>
+                  </>
+                )}
+              </div>
+              <ManualVisual frame={step ? wrapFrames[Math.min(step, 2)] : undefined} initial={pair} />
             </div>
-          )}
-          {slide === 0 && (step === 3 || step === 4) && (
-            <button
-              className="bt-btn main"
-              onClick={() => {
-                setMode(step - 2)
-                setPage(sequence.findIndex((s) => s.id === 2))
-              }}
-            >
-              Try {modes[step - 2].toLowerCase()} mode
-            </button>
-          )}
-          {slide === 4 && (
-            <details data-no-board-tap="">
-              <summary>Compare two calls</summary>
-              <LineCost step={step} />
-            </details>
-          )}
-          {slide === 5 && (
-            <details data-no-board-tap="">
-              <summary>Count array accesses</summary>
-              <Cost step={step} />
-            </details>
           )}
           {slide === 1 && (
             <>
               <div className="dq-bar">
-                <b>MAX = 4:</b>
                 <button
                   className="bt-btn"
                   onClick={() => {
@@ -364,61 +373,42 @@ export function DequeDemo({
                   ))}
                 </div>
               </div>
-              <div className="bt-run-grid">
-                <div className="bt-run-left">
-                  <div className="dq-caption">
-                    <strong className="bt-say">{runNumFrame?.say ?? 'front = -1 means empty.'}</strong>
-                    <span className="bt-calc">{runNumFrame?.calc}</span>
-                  </div>
-                  <div className="deque-log">
-                    <RingFig
-                      v={numerical.slots.map((slot) => slot?.value ?? '')}
-                      f={numerical.front}
-                      r={numerical.rear}
-                      cls={runNumFrame && runNumFrame.focus >= 0 ? { [runNumFrame.focus]: 'g' } : {}}
-                    />
-                    <div className="bt-log">
-                      <table className="bt-table">
-                        <thead>
-                          <tr>
-                            <th>Call</th>
-                            <th>Front</th>
-                            <th>Rear</th>
-                            <th>Queue</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {numSim.rows
-                            .slice(0, numSim.frames[step]?.opIdx ?? numSim.rows.length)
-                            .map((row, i) => (
-                              <tr key={i}>
-                                {row.map((v, j) => (
-                                  <td key={j}>{v}</td>
-                                ))}
-                              </tr>
-                            ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-                <div className="bt-run-right">
-                  <span className="bt-tag">C code, written as it runs</span>
-                  {originalCode ? (
-                    <CodeBox
-                      code={originalCode.text}
-                      hot={originalCode.hot}
-                      seen={new Set(originalCode.seen)}
-                      note={originalCode.note}
-                    />
-                  ) : (
-                    <Instruction
-                      frame={runNumFrame ?? undefined}
-                      seen={step === curMax ? undefined : runSeen}
-                    />
-                  )}
-                </div>
+              <div className="dq-split">
+                <ManualVisual key={numStr} frame={runNumFrame ?? undefined} initial={empty} />
+                <Instruction
+                  frame={runNumFrame ?? undefined}
+                  seen={step === curMax ? undefined : runSeen}
+                />
               </div>
+              {runNumFrame ? (
+                <Caption frame={runNumFrame} />
+              ) : (
+                <p>Start empty with both indices at −1. Choose a call or press Next.</p>
+              )}
+              <details data-no-board-tap="">
+                <summary>Completed calls · {numSim.frames[step]?.opIdx ?? numSim.rows.length}</summary>
+                <table className="bt-table">
+                  <thead>
+                    <tr>
+                      <th>Call</th>
+                      <th>Front</th>
+                      <th>Rear</th>
+                      <th>Queue</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {numSim.rows
+                      .slice(0, numSim.frames[step]?.opIdx ?? numSim.rows.length)
+                      .map((row, i) => (
+                        <tr key={i}>
+                          {row.map((v, j) => (
+                            <td key={j}>{v}</td>
+                          ))}
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </details>
             </>
           )}
           {slide === 2 && (
@@ -534,7 +524,25 @@ export function DequeDemo({
               </div>
             </>
           )}
+          {slide === 3 && (
+            <>
+              <div className="dq-split">
+                <ManualVisual frame={wrapFrames[step]} initial={pair} />
+                <div className="dq-intro">
+                  <h2>Why add MAX?</h2>
+                  <p>
+                    In C, −1 % 4 gives −1. Add 4 before taking the remainder to keep the index in range.
+                  </p>
+                  <code>front = (front − 1 + MAX) % MAX</code>
+                  <p>Try two steps back from 0. The same calculation moves rear back on deletion.</p>
+                </div>
+              </div>
+              <Caption frame={wrapFrames[step]} />
+            </>
+          )}
+          {slide === 4 && <LineCost step={step} />}
 
+          {slide === 5 && <Cost step={step} />}
           {slide === 6 && (
             <>
               <p>
@@ -542,11 +550,11 @@ export function DequeDemo({
                 valid data.
               </p>
               <ProgramView
-                program={source.slides[6].program ?? FULL_PROG}
+                program={FULL_PROG}
                 output={'Overflow\n20 2 5'}
                 copied={copied}
                 onCopy={() => {
-                  navigator.clipboard?.writeText(source.slides[6].program ?? FULL_PROG).then(
+                  navigator.clipboard?.writeText(FULL_PROG).then(
                     () => {
                       setCopied(true)
                       setTimeout(() => setCopied(false), 1800)
@@ -556,6 +564,27 @@ export function DequeDemo({
                 }}
               />
             </>
+          )}
+
+          {slide === 7 && (
+            <ExamView
+              step={step}
+              definition="A D-queue (double ended queue) is a linear list in which insertion and deletion can be done at both ends, front and rear, but not in the middle."
+              points={[
+                'Insert at rear: rear = (rear + 1) % MAX.',
+                'Insert at front: front = (front - 1 + MAX) % MAX.',
+                'Input restricted: insert at one end, delete at both ends.',
+                'Output restricted: delete at one end, insert at both ends.',
+                'All four operations take O(1) time.',
+                'Uses: undo with a limit, checking a palindrome, sharing tasks between CPUs.',
+              ]}
+              questions={[
+                'What is a D-queue? Explain its two types.',
+                'Write algorithms for insertFront and deleteRear.',
+                'How can a D-queue work as a stack and as a queue?',
+                'Show the D-queue after insertRear 4, insertFront 7, insertRear 9, deleteFront.',
+              ]}
+            />
           )}
         </div>
       )}

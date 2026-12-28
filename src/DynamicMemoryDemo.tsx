@@ -1,6 +1,7 @@
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Copy, Pause, Play } from 'lucide-react'
+import { DemoControlsShutter, type DemoControlProps } from './DemoControlsShutter'
 import './basicTerminologyDemo.css'
 
 type CellCls = 'r' | 'g' | 'b'
@@ -272,11 +273,87 @@ function buildFrames(n: number, m: number): RunFrame[] {
   return frames
 }
 
-export function DynamicMemoryDemo({index: slideIdx, select: setSlideIdx, active}: {index:number;select:React.Dispatch<React.SetStateAction<number>>;active:boolean}) {
+function DmaNavBackdrop({ slideId }: { slideId: string }) {
+  return (
+    <div className={`bt-nav-backdrop is-${slideId}`} aria-hidden="true">
+      {slideId === 'why' && (
+        <svg viewBox="0 0 560 52" preserveAspectRatio="xMaxYMid meet">
+          <rect x="246" y="16" width="32" height="22" rx="4" className="m-cell" />
+          <rect x="284" y="16" width="32" height="22" rx="4" className="m-cell" />
+          <path d="M326 27 H364" className="m-arrow" />
+          <rect x="370" y="12" width="104" height="28" rx="6" className="m-box" />
+        </svg>
+      )}
+      {slideId === 'num' && (
+        <svg viewBox="0 0 560 52" preserveAspectRatio="xMaxYMid meet">
+          <rect x="248" y="16" width="42" height="22" rx="5" className="m-cell m-c2" />
+          <path d="M296 27 H342" className="m-arrow" />
+          <rect x="348" y="12" width="126" height="28" rx="6" className="m-frame" />
+          <circle cx="298" cy="27" r="3.5" className="m-pulse" />
+        </svg>
+      )}
+      {slideId === 'funcs' && (
+        <svg viewBox="0 0 560 52" preserveAspectRatio="xMaxYMid meet">
+          <rect x="244" y="15" width="46" height="22" rx="5" className="m-cell m-c1" />
+          <rect x="298" y="15" width="46" height="22" rx="5" className="m-cell m-c2" />
+          <rect x="352" y="15" width="46" height="22" rx="5" className="m-cell m-c3" />
+          <rect x="406" y="15" width="46" height="22" rx="5" className="m-box" />
+        </svg>
+      )}
+      {slideId === 'compare' && (
+        <svg viewBox="0 0 560 52" preserveAspectRatio="xMaxYMid meet">
+          <rect x="246" y="10" width="224" height="32" rx="5" className="m-frame" />
+          <line x1="358" y1="10" x2="358" y2="42" className="m-line" />
+          <rect className="m-row-scan" x="254" y="18" width="96" height="10" rx="2.5" />
+        </svg>
+      )}
+      {slideId === 'mistakes' && (
+        <svg viewBox="0 0 560 52" preserveAspectRatio="xMaxYMid meet">
+          <path d="M254 26 H328" className="m-arrow" />
+          <rect x="338" y="13" width="60" height="26" rx="6" className="m-box" />
+          <circle cx="434" cy="26" r="6" className="m-node m-n3" />
+        </svg>
+      )}
+      {slideId === 'prog' && (
+        <svg viewBox="0 0 560 52" preserveAspectRatio="xMaxYMid meet">
+          <rect x="246" y="9" width="224" height="34" rx="5" className="m-frame" />
+          <rect className="m-row-scan" x="256" y="16" width="204" height="8" rx="2.5" />
+          <line x1="256" y1="32" x2="412" y2="32" className="m-line" />
+        </svg>
+      )}
+      {slideId === 'exam' && (
+        <svg viewBox="0 0 560 52" preserveAspectRatio="xMaxYMid meet">
+          <rect x="284" y="26" width="28" height="16" rx="4" className="m-bar m-b1" />
+          <rect x="328" y="18" width="28" height="24" rx="4" className="m-bar m-b2" />
+          <rect x="372" y="11" width="28" height="31" rx="4" className="m-bar m-b3" />
+          <rect x="416" y="20" width="28" height="22" rx="4" className="m-bar m-b2" />
+        </svg>
+      )}
+    </div>
+  )
+}
+
+export function DynamicMemoryDemo({
+  isFullscreen,
+  onToggleFullscreen,
+  onSwitchPart,
+  onOpenSyllabus,
+  onOpenAdvancedUnit1,
+  gridOn,
+  onToggleGrid,
+  onOpenGuide,
+  onOpenUnits,
+  onExport,
+  onSettings,
+}: DemoControlProps & {
+  onSwitchToClassic?: () => void
+  onSwitchPart?: (part: 'pointers' | 'dma') => void
+}) {
+  const [slideIdx, setSlideIdx] = useState(0)
   const [step, setStep] = useState(0)
   const [auto, setAuto] = useState(false)
-  useEffect(() => { if (!active) setAuto(false) }, [active])
   const [copied, setCopied] = useState(false)
+  const [boardZoom, setBoardZoom] = useState(1)
   const [sizes, setSizes] = useState<[number, number]>([3, 5])
   const [askOpen, setAskOpen] = useState(false)
   const [draftN, setDraftN] = useState('3')
@@ -316,7 +393,6 @@ export function DynamicMemoryDemo({index: slideIdx, select: setSlideIdx, active}
   }
 
   useEffect(() => {
-    if (!active) return
     function onKey(e: KeyboardEvent) {
       if (askOpen) return
       const target = e.target as HTMLElement | null
@@ -336,13 +412,6 @@ export function DynamicMemoryDemo({index: slideIdx, select: setSlideIdx, active}
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
-
-  const hintText =
-    step < slideMax
-      ? slide.hint(step)
-      : slideIdx < SLIDES.length - 1
-        ? SLIDES[slideIdx + 1].tab
-        : ''
 
   const renderPoints = (items: React.ReactNode[]) =>
     items.map((node, i) => (
@@ -379,10 +448,28 @@ export function DynamicMemoryDemo({index: slideIdx, select: setSlideIdx, active}
     setAskOpen(false)
   }
 
-  if (!active) return null
   return (
-    <div className="live-lesson" role="region" aria-label="Dynamic memory allocation classroom lesson">
-      <div ref={boardNavigation} className="bt-body">
+    <div className="bt-demo" role="region" aria-label="Dynamic memory allocation classroom lesson">
+      <div className={`bt-head bt-head-${slide.id}`}>
+        <DmaNavBackdrop slideId={slide.id} />
+        <div className="bt-tabs" role="tablist" aria-label="Lesson slides">
+          {SLIDES.map((s, i) => (
+            <button
+              key={s.id}
+              role="tab"
+              aria-selected={i === slideIdx}
+              onClick={() => {
+                setAuto(false)
+                setSlideIdx(i)
+              }}
+            >
+              {i + 1}. {s.tab}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div ref={boardNavigation} className="bt-body" style={{ zoom: boardZoom }}>
         {slide.id === 'why' && (
           <div className="bt-grid">
             <div>
@@ -647,9 +734,16 @@ export function DynamicMemoryDemo({index: slideIdx, select: setSlideIdx, active}
       </div>
 
       <div className="bt-foot">
-        <div className="bt-hint" aria-live="polite">
-          {hintText ? `Next: ${hintText}` : 'End of Dynamic memory allocation'}
-        </div>
+        {onSwitchPart && (
+          <div className="bt-part-switch" role="group" aria-label="Topic part">
+            <button aria-pressed="false" onClick={() => onSwitchPart('pointers')}>
+              Pointers
+            </button>
+            <button aria-pressed="true" onClick={() => onSwitchPart('dma')}>
+              Dynamic memory
+            </button>
+          </div>
+        )}
         <div className="bt-nav">
           {isRun && (
             <button
@@ -674,6 +768,20 @@ export function DynamicMemoryDemo({index: slideIdx, select: setSlideIdx, active}
           </button>
         </div>
       </div>
+      <DemoControlsShutter
+        boardZoom={boardZoom}
+        onZoomChange={setBoardZoom}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={onToggleFullscreen}
+        onOpenSyllabus={onOpenSyllabus}
+        onOpenAdvancedUnit1={onOpenAdvancedUnit1}
+        gridOn={gridOn}
+        onToggleGrid={onToggleGrid}
+        onOpenGuide={onOpenGuide}
+        onOpenUnits={onOpenUnits}
+        onExport={onExport}
+        onSettings={onSettings}
+      />
 
       {askOpen && (
         <div className="bt-modal-backdrop" role="dialog" aria-modal="true" aria-label="Change dynamic memory question">

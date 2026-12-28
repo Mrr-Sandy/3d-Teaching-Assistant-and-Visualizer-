@@ -188,24 +188,40 @@ export function ChoiceCheck({
 }) {
   const status = useId()
   const chosen = choices.find((c) => c.id === selected)
+  const letters = ['A', 'B', 'C', 'D', 'E']
   return (
-    <>
-      <div role="group" aria-label={label} aria-describedby={status}>
-        {choices.map((c) => (
+    <div className="dv-quiz-box">
+      <div className="dv-quiz-q">
+        <span className="dv-quiz-badge" aria-hidden="true">?</span>
+        <div>
+          <div className="dv-quiz-eyebrow">Quick check</div>
+          <p>{prompt}</p>
+        </div>
+      </div>
+      <div className="dv-quiz-opts" role="group" aria-label={label} aria-describedby={status}>
+        {choices.map((c, idx) => (
           <button
             type="button"
             key={c.id}
             aria-pressed={selected === c.id}
+            data-state={c.id === selected ? (c.correct ? 'correct' : 'wrong') : undefined}
             onClick={() => onChoose(c.id)}
           >
-            {c.id === selected && c.correct && <span aria-hidden="true">✓ </span>}
-            {c.label}
+            <span className="dv-quiz-opt-key" aria-hidden="true">
+              {c.id === selected ? (c.correct ? '✓' : '✕') : (letters[idx] ?? idx + 1)}
+            </span>
+            <span className="dv-quiz-opt-label">{c.label}</span>
           </button>
         ))}
       </div>
-      <div id={status} role="status">
-        {chosen?.feedback ?? prompt}
+      <div
+        id={status}
+        role="status"
+        className="dv-quiz-feedback"
+        data-state={chosen ? (chosen.correct ? 'correct' : 'wrong') : undefined}
+      >
+        {chosen?.feedback ?? 'Choose an option above to check your understanding.'}
       </div>
-    </>
+    </div>
   )
 }

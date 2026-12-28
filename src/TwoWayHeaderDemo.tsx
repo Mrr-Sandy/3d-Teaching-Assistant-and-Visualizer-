@@ -1,6 +1,3 @@
-import { UnitBoard, sections, traceHint } from './UnitBoard'
-import source from './unit1Board/11.json'
-import { lessonSequence, VIDEO, EXPLORE } from './lessonSequence'
 import { TraceWorkshop, type Case } from './TraceWorkshop'
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
@@ -9,8 +6,13 @@ import {
   CodeBox,
   DemoFooter,
   DemoHeader,
+  ExamView,
   FigLView,
+  ListFig,
   ProgramView,
+  TableSlideView,
+  TimeCodeView,
+  TimeMathView,
   addN,
   chainL,
   cloneLState,
@@ -23,10 +25,19 @@ import {
   type LFrame,
   type LState,
   type OpSpec,
+  type SlideMeta,
 } from './lessonPrimitives'
 
-const SLIDES = sections(source)
-const sequence = lessonSequence(SLIDES)
+const SLIDES: SlideMeta[] = [
+  { n: 'Idea', max: 4 },
+  { n: 'Numerical', max: 0 },
+  { n: 'Play', max: 0 },
+  { n: 'Types', max: 3 },
+  { n: 'Time: code', max: 6 },
+  { n: 'Time: math', max: 6 },
+  { n: 'Program', max: 0 },
+  { n: 'Exam', max: 2 },
+]
 
 const TWH_CODE = {
   decl: `struct node {
@@ -264,7 +275,7 @@ const workshopCases: Case[] = [
     ],
     correct: 1,
     teach:
-      'Ask where the search begins. Compare the grounded header under Types, which ends at NULL.',
+      'Ask where the search begins. Compare the linear header in the 3D board, which ends at NULL.',
     exit: 'What if a data node also held 2?',
     reason: 'Remove that node. H stays and its count decreases.',
   },
@@ -312,12 +323,13 @@ const workshopCases: Case[] = [
 export function TwoWayHeaderDemo({
   isFullscreen,
   onToggleFullscreen,
+  onSwitchToClassic,
 }: {
   isFullscreen: boolean
   onToggleFullscreen: () => void
+  onSwitchToClassic: () => void
 }) {
-  const [page, setPage] = useState(0)
-  const slide = sequence[page].id
+  const [slide, setSlide] = useState(-1)
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [autoPlay, setAutoPlay] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -372,25 +384,25 @@ export function TwoWayHeaderDemo({
         e.preventDefault()
         setAutoPlay(false)
         if (step < curMax) setSteps((p) => ({ ...p, [slide]: (p[slide] ?? 0) + 1 }))
-        else if (page < sequence.length - 1) setPage((s) => s + 1)
+        else if (slide < SLIDES.length - 1) setSlide((s) => s + 1)
       } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
         e.preventDefault()
         setAutoPlay(false)
         if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-        else if (page > 0) setPage((s) => s - 1)
+        else if (slide >= 0) setSlide((s) => s - 1)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [askOpen, page, slide, step, curMax])
+  }, [askOpen, slide, step, curMax])
 
   const goNext = () => {
     if (step < curMax) setSteps((p) => ({ ...p, [slide]: (p[slide] ?? 0) + 1 }))
-    else if (page < sequence.length - 1) setPage((s) => s + 1)
+    else if (slide < SLIDES.length - 1) setSlide((s) => s + 1)
   }
   const goBack = () => {
     if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-    else if (page > 0) setPage((s) => s - 1)
+    else if (slide >= 0) setSlide((s) => s - 1)
   }
 
   const triggerPlayOp = (cmd: string) => {
@@ -425,35 +437,88 @@ export function TwoWayHeaderDemo({
 
   const hintText =
     step < curMax
-      ? traceHint(source, slide, step, numSim)
-      : page < sequence.length - 1
-        ? `Next: ${sequence[page + 1].n}`
+      ? 'Tap Next for the next step.'
+      : slide < SLIDES.length - 1
+        ? `Next: ${SLIDES[slide + 1].n}`
         : 'End of Two-way header list'
 
   return (
     <div className="bt-demo dq workshop">
       <DemoHeader
         title="Two-way header list"
-        slides={sequence}
-        slide={page}
+        slides={[{ n: 'Explore', max: 0 }, ...SLIDES]}
+        slide={slide + 1}
         onSelectSlide={(idx) => {
           setAutoPlay(false)
-          setPage(idx)
+          setSlide(idx - 1)
         }}
+        viewLabel="Two-way header list view"
         isFullscreen={isFullscreen}
         onToggleFullscreen={onToggleFullscreen}
+        onSwitchToClassic={onSwitchToClassic}
       />
 
-      <div key={slide < 0 ? 'workshop' : slide} ref={boardNavigation} className="bt-stage">
-        {slide < 0 && (
-          <TraceWorkshop
-            video={slide === VIDEO}
-            onExplore={() => setPage(sequence.findIndex((s) => s.id === EXPLORE))}
-            machine={twhMachineCfg}
-            cases={workshopCases}
-          />
+      <div key={slide} ref={boardNavigation} className="bt-stage">
+        {' '}
+        {slide === -1 && <TraceWorkshop machine={twhMachineCfg} cases={workshopCases} />}
+        {slide === 0 && (
+          <div className="bt-grid">
+            <div>
+              <h2>What is a two-way header list?</h2>
+              <div className="bt-points">
+                <div className="bt-point in">
+                  In a doubly linked list, the first and last nodes have NULL on one side. So insert and delete must
+                  check for NULL every time.
+                </div>
+                <div className={`bt-point ${step >= 1 ? 'in' : ''}`}>
+                  To avoid this, we add one extra node at the start, called the <b className="bt-red">header node</b>. It
+                  does not store list data. We can keep the <b className="bt-blu">number of nodes</b> in it.
+                </div>
+                <div className={`bt-point ${step >= 2 ? 'in' : ''}`}>
+                  In a <b className="bt-red">two-way header list</b>, the last node is also joined back to the header,
+                  in both directions.
+                </div>
+                <div className={`bt-point ${step >= 3 ? 'in' : ''}`}>
+                  Even when the list is empty, the header is there, and it points to itself. So head is never NULL.
+                </div>
+                <div className={`bt-point ${step >= 4 ? 'in' : ''}`}>
+                  Now every data node has a node before it and a node after it. So{' '}
+                  <b className="bt-grn">the same code works</b> for the first, middle and last node.
+                </div>
+              </div>
+            </div>
+            <div className="bt-figure">
+              {step < 1 ? (
+                <ListFig
+                  kind="d"
+                  nodes={[
+                    { id: 'a', v: 10, ad: 3120, x: 0, next: 'b', prev: null },
+                    { id: 'b', v: 20, ad: 1480, x: 1, next: null, prev: 'a' },
+                  ]}
+                  ptr={{ head: 'a' }}
+                />
+              ) : step === 3 ? (
+                <ListFig
+                  kind="d"
+                  circ
+                  nodes={[{ id: 'h', v: 0, ad: 2000, x: 0, next: 'h', prev: 'h', cls: 'y' }]}
+                  ptr={{ head: 'h' }}
+                />
+              ) : (
+                <ListFig
+                  kind="d"
+                  circ
+                  nodes={[
+                    { id: 'h', v: 2, ad: 2000, x: 0, next: 'a', prev: 'b', cls: 'y' },
+                    { id: 'a', v: 10, ad: 3120, x: 1, next: 'b', prev: 'h' },
+                    { id: 'b', v: 20, ad: 1480, x: 2, next: 'h', prev: 'a' },
+                  ]}
+                  ptr={{ head: 'h' }}
+                />
+              )}
+            </div>
+          </div>
         )}
-        <UnitBoard source={source} slide={slide} step={step} />
 
         {slide === 1 && (
           <div className="bt-run-grid">
@@ -605,6 +670,50 @@ export function TwoWayHeaderDemo({
           </div>
         )}
 
+        {slide === 3 && (
+          <TableSlideView
+            heading="Types of header lists"
+            cols={['Type', 'What the last node stores', 'The list is empty when']}
+            step={step}
+            rows={[
+              ['Grounded header list', 'NULL', <code>head-&gt;next == NULL</code>],
+              ['Circular header list', 'address of the header', <code>head-&gt;next == head</code>],
+              ['Two-way circular header list', 'next = header, and header->prev = last', <code>head-&gt;next == head</code>],
+            ]}
+            endNote={
+              <>
+                Books write <b className="bt-blu">START</b> for the address of the header,{' '}
+                <b className="bt-blu">FORW</b> for next and <b className="bt-blu">BACK</b> for prev.
+              </>
+            }
+          />
+        )}
+
+        {slide === 4 && (
+          <TimeCodeView
+            code={TWH_CODE.insertAfter}
+            step={step}
+            rows={[
+              ['Insert at the beginning', 'We insert after the header.', 'O(1)'],
+              ['Insert at the end', 'head->prev gives the last node.', 'O(1)'],
+              ['Delete a known node', 'We change 2 addresses, with no NULL check.', 'O(1)'],
+              ['Count the nodes', 'The header already stores the count.', 'O(1)'],
+              ['Search or print', 'We visit all n nodes.', 'O(n)'],
+              ['Space', 'There are n nodes and 1 header.', 'O(n)'],
+            ]}
+          />
+        )}
+
+        {slide === 5 && (
+          <TimeMathView
+            step={step}
+            one="To search, we check one node and move to the next. Checking one node is constant work."
+            many="After checking 1 node, n-1 nodes are left before we come back to the header."
+            mean="So search takes O(n). Insert at both ends and counting the nodes take O(1)."
+            space="There are n + 1 nodes. The extra 1 is constant, so space is O(n)."
+          />
+        )}
+
         {slide === 6 && (
           <ProgramView
             program={FULL_PROG}
@@ -621,11 +730,33 @@ export function TwoWayHeaderDemo({
             }}
           />
         )}
+
+        {slide === 7 && (
+          <ExamView
+            step={step}
+            definition="A two-way header list is a doubly linked list that always has a special node, the header, at the beginning. In the circular form, the last node points to the header and the header points back to the last node."
+            points={[
+              'The header node does not store list data. It can store the number of nodes.',
+              'The list is empty when head->next = head and head->prev = head.',
+              'Insert after t: change 4 addresses. No NULL check is needed.',
+              'Delete t: change 2 addresses. The same code works for every node.',
+              'Insert at the end takes O(1), using head->prev.',
+              'Uses: polynomials, text editors, memory management.',
+            ]}
+            questions={[
+              'What is a header linked list? Explain its types.',
+              'Write algorithms to insert and delete in a two-way circular header list.',
+              'What are the advantages of a header node?',
+              'Draw a two-way header list with 3 nodes and mark all links.',
+              'How do we know that a header list is empty?',
+            ]}
+          />
+        )}
       </div>
 
       <DemoFooter
         hint={hintText}
-        canBack={!(page === 0 && step === 0)}
+        canBack={!(slide === -1 && step === 0)}
         canNext={!(slide === SLIDES.length - 1 && step >= curMax)}
         showAuto={slide === 1}
         autoPlay={autoPlay}

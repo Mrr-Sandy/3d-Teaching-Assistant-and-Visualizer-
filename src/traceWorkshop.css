@@ -52,11 +52,13 @@
 }
 .tw-actions button:first-child,
 .tw-transport button:first-child {
-  background: var(--ink);
+  background: #175cb9;
   color: white;
 }
 .tw-map {
-  color: var(--ink);
+  background: #112440;
+  color: white;
+  border-radius: 20px;
   padding: 16px;
   min-width: 0;
 }
@@ -66,14 +68,14 @@
   max-height: 30vh;
 }
 .tw-key {
-  color: var(--grn);
+  color: #7debd0;
   font-weight: 700;
 }
 .tw-key span + span {
-  color: var(--red);
+  color: #ffc77e;
 }
 .tw-key small {
-  color: var(--dim);
+  color: #bed3ee;
 }
 .tw-pointers,
 .tw-fields {
@@ -81,10 +83,10 @@
   min-height: 1.4em;
 }
 .tw-fields {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid #51657e;
   padding-top: 8px;
   margin-top: 6px;
-  color: var(--ink);
+  color: #cfe6ff;
   font:
     0.88em Consolas,
     monospace;
@@ -106,7 +108,7 @@
 .tw-caption {
   margin-top: 10px;
   padding: 10px 16px;
-  background: transparent;
+  background: #e4effb;
   border-radius: 10px;
   line-height: 1.4;
 }
@@ -118,8 +120,10 @@
   min-width: 65px;
 }
 .tw-code {
+  background: #fff;
   padding: 10px;
-  border-block: 1px solid var(--line);
+  border: 1px solid #bbcadd;
+  border-radius: 14px;
   white-space: pre-wrap;
   font:
     clamp(15px, 1.17vw, 23px)/1.35 Consolas,
@@ -135,8 +139,8 @@
   margin-bottom: 6px;
 }
 .tw-active {
-  background: var(--hot);
-  box-shadow: inset 4px 0 var(--red);
+  background: #ffe49c;
+  box-shadow: inset 4px 0 #a95800;
   font-weight: bold;
 }
 .tw-caption {
@@ -181,118 +185,5 @@
   .tw-caption {
     margin-top: 5px;
     padding-block: 6px;
-  }
-}
-
-.tw {
-  width: min(100%, 64em);
-  margin-inline: auto;
-}
-.tw-cases,
-.tw-transport {
-  justify-content: center;
-}
-.tw-cases button[aria-pressed='true'] {
-  background: #d9eafe;
-  color: #104a89;
-  border-color: #3074b8;
-}
-.tw-scene,
-.tw-caption {
-  width: min(100%, 44em);
-  margin-inline: auto;
-}
-.tw-scene .tw-code {
-  display: flex;
-  gap: 4px 12px;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  margin-top: 6px;
-  padding: 6px;
-}
-.tw-scene .tw-code strong {
-  margin: 0;
-}
-.tw-scene .tw-active {
-  padding-inline: 8px;
-}
-.tw-caption {
-  text-align: center;
-}
-.tw-film {
-  display: flex;
-  flex-direction: column;
-}
-.tw-transport {
-  order: 1;
-  margin: 10px 0 0;
-}
-.tw-transport input {
-  max-width: 14em;
-}
-@media (max-height: 810px) {
-  .tw-scene .tw-map svg {
-    max-height: 24vh;
-  }
-  .tw-transport {
-    gap: 5px;
-  }
-  .tw-transport button {
-    padding-inline: 9px;
-  }
-}
-
-/* The node labels and arrows already show these references during playback. */
-.tw-scene .tw-fields,
-.tw-scene .tw-pointers {
-  display: none;
-}
-.tw-scene .tw-map {
-  padding-block: 8px;
-}
-.tw-scene .tw-key {
-  justify-content: center;
-}
-.tw-scene .tw-key small {
-  margin-left: 8px;
-}
-.tw-scene .tw-code {
-  white-space: normal;
-}
-.tw-transport input {
-  flex: 1 1 90px;
-}
-.dq.workshop .bt-stage:has(.tw-film) {
-  padding-block: 4px;
-}
-@media (max-height: 750px) {
-  .tw-scene .tw-map svg {
-    max-height: 23vh;
-  }
-  .tw-caption {
-    font-size: 1em;
-  }
-}
-
-.tw-map svg,
-.tw-caption,
-.tw-question h2 {
-  font-family: var(--writing);
-}
-.tw-caption {
-  font-size: 1.32em;
-  line-height: 1.18;
-}
-.tw-film .tw-transport {
-  border-top: 1px solid var(--line);
-  padding-top: 4px;
-}
-@media (max-height: 750px) {
-  .tw-caption {
-    font-size: 1.18em;
-  }
-  .tw-scene .tw-map svg {
-    max-height: 21vh;
   }
 }

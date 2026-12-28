@@ -1,6 +1,3 @@
-import { UnitBoard, lessonFrames, sections, traceHint } from './UnitBoard'
-import source from './unit1Board/9.json'
-import { lessonSequence, VIDEO, EXPLORE } from './lessonSequence'
 import { TraceWorkshop, type Case } from './TraceWorkshop'
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
@@ -9,8 +6,13 @@ import {
   CodeBox,
   DemoFooter,
   DemoHeader,
+  ExamView,
   FigLView,
+  ListFig,
   ProgramView,
+  TableSlideView,
+  TimeCodeView,
+  TimeMathView,
   addN,
   adrL,
   chainL,
@@ -24,10 +26,19 @@ import {
   type LFrame,
   type LState,
   type OpSpec,
+  type SlideMeta,
 } from './lessonPrimitives'
 
-const SLIDES = sections(source)
-const sequence = lessonSequence(SLIDES)
+const SLIDES: SlideMeta[] = [
+  { n: 'Idea', max: 4 },
+  { n: 'Ways', max: 4 },
+  { n: 'Numerical', max: 0 },
+  { n: 'Play', max: 0 },
+  { n: 'Time: code', max: 5 },
+  { n: 'Time: math', max: 6 },
+  { n: 'Program', max: 0 },
+  { n: 'Exam', max: 2 },
+]
 
 const PQ_CODE = {
   decl: `struct node {
@@ -197,6 +208,45 @@ const pqMachineCfg = {
   },
 }
 
+function HospitalCards({ step }: { step: number }) {
+  const cards = [
+    ['A', 'fever', 3],
+    ['B', 'heart', 1],
+    ['C', 'bone', 2],
+  ] as const
+  return (
+    <svg className="bt-svg" viewBox="0 0 600 240" style={{ maxWidth: 480 }} aria-hidden="true">
+      {cards.map(([n, w, p], i) => {
+        const x = 20 + i * 190
+        const hot = step >= 1 && p === 1
+        return (
+          <g key={n}>
+            <rect
+              x={x}
+              y={34}
+              width={170}
+              height={108}
+              rx={8}
+              fill={hot ? '#fbdcd8' : '#fff'}
+              stroke={hot ? '#cf2f2a' : '#1d2740'}
+              strokeWidth={2.4}
+            />
+            <text x={x + 85} y={78} fontSize={32} fontWeight={700} textAnchor="middle" fill={hot ? '#cf2f2a' : '#1d2740'}>
+              {n}
+            </text>
+            <text x={x + 85} y={118} fontSize={24} textAnchor="middle" fill="#1d2740">
+              {w}
+            </text>
+            <text x={x + 85} y={184} fontSize={23} fontWeight={700} textAnchor="middle" fill="#566173">
+              priority {p}
+            </text>
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
 const workshopCases: Case[] = [
   {
     label: 'Equal ranks',
@@ -256,12 +306,13 @@ const workshopCases: Case[] = [
 export function PriorityQueueDemo({
   isFullscreen,
   onToggleFullscreen,
+  onSwitchToClassic,
 }: {
   isFullscreen: boolean
   onToggleFullscreen: () => void
+  onSwitchToClassic: () => void
 }) {
-  const [page, setPage] = useState(0)
-  const slide = sequence[page].id
+  const [slide, setSlide] = useState(-1)
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [autoPlay, setAutoPlay] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -280,19 +331,7 @@ export function PriorityQueueDemo({
   const [playQueue, setPlayQueue] = useState<LFrame[]>([])
   const [playCur, setPlayCur] = useState<LFrame | null>(null)
 
-  const numSim = useMemo(() => {
-    const sim = simulateLMachine({ ...pqMachineCfg, input: numStr })
-    return {
-      ...sim,
-      frames: lessonFrames(
-        source.slides[2],
-        numStr,
-        sim.frames,
-        (frame, previous) =>
-          frame.fn === 'del' && previous.hot.includes(lineNo(PQ_CODE, 'del', 'front = front->next')),
-      ),
-    }
-  }, [numStr])
+  const numSim = useMemo(() => simulateLMachine({ ...pqMachineCfg, input: numStr }), [numStr])
   const curMax = slide === 2 ? numSim.frames.length : (SLIDES[slide]?.max ?? 0)
   const step = Math.min(steps[slide] ?? 0, curMax)
 
@@ -327,25 +366,25 @@ export function PriorityQueueDemo({
         e.preventDefault()
         setAutoPlay(false)
         if (step < curMax) setSteps((p) => ({ ...p, [slide]: (p[slide] ?? 0) + 1 }))
-        else if (page < sequence.length - 1) setPage((s) => s + 1)
+        else if (slide < SLIDES.length - 1) setSlide((s) => s + 1)
       } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
         e.preventDefault()
         setAutoPlay(false)
         if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-        else if (page > 0) setPage((s) => s - 1)
+        else if (slide >= 0) setSlide((s) => s - 1)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [askOpen, page, slide, step, curMax])
+  }, [askOpen, slide, step, curMax])
 
   const goNext = () => {
     if (step < curMax) setSteps((p) => ({ ...p, [slide]: (p[slide] ?? 0) + 1 }))
-    else if (page < sequence.length - 1) setPage((s) => s + 1)
+    else if (slide < SLIDES.length - 1) setSlide((s) => s + 1)
   }
   const goBack = () => {
     if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-    else if (page > 0) setPage((s) => s - 1)
+    else if (slide >= 0) setSlide((s) => s - 1)
   }
 
   const triggerPlayOp = (cmd: string) => {
@@ -380,35 +419,88 @@ export function PriorityQueueDemo({
 
   const hintText =
     step < curMax
-      ? traceHint(source, slide, step, numSim)
-      : page < sequence.length - 1
-        ? `Next: ${sequence[page + 1].n}`
+      ? 'Tap Next for the next step.'
+      : slide < SLIDES.length - 1
+        ? `Next: ${SLIDES[slide + 1].n}`
         : 'End of Priority queue'
 
   return (
     <div className="bt-demo dq workshop">
       <DemoHeader
         title="Priority Queue"
-        slides={sequence}
-        slide={page}
+        slides={[{ n: 'Explore', max: 0 }, ...SLIDES]}
+        slide={slide + 1}
         onSelectSlide={(idx) => {
           setAutoPlay(false)
-          setPage(idx)
+          setSlide(idx - 1)
         }}
+        viewLabel="Priority queue view"
         isFullscreen={isFullscreen}
         onToggleFullscreen={onToggleFullscreen}
+        onSwitchToClassic={onSwitchToClassic}
       />
 
-      <div key={slide < 0 ? 'workshop' : slide} ref={boardNavigation} className="bt-stage">
-        {slide < 0 && (
-          <TraceWorkshop
-            video={slide === VIDEO}
-            onExplore={() => setPage(sequence.findIndex((s) => s.id === EXPLORE))}
-            machine={pqMachineCfg}
-            cases={workshopCases}
+      <div key={slide} ref={boardNavigation} className="bt-stage">
+        {' '}
+        {slide === -1 && <TraceWorkshop machine={pqMachineCfg} cases={workshopCases} />}
+        {slide === 0 && (
+          <div className="bt-grid">
+            <div>
+              <h2>What is a priority queue?</h2>
+              <div className="bt-points">
+                <div className="bt-point in">
+                  In a hospital emergency, a serious patient is treated first, even if he came last. So the order of
+                  coming is not the only thing that matters.
+                </div>
+                <div className={`bt-point ${step >= 1 ? 'in' : ''}`}>
+                  In a <b className="bt-red">priority queue</b>, every item has a priority number. The item with the{' '}
+                  <b className="bt-blu">highest priority is deleted first</b>.
+                </div>
+                <div className={`bt-point ${step >= 2 ? 'in' : ''}`}>
+                  If two items have the same priority, the one that <b className="bt-grn">came first</b> is deleted
+                  first, like in a normal queue.
+                </div>
+                <div className={`bt-point ${step >= 3 ? 'in' : ''}`}>
+                  In our example, 1 is the highest priority, then 2, then 3. So B, the heart patient, goes first.
+                </div>
+                <div className={`bt-point ${step >= 4 ? 'in' : ''}`}>
+                  There are two types. <b className="bt-blu">Ascending</b>: the smallest value is deleted first.{' '}
+                  <b className="bt-blu">Descending</b>: the largest value is deleted first.
+                </div>
+              </div>
+            </div>
+            <div className="bt-figure">
+              {step < 3 ? (
+                <HospitalCards step={step} />
+              ) : (
+                <ListFig
+                  kind="p"
+                  nodes={[
+                    { id: 'a', v: 'B', pr: 1, ad: 3120, x: 0, next: 'b', cls: 'r' },
+                    { id: 'b', v: 'C', pr: 2, ad: 1480, x: 1, next: 'c' },
+                    { id: 'c', v: 'A', pr: 3, ad: 2000, x: 2, next: null },
+                  ]}
+                  ptr={{ front: 'a' }}
+                />
+              )}
+            </div>
+          </div>
+        )}
+
+        {slide === 1 && (
+          <TableSlideView
+            heading="Four ways to make a priority queue"
+            cols={['Way', 'Insert', 'Delete', 'Note']}
+            step={step}
+            rows={[
+              ['Unsorted array', <b className="bt-red">O(1)</b>, <b className="bt-red">O(n)</b>, 'We search for the highest priority at every delete.'],
+              ['Sorted array', <b className="bt-red">O(n)</b>, <b className="bt-red">O(1)</b>, 'We shift items at every insert to keep the order.'],
+              ['Sorted linked list', <b className="bt-red">O(n)</b>, <b className="bt-red">O(1)</b>, 'We find the correct place, but we do not shift. We use this one.'],
+              ['Heap', <b className="bt-red">O(log n)</b>, <b className="bt-red">O(log n)</b>, 'It is fast in both. We will study it in Unit 4.'],
+            ]}
+            endNote="Another way is to keep one separate queue for each priority number. Then we insert directly in the correct queue, so insert takes O(1)."
           />
         )}
-        <UnitBoard source={source} slide={slide} step={step} />
 
         {slide === 2 && (
           <div className="bt-run-grid">
@@ -529,6 +621,31 @@ export function PriorityQueueDemo({
           </div>
         )}
 
+        {slide === 4 && (
+          <TimeCodeView
+            code={PQ_CODE.insert}
+            step={step}
+            marks={{ while: 'up to n', '  t = t->next': 'up to n' }}
+            rows={[
+              ['Insert, worst case', 'We go through all n nodes to find the place.', 'O(n)'],
+              ['Insert, best case', 'The new item goes first, so we do not search.', 'O(1)'],
+              ['Delete', 'The first node always has the highest priority.', 'O(1)'],
+              ['Space', 'There are n nodes.', 'O(n)'],
+              ['Extra space', 'One insert makes only one node.', 'O(1)'],
+            ]}
+          />
+        )}
+
+        {slide === 5 && (
+          <TimeMathView
+            step={step}
+            one="In the worst case, the new item has the lowest priority. Then we check every node till the end. Checking one node is constant work."
+            many="After checking 1 node, n-1 nodes are left."
+            mean="So one insert takes O(n) in the worst case, and delete takes O(1). Inserting n items in this way can take O(n²)."
+            space="For n items we need n nodes, so space is O(n)."
+          />
+        )}
+
         {slide === 6 && (
           <ProgramView
             program={FULL_PROG}
@@ -545,11 +662,32 @@ export function PriorityQueueDemo({
             }}
           />
         )}
+
+        {slide === 7 && (
+          <ExamView
+            step={step}
+            definition="A priority queue is a collection of elements in which each element has a priority. The element with the highest priority is deleted first. Elements of equal priority are deleted in the order they were added."
+            points={[
+              'It does not always follow FIFO, because priority comes first.',
+              'There are two types: ascending and descending.',
+              'It can be made with an unsorted array, a sorted array, a linked list, many queues or a heap.',
+              'Sorted linked list: insert takes O(n) and delete takes O(1). Heap: both take O(log n).',
+              'Uses: CPU scheduling, Dijkstra, Huffman coding, hospital systems.',
+            ]}
+            questions={[
+              'What is a priority queue? How is it different from a simple queue?',
+              'Write an algorithm to insert in a priority queue using a linked list.',
+              'Insert (P,2), (Q,1), (R,2), (S,3), then delete twice. Show each step.',
+              'Compare the ways to implement a priority queue.',
+              'Explain ascending and descending priority queues.',
+            ]}
+          />
+        )}
       </div>
 
       <DemoFooter
         hint={hintText}
-        canBack={!(page === 0 && step === 0)}
+        canBack={!(slide === -1 && step === 0)}
         canNext={!(slide === SLIDES.length - 1 && step >= curMax)}
         showAuto={slide === 2}
         autoPlay={autoPlay}
