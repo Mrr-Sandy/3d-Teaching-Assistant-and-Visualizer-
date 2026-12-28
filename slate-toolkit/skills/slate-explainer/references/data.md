@@ -1,6 +1,6 @@
 # Data · Basic Terminology · Unit 1
 
-Source at review time is the Data tab of #/data-structure/unit-1/topic-1/playground. Inspect BasicTerminologyDemo.tsx and SlideExplainerVideo.tsx again before editing. The entire five-scene loop uses a Canvas 2D stage, simulated depth, browser English/Hindi speech and drawn captions. Scene names below identify the original. The proposed direction is adjustable.
+The current lesson is #/data-structure/unit-1/topic-1. Start with EarlyClassroom.tsx and unit1Board/1.json. The following notes describe the earlier design. The entire five-scene loop uses a Canvas 2D stage, simulated depth, browser English/Hindi speech and drawn captions. Scene names below identify the original. The proposed direction is adjustable.
 
 | Scene | What the demo does | A stronger version |
 |---|---|---|

@@ -9,6 +9,8 @@ test('default syllabus, combined topics and subtopics', () => {
       ['Arrays', 'Searching', 'Sorting'],
       ['Linked lists', 'Stacks', 'Queues'],
       ['Trees', 'Graphs'],
+      ['Coming soon'],
+      ['Coming soon'],
     ],
   )
   const c = extract(

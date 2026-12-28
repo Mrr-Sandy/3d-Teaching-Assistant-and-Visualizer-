@@ -2,23 +2,25 @@ import { test, expect, type Page } from '@playwright/test'
 import { story } from '../src/dataStory'
 const route = '/#/data-structure/unit-1/topic-1/playground'
 test.use({ hasTouch: true })
-test('direct video shortcut preserves the board, supports a full silent run and closes', async ({
+test('theory appears before video, and video closes back to the theory', async ({
   page,
 }) => {
   test.setTimeout(85000)
   await page.goto(route)
-  const example = page.getByLabel('Example', { exact: true })
-  const initial = await example.inputValue()
-  await page.getByRole('button', { name: 'Watch video', exact: true }).tap()
+  await expect(page.getByRole('heading', { name: 'What is a data structure?' })).toBeVisible()
   const v = page.locator('.dv')
+  await expect(v).toHaveCount(0)
+  await page.getByRole('button', { name: 'Controls', exact: true }).tap()
+  await page.getByRole('button', { name: 'Video', exact: true }).tap()
+  await expect(v).toBeVisible()
   await v.getByLabel('English voice').click()
   await v.getByLabel('Video speed').selectOption('2')
   await expect(v.getByLabel('Replay video', { exact: true })).toBeVisible({ timeout: 70000 })
   await v.getByRole('button', { name: 'Tree', exact: true }).tap()
   await expect(v.getByRole('status')).toContainText('relationships')
-  await page.getByRole('button', { name: 'Close video', exact: true }).tap()
+  await page.getByRole('button', { name: 'Back', exact: true }).tap()
   await expect(v).toHaveCount(0)
-  await expect(example).toHaveValue(initial)
+  await expect(page.getByRole('heading', { name: 'What is a data structure?' })).toBeVisible()
 })
 async function open(page: Page) {
   await page.goto(route)

@@ -111,7 +111,7 @@
   border-radius: 7px;
 }
 .unit-entry > svg:last-child,
-.topic-entry a:last-child {
+.topic-entry a + a {
   margin-left: auto;
   color: var(--sub);
 }
@@ -135,7 +135,7 @@
   flex: 1;
   font-weight: 550;
 }
-.topic-entry a:last-child {
+.topic-entry a + a {
   font-size: 13px;
 }
 .topic-entry svg {
@@ -351,7 +351,7 @@
     padding: 4px 12px;
     gap: 6px;
   }
-  .topic-entry a:last-child span {
+  .topic-entry a + a span {
     display: none;
   }
   .course-playground .lesson {
@@ -439,3 +439,5 @@
   width: 15px;
   height: 15px;
 }
+
+.topic-entry a svg:last-child {margin-left:auto}

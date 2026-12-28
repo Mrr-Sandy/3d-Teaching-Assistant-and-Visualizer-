@@ -800,3 +800,89 @@ main:has(.dv) > .show {
   color: #586981;
   opacity: 1;
 }
+
+/* Topic 1 keeps the original interactive scenes on the classroom paper. */
+.bt-demo .bt-body:has(> .dv) {
+  padding: 4px clamp(16px, 3vw, 48px);
+}
+.bt-demo .bt-body > .dv {
+  max-width: 1000px;
+  min-height: 325px;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  gap: 6px;
+  border-radius: 0;
+}
+.bt-body > .dv .dv-frame,
+.bt-body > .dv .dv-stage {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+.bt-body > .dv .dv-frame {
+  padding-bottom: 0 !important;
+}
+.bt-body > .dv .dv-top {
+  justify-content: center;
+}
+.bt-body > .dv .dv-stage h2 {
+  text-align: center;
+  font: 700 clamp(23px, 3cqw, 32px)/1.2 UnitKalam, sans-serif;
+  letter-spacing: normal;
+}
+.bt-body > .dv .dv-scene {
+  width: min(100%, 840px);
+  margin-inline: auto;
+}
+.bt-body > .dv .dv-controls,
+.bt-body > .dv .dv-chapters {
+  grid-area: auto;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+.bt-body > .dv .dv-controls input[type='range'] {
+  position: static;
+  flex: 0 1 210px;
+  width: 20%;
+  min-width: 92px;
+  height: 36px;
+  accent-color: #14754a;
+  order: 0;
+}
+.bt-body > .dv .dv-controls :is(button, select),
+.bt-body > .dv .dv-chapters button {
+  flex: none;
+  min-height: 44px;
+  min-width: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid #c4cecc;
+  border-radius: 10px;
+  color: #1d2740;
+  background: white;
+  font-weight: 600;
+}
+.bt-body > .dv .dv-chapters button {
+  border-color: transparent;
+  background: transparent;
+  color: #485c76;
+}
+.bt-body > .dv :is(.dv-controls, .dv-chapters) button:hover:not(:disabled) {
+  background: #eaf2ff;
+  color: #1a5cbf;
+}
+.bt-body > .dv .dv-controls .dv-play,
+.bt-body > .dv .dv-chapters button[aria-pressed='true'] {
+  color: #fff;
+  background: #1d2740;
+}
+.bt-body > .dv .dv-controls button:disabled {
+  opacity: .45;
+}

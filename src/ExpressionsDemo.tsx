@@ -1,6 +1,6 @@
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, Maximize2, Minimize2, Pause, Play, Presentation } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
 import './basicTerminologyDemo.css'
 
 const SLIDES = [
@@ -782,18 +782,10 @@ function CodeBox({
   )
 }
 
-export function ExpressionsDemo({
-  isFullscreen,
-  onToggleFullscreen,
-  onSwitchToClassic,
-}: {
-  isFullscreen: boolean
-  onToggleFullscreen: () => void
-  onSwitchToClassic: () => void
-}) {
-  const [slide, setSlide] = useState(0)
+export function ExpressionsDemo({index: slide, select: setSlide, active}: {index:number;select:React.Dispatch<React.SetStateAction<number>>;active:boolean}) {
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [autoPlay, setAutoPlay] = useState(false)
+  useEffect(() => { if (!active) setAutoPlay(false) }, [active])
   const [copied, setCopied] = useState<string | null>(null)
 
   const [postfixExpr, setPostfixExpr] = useState('A+B*(C^D-E)')
@@ -843,6 +835,7 @@ export function ExpressionsDemo({
   }, [autoPlay, isRunSlide, slide, step, curMax])
 
   useEffect(() => {
+    if (!active) return
     function onKey(e: KeyboardEvent) {
       if (askSlide !== null) return
       if ((e.target as HTMLElement).closest('input,select,textarea,button')) return
@@ -919,47 +912,9 @@ export function ExpressionsDemo({
   const activeSim = getSim(slide)
   const simFrame = activeSim && step > 0 ? activeSim.frames[step - 1] : null
 
+  if (!active) return null
   return (
-    <div className="bt-demo" role="region" aria-label="Infix, prefix and postfix classroom lesson">
-      <div className="bt-head">
-        <div className="bt-tabs" role="tablist" aria-label="Expressions slides">
-          {SLIDES.map((s, i) => (
-            <button
-              key={s.n}
-              type="button"
-              role="tab"
-              aria-selected={slide === i}
-              onClick={() => {
-                setAutoPlay(false)
-                setSlide(i)
-              }}
-            >
-              {i + 1}. {s.n}
-            </button>
-          ))}
-        </div>
-        <div className="bt-head-actions">
-          <button
-            type="button"
-            className="bt-pill-btn"
-            onClick={onSwitchToClassic}
-            title="Open classic interactive board"
-          >
-            <Presentation />
-            <span>Classic</span>
-          </button>
-          <button
-            type="button"
-            className="bt-pill-btn"
-            onClick={onToggleFullscreen}
-            title={isFullscreen ? 'Exit full screen' : 'Full screen'}
-          >
-            {isFullscreen ? <Minimize2 /> : <Maximize2 />}
-            <span>{isFullscreen ? 'Exit' : 'Full'}</span>
-          </button>
-        </div>
-      </div>
-
+    <div className="live-lesson" role="region" aria-label="Infix, prefix and postfix classroom lesson">
       <div ref={boardNavigation} className="bt-body">
         {slide === 0 && (
           <div className="bt-grid">

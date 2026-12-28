@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, BookOpen, Box, ChevronDown, ChevronUp, CircleHelp, Download, Film, Grid2X2, Layers, LayoutGrid, Maximize2, Minimize2, Presentation, Settings2, ZoomIn, ZoomOut } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Box, ChevronDown, ChevronUp, CircleHelp, Download, Film, Grid2X2, Layers, LayoutGrid, Maximize2, Minimize2, Settings2, ZoomIn, ZoomOut } from 'lucide-react'
 import {RecordExercise} from './RecordExercise'
 import { Block } from './Model'
 import { SlideExplainerVideo } from './SlideExplainerVideo'
@@ -537,7 +537,6 @@ function NavSlideBackdrop({ slideId }: { slideId: string }) {
 export function BasicTerminologyDemo({
   isFullscreen,
   onToggleFullscreen,
-  onSwitchToClassic,
   onOpenSyllabus,
   onOpenAdvancedUnit1,
   gridOn,
@@ -549,7 +548,6 @@ export function BasicTerminologyDemo({
 }: {
   isFullscreen: boolean
   onToggleFullscreen: () => void
-  onSwitchToClassic: () => void
   onOpenSyllabus?: () => void
   onOpenAdvancedUnit1?: () => void
   gridOn?: boolean
@@ -959,14 +957,6 @@ export function BasicTerminologyDemo({
                 <span>{is3D ? '3D' : '2D'}</span>
               </button>
             )}
-            <button
-              type="button"
-              onClick={onSwitchToClassic}
-              title="Open classic interactive board"
-            >
-              <Presentation />
-              <span>Classic</span>
-            </button>
             {onOpenSyllabus && (
               <button
                 type="button"

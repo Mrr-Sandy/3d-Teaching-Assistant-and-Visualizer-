@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Maximize2, Minimize2, Pause, Play, Presentation } from 'lucide-react'
 import './basicTerminologyDemo.css'
 
@@ -82,27 +82,35 @@ export function DemoHeader({
   slides,
   slide,
   onSelectSlide,
-  viewLabel,
+  children,
   isFullscreen,
   onToggleFullscreen,
-  onSwitchToClassic,
 }: {
   title: string
   slides: SlideMeta[]
   slide: number
   onSelectSlide: (idx: number) => void
-  viewLabel: string
+  children?: ReactNode
   isFullscreen: boolean
   onToggleFullscreen: () => void
-  onSwitchToClassic: () => void
 }) {
+  const tabs = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const row = tabs.current
+    const current = row?.children[slide] as HTMLElement | undefined
+    if (!row || !current) return
+    if (current.offsetLeft < row.scrollLeft) row.scrollLeft = current.offsetLeft
+    else if (current.offsetLeft + current.offsetWidth > row.scrollLeft + row.clientWidth)
+      row.scrollLeft = current.offsetLeft + current.offsetWidth - row.clientWidth
+  }, [slide])
   return (
     <div className="bt-hd">
       <div className="bt-brand">
         <Presentation />
         <span>{title}</span>
       </div>
-      <div className="bt-tabs" role="tablist" aria-label="Lesson slides">
+      {children}
+      <div ref={tabs} className="bt-tabs" role="tablist" aria-label="Lesson slides">
         {slides.map((s, idx) => (
           <button
             key={s.n}
@@ -117,14 +125,6 @@ export function DemoHeader({
         ))}
       </div>
       <div className="bt-spacer" />
-      <div className="bt-mode-toggle" role="group" aria-label={viewLabel}>
-        <button type="button" aria-pressed="true">
-          Class demo
-        </button>
-        <button type="button" aria-pressed="false" onClick={onSwitchToClassic}>
-          3D board
-        </button>
-      </div>
       <button
         type="button"
         className="bt-btn"
@@ -164,19 +164,26 @@ export function DemoFooter({
       </div>
       <div className="bt-nav">
         {showAuto && onToggleAuto && (
-          <button
-            type="button"
-            className="bt-btn"
-            aria-pressed={autoPlay}
-            onClick={onToggleAuto}
-          >
+          <button type="button" className="bt-btn" aria-pressed={autoPlay} onClick={onToggleAuto}>
             {autoPlay ? <Pause /> : <Play />} {autoPlay ? 'Pause' : 'Auto play'}
           </button>
         )}
-        <button data-board-step="back" type="button" className="bt-btn" disabled={!canBack} onClick={onBack}>
+        <button
+          data-board-step="back"
+          type="button"
+          className="bt-btn"
+          disabled={!canBack}
+          onClick={onBack}
+        >
           <ArrowLeft /> Back
         </button>
-        <button data-board-step="next" type="button" className="bt-btn main" disabled={!canNext} onClick={onNext}>
+        <button
+          data-board-step="next"
+          type="button"
+          className="bt-btn main"
+          disabled={!canNext}
+          onClick={onNext}
+        >
           Next <ArrowRight />
         </button>
       </div>
@@ -378,11 +385,14 @@ export function TimeMathView({
             <div className="bt-point in">
               Our a = 1, so use the middle row.
               <br />
-              Put p = {p}: n
-              <sup>
-                {p}+1
-              </sup>{' '}
-              = {p ? <>n<sup>2</sup></> : 'n'}
+              Put p = {p}: n<sup>{p}+1</sup> ={' '}
+              {p ? (
+                <>
+                  n<sup>2</sup>
+                </>
+              ) : (
+                'n'
+              )}
             </div>
             <span className="bt-big-badge">Time = O({p ? 'n²' : 'n'})</span>
           </div>
@@ -496,10 +506,7 @@ export function TableSlideView({
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr
-              key={i}
-              style={{ opacity: step >= i ? 1 : 0.12, transition: 'opacity 0.25s ease' }}
-            >
+            <tr key={i} style={{ opacity: step >= i ? 1 : 0.12, transition: 'opacity 0.25s ease' }}>
               {r.map((cell, k) => (
                 <td key={k} style={k === 0 ? { fontWeight: 700 } : undefined}>
                   {cell}
@@ -665,12 +672,7 @@ export function newL(kind: ListKind, ptr: Record<string, string | null>): LState
   return { kind, ptr: { ...ptr }, tmp: {}, n: {}, c: 0, hl: {}, lk: {}, lx: {}, pos: null }
 }
 
-export function addN(
-  st: LState,
-  v: number | string,
-  x: number,
-  extra: Partial<LNode> = {},
-): string {
+export function addN(st: LState, v: number | string, x: number, extra: Partial<LNode> = {}): string {
   const id = 'n' + st.c
   const ad = POOL[st.c % 12] + Math.floor(st.c / 12) * 16
   st.c++
@@ -800,8 +802,16 @@ export function ListFig({
   const svgH = bot + (nul.length || keep ? 36 : 8)
 
   const arrowHead = (x: number, y: number, a: number, stroke: string) => {
-    const p = (d: number) => `${(x - 11 * Math.cos(a + d)).toFixed(1)} ${(y - 11 * Math.sin(a + d)).toFixed(1)}`
-    return <path d={`M ${p(0.5)} L ${x.toFixed(1)} ${y.toFixed(1)} L ${p(-0.5)}`} fill="none" stroke={stroke} strokeWidth={2.5} />
+    const p = (d: number) =>
+      `${(x - 11 * Math.cos(a + d)).toFixed(1)} ${(y - 11 * Math.sin(a + d)).toFixed(1)}`
+    return (
+      <path
+        d={`M ${p(0.5)} L ${x.toFixed(1)} ${y.toFixed(1)} L ${p(-0.5)}`}
+        fill="none"
+        stroke={stroke}
+        strokeWidth={2.5}
+      />
+    )
   }
 
   const renderLink = (n: FigNode, q: string | null | undefined, back: boolean, keyStr: string) => {
@@ -820,16 +830,31 @@ export function ListFig({
       if (y === r && txT === txN - 1) {
         return (
           <g key={keyStr}>
-            <line x1={x - 1} y1={y + H / 2 + 13} x2={p + W + 3} y2={y + H / 2 + 13} stroke={lc} strokeWidth={2.5} />
+            <line
+              x1={x - 1}
+              y1={y + H / 2 + 13}
+              x2={p + W + 3}
+              y2={y + H / 2 + 13}
+              stroke={lc}
+              strokeWidth={2.5}
+            />
             {arrowHead(p + W + 3, y + H / 2 + 13, Math.PI, lc)}
           </g>
         )
       }
       if (y === r && txT < txN) {
-        const x1 = x + 20, y1 = y + H + 2, x2 = p + W - 24, y2 = y + H + 6
+        const x1 = x + 20,
+          y1 = y + H + 2,
+          x2 = p + W - 24,
+          y2 = y + H + 6
         return (
           <g key={keyStr}>
-            <path d={`M ${x1} ${y1} C ${x} ${y + H + 56} ${p + W} ${y + H + 56} ${x2} ${y2}`} fill="none" stroke={lc} strokeWidth={2.5} />
+            <path
+              d={`M ${x1} ${y1} C ${x} ${y + H + 56} ${p + W} ${y + H + 56} ${x2} ${y2}`}
+              fill="none"
+              stroke={lc}
+              strokeWidth={2.5}
+            />
             {arrowHead(x2, y2, Math.atan2(y2 - (y + H + 56), x2 - (p + W)), lc)}
           </g>
         )
@@ -848,8 +873,10 @@ export function ListFig({
           </g>
         )
       }
-      const x1 = x + 20, y1 = r < y ? y - 2 : y + H + 2
-      const x2 = p + W - 30, y2 = r < y ? r + H + 6 : r - 6
+      const x1 = x + 20,
+        y1 = r < y ? y - 2 : y + H + 2
+      const x2 = p + W - 30,
+        y2 = r < y ? r + H + 6 : r - 6
       return (
         <g key={keyStr}>
           <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={lc} strokeWidth={2.5} />
@@ -862,16 +889,31 @@ export function ListFig({
       const oy = kind === 'd' ? -13 : 0
       return (
         <g key={keyStr}>
-          <line x1={x + W - 2} y1={y + H / 2 + oy} x2={p - 4} y2={y + H / 2 + oy} stroke={lc} strokeWidth={2.5} />
+          <line
+            x1={x + W - 2}
+            y1={y + H / 2 + oy}
+            x2={p - 4}
+            y2={y + H / 2 + oy}
+            stroke={lc}
+            strokeWidth={2.5}
+          />
           {arrowHead(p - 4, y + H / 2 + oy, 0, lc)}
         </g>
       )
     }
     if (y === r && txT > txN) {
-      const x1 = x + W - 20, y1 = y - 2, x2 = p + 22, y2 = y - 6
+      const x1 = x + W - 20,
+        y1 = y - 2,
+        x2 = p + 22,
+        y2 = y - 6
       return (
         <g key={keyStr}>
-          <path d={`M ${x1} ${y1} C ${x + W + 10} ${y - 50} ${p - 20} ${y - 50} ${x2} ${y2}`} fill="none" stroke={lc} strokeWidth={2.5} />
+          <path
+            d={`M ${x1} ${y1} C ${x + W + 10} ${y - 50} ${p - 20} ${y - 50} ${x2} ${y2}`}
+            fill="none"
+            stroke={lc}
+            strokeWidth={2.5}
+          />
           {arrowHead(x2, y2, Math.atan2(y2 - (y - 50), x2 - (p - 20)), lc)}
         </g>
       )
@@ -911,7 +953,12 @@ export function ListFig({
   }
 
   return (
-    <svg className="bt-svg" viewBox={`0 0 ${svgW} ${svgH}`} style={{ maxWidth: '100%' }} aria-hidden="true">
+    <svg
+      className="bt-svg"
+      viewBox={`0 0 ${svgW} ${svgH}`}
+      style={{ maxWidth: '100%' }}
+      aria-hidden="true"
+    >
       {nodes.map((nd) => {
         const x = X(nd)
         const y = Y(nd)
@@ -971,7 +1018,14 @@ export function ListFig({
               {nd.ad}
             </text>
             {nd.free && (
-              <line x1={x - 4} y1={y + H + 4} x2={x + W + 4} y2={y - 4} stroke="#cf2f2a" strokeWidth={2.5} />
+              <line
+                x1={x - 4}
+                y1={y + H + 4}
+                x2={x + W + 4}
+                y2={y - 4}
+                stroke="#cf2f2a"
+                strokeWidth={2.5}
+              />
             )}
           </g>
         )
@@ -1022,7 +1076,7 @@ export function FigLView({
     const i = c.indexOf(n.id)
     return {
       ...n,
-      x: i >= 0 ? (state.pos ? state.pos[n.id] : i) : state.lx[n.id] ?? 0,
+      x: i >= 0 ? (state.pos ? state.pos[n.id] : i) : (state.lx[n.id] ?? 0),
       y: i >= 0 ? 0 : 1,
       cls: n.free ? '' : state.hl[n.id] || n.cls || '',
       lk: state.lk[n.id],
