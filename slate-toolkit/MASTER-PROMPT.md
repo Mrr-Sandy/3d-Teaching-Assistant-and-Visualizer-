@@ -25,3 +25,11 @@ My request is given below. For a review, explain the observed sequence, what lea
 Append your task in plain language, including the topic, requested output and any preferences. Example request follows.
 
 “Review the Data tab of Basic Terminology. Show how a learner can tell the difference between finding Asha by ID and reading her known slot. Give me a storyboard only.”
+
+## Classroom UI & Video Design Standards
+
+- **Header & Nav Bar**: Hide outer header buttons (`Units`, `Classroom`, `History`, `Export`, `Settings`, `Fullscreen`, `Present`) while any Unit 1 demo is active. Omit the `Plain / Dotted` dropdown and `<Presentation />` title icon. Use slide-specific half-width gradients and `.bt-nav-backdrop` SVGs in `.bt-head`.
+- **Teacher Reach**: Place multi-part switches in `.bt-foot`, mount `DemoControlsShutter` (`Controls`) next to `Blank board`, remove the top `Full` button, and keep video controls + chapters right above `Blank board` in Basic Terminology's button style (no `.dv-top` walkthrough subtitle).
+- **Typography**: Use `'Caveat', UnitKalam, cursive` for video headings (`<h2>`) and handwritten callouts, and `ui-monospace, 'Cascadia Mono', Consolas, monospace` for memory addresses, values, and C code.
+- **Custom 3D & Non-AI-Slop Visuals**: Vary visuals per chapter—custom 3D isometric blocks (`IsoBlock`) with centered numbers, a 3D RAM PCB with gold pins + animated `"Address"` arrow, and concrete analogies (paper slip + 3D room doorway) without pastel AI-slop fills.
+- **Quiz Feedback**: Highlight `ChoiceCheck` selections **green** (`data-state="correct"`) when right and **red** (`data-state="wrong"`) when wrong.

@@ -48,3 +48,9 @@ These are purpose-written adaptations. The original skills, preset library, runt
 | faceless-explainer | slate-explainer turns an example into a sequence of teaching decisions |
 | motion-graphics | slate-motion plans emphasis, rhythm and transitions |
 | slideshow | slate-explainer plans reveals and slate-playback handles chapter and teacher controls |
+
+## Video Authoring & Visual Variety Rules
+
+- **Unique Visual Metaphor Per Chapter**: Never reuse the same box/register template across chapters or videos. Design distinct, concept-matched visuals for each beat (e.g., 3D RAM PCB with gold pins + `"Address"` arrow, divided 3D struct capsules, grounded stop vs erratic paths vs fading freed slot vs interactive 3-way hub vs two-hop relay).
+- **No Unnecessary Code Boxes**: On conceptual slides (like Idea, Structure vs Pointer, Kinds of Pointers), teach purely with clear visual metaphors and minimal labels—omit code boxes unless the slide is specifically a C dry-run (like Numerical or Swap).
+- **Consistent Classroom Shell**: Follow the standards in [slate-explainer SKILL.md](skills/slate-explainer/SKILL.md) — clean outer header, `.bt-foot` part switches, `DemoControlsShutter` next to `Blank board`, `.dv.dv-pointer-stage` controls just above `Blank board`, `'Caveat', UnitKalam, cursive` headings, `ui-monospace` addresses/values, and green/red `ChoiceCheck` quiz feedback.
