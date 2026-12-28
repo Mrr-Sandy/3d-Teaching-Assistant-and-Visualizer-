@@ -25,7 +25,13 @@ export function readBasicRoute(hash: string): BasicRoute | undefined {
   if (u < 0 || u > 4) return undefined
   return { view: m[1] ? 'unit' : 'subject', u }
 }
-export type CourseView = 'subject' | 'unit' | 'lesson' | 'playground' | 'notes'
+export type CourseView = 'subject' | 'unit' | 'lesson' | 'playground' | 'notes' | 'cheatsheets'
+export function readCheatSheetRoute(hash: string): { view: 'directory' | 'unit'; unit: 1 | 2 } | undefined {
+  if (/^#\/data-structure\/cheat-sheets\/?$/.test(hash)) return { view: 'directory', unit: 1 }
+  const m = /^#\/data-structure\/cheat-sheets\/unit-(1|2)\/?$/.exec(hash)
+  if (m) return { view: 'unit', unit: Number(m[1]) as 1 | 2 }
+  return undefined
+}
 export function href(view: CourseView, u = 0, t = 0) {
   const base = '#/data-structure'
   if (view === 'subject') return base
@@ -129,6 +135,46 @@ function Cover({ unit }: { unit?: number }) {
     </svg>
   )
 }
+export function CheatSheetsIndex() {
+  return (
+    <div className="app course-index">
+      <CourseBar u={0} t={0} view="unit" />
+      <div className="course-scroll">
+        <div className="course-shell">
+          <div className="course-intro dotted">
+            <div>
+              <span className="course-kicker">Reference</span>
+              <h1>Cheat Sheets</h1>
+              <p>2 cheat sheets · Unit 1 &amp; Unit 2</p>
+            </div>
+            <Cover />
+          </div>
+          <div className="course-list-title">
+            <BookOpen />
+            <h2>Sheets</h2>
+          </div>
+          <div className="topic-directory">
+            <div className="topic-entry">
+              <a href="#/data-structure/cheat-sheets/unit-1" aria-label="Open Unit 1 Cheat Sheet">
+                <PencilRuler />
+                Unit 1 Cheat Sheet
+                <ChevronRight />
+              </a>
+            </div>
+            <div className="topic-entry">
+              <a href="#/data-structure/cheat-sheets/unit-2" aria-label="Open Unit 2 Cheat Sheet">
+                <PencilRuler />
+                Unit 2 Cheat Sheet
+                <ChevronRight />
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function CourseIndex({ view, u }: { view: 'subject' | 'unit'; u: number }) {
   const home = view === 'subject',
     units = tmcCourse.units
@@ -150,20 +196,33 @@ export function CourseIndex({ view, u }: { view: 'subject' | 'unit'; u: number }
             <h2>{home ? 'Units' : 'Topics'}</h2>
           </div>
           <div className={home ? 'unit-directory' : 'topic-directory'}>
-            {home
-              ? units.map((unit, i) => (
+            {home ? (
+              <>
+                {units.map((unit, i) => (
                   <a className="unit-entry" key={i} href={href('unit', i)}>
                     <Art type={icons[i]} />
                     <div>
                       <small>
-                        {unit.title} · {unit.topics.length} topics
+                        {unit.title} · {unit.topics.filter((x) => x.unitOneTopic !== 13).length} topics
                       </small>
                       <h3>{unitNames[i]}</h3>
                     </div>
                     <ArrowRight />
                   </a>
-                ))
-              : units[u].topics.map((topic, i) => (
+                ))}
+                <a className="unit-entry" href="#/data-structure/cheat-sheets">
+                  <Art type="Label" />
+                  <div>
+                    <small>Cheat Sheets · 2 sheets</small>
+                    <h3>Unit 1 &amp; Unit 2 Cheat Sheets</h3>
+                  </div>
+                  <ArrowRight />
+                </a>
+              </>
+            ) : (
+              units[u].topics
+                .filter((topic) => topic.unitOneTopic !== 13)
+                .map((topic, i) => (
                   <div className="topic-entry" key={i}>
                     <a
                       href={href('playground', u, i)}
@@ -174,7 +233,8 @@ export function CourseIndex({ view, u }: { view: 'subject' | 'unit'; u: number }
                       <ChevronRight />
                     </a>
                   </div>
-                ))}
+                ))
+            )}
           </div>
         </div>
       </div>
