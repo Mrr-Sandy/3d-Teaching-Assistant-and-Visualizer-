@@ -1,3 +1,4 @@
+import { TraceWorkshop, type Case } from './TraceWorkshop'
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
 import {
@@ -49,6 +50,7 @@ struct node *front = NULL;`,
   insert: `void insert(char x, int pr) {
   struct node *t = front, *p;
   p = malloc(sizeof(struct node));
+  if (!p) return;
   p->data = x; p->pr = pr;
   if (front == NULL || pr < front->pr) {
     p->next = front;
@@ -186,10 +188,11 @@ const pqOps: Record<string, (s: LState, args: (number | string)[], emit: EmitFn)
     s.hl = { [t]: 'r' }
     f('del', ['*p = front', 'x = p->data'], { 'x = p->data': x }, `The first node has the highest priority. It is ${x}.`, 'The list is already in order, so we do not search.', 'red')
     s.ptr.front = s.n[t].next
+    f('del','front = front->next',{},'Advance front. Keep p until the old node is freed.')
     s.n[t].free = true
     s.lx[t] = 0
     s.tmp = {}
-    f('del', ['front = front->next', 'free', 'return x'], { 'front = front->next': adrL(s, s.ptr.front), 'return x': x }, 'Move front to the next node and free the old one.', '', 'grn')
+    f('del', ['free', 'return x'], { 'return x': x }, 'Free the old node and return the saved value.', '', 'grn')
     return `gives ${x}`
   },
 }
@@ -244,6 +247,62 @@ function HospitalCards({ step }: { step: number }) {
   )
 }
 
+const workshopCases: Case[] = [
+  {
+    label: 'Equal ranks',
+    input: 'insert A 3, insert B 1, insert C 2, insert D 2',
+    question: 'D also has rank 2. Where will it go?',
+    options: [
+      ['Before B', 'Rank 1 outranks rank 2 here.'],
+      ['Before C', 'C arrived earlier. Check the equality in the loop.'],
+      ['After C', 'Yes. The loop passes C on equality and stops before A.'],
+    ],
+    correct: 2,
+    teach: 'Pause on ≤. Ask which comparison keeps the older job ahead.',
+    exit: 'What if the loop used < instead?',
+    reason: 'D would go before C in this example. Ties would lose their arrival order.',
+  },
+  {
+    label: 'Urgent arrival',
+    input: 'insert A 3, insert B 2, insert C 1',
+    question: 'Which job becomes front?',
+    options: [
+      ['A', 'A arrived first but has rank 3.'],
+      ['C', 'Correct. Rank 1 wins before the scan begins.'],
+    ],
+    correct: 1,
+    teach: 'Contrast arrival order with service order.',
+    exit: 'Could a rank 3 job wait indefinitely?',
+    reason: 'Yes, if higher-ranked jobs keep arriving before each removal.',
+  },
+  {
+    label: 'Serve one',
+    input: 'insert B 1, insert C 2, insert D 2, delete',
+    question: 'After serving B, which job is next?',
+    options: [
+      ['D', 'D joined after C.'],
+      ['C', 'Yes. Only front moves. The list was already ordered.'],
+    ],
+    correct: 1,
+    teach: 'Ask students to count comparisons during deletion.',
+    exit: 'Where is the linear work?',
+    reason: 'An insert may scan the entire list. Removing front takes constant time.',
+  },
+  {
+    label: 'Empty queue',
+    input: 'delete',
+    question: 'What can we read when front is NULL?',
+    options: [
+      ['Nothing', 'Correct. Stop before dereferencing front.'],
+      ['The last job', 'A removed node is no longer available.'],
+    ],
+    correct: 0,
+    teach: 'Ask which check prevents an invalid read.',
+    exit: 'Could rank zero be valid?',
+    reason: 'Yes. Emptiness is tested with front, independently of rank.',
+  },
+]
+
 export function PriorityQueueDemo({
   isFullscreen,
   onToggleFullscreen,
@@ -253,7 +312,7 @@ export function PriorityQueueDemo({
   onToggleFullscreen: () => void
   onSwitchToClassic: () => void
 }) {
-  const [slide, setSlide] = useState(0)
+  const [slide, setSlide] = useState(-1)
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [autoPlay, setAutoPlay] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -273,7 +332,7 @@ export function PriorityQueueDemo({
   const [playCur, setPlayCur] = useState<LFrame | null>(null)
 
   const numSim = useMemo(() => simulateLMachine({ ...pqMachineCfg, input: numStr }), [numStr])
-  const curMax = slide === 2 ? numSim.frames.length : SLIDES[slide].max
+  const curMax = slide === 2 ? numSim.frames.length : (SLIDES[slide]?.max ?? 0)
   const step = Math.min(steps[slide] ?? 0, curMax)
 
   useEffect(() => {
@@ -312,7 +371,7 @@ export function PriorityQueueDemo({
         e.preventDefault()
         setAutoPlay(false)
         if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-        else if (slide > 0) setSlide((s) => s - 1)
+        else if (slide >= 0) setSlide((s) => s - 1)
       }
     }
     window.addEventListener('keydown', onKey)
@@ -325,11 +384,12 @@ export function PriorityQueueDemo({
   }
   const goBack = () => {
     if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-    else if (slide > 0) setSlide((s) => s - 1)
+    else if (slide >= 0) setSlide((s) => s - 1)
   }
 
   const triggerPlayOp = (cmd: string) => {
-    const st = playQueue.length ? cloneLState(playQueue[playQueue.length - 1].state) : cloneLState(playState)
+    if (playQueue.length) return
+    const st = cloneLState(playState)
     tidyL(st)
     const parsed = parseOps(PQ_SPEC, cmd)[0]
     const out: LFrame[] = []
@@ -365,14 +425,14 @@ export function PriorityQueueDemo({
         : 'End of Priority queue'
 
   return (
-    <div className="bt-demo">
+    <div className="bt-demo dq workshop">
       <DemoHeader
-        title="Priority queue"
-        slides={SLIDES}
-        slide={slide}
+        title="Priority Queue"
+        slides={[{ n: 'Explore', max: 0 }, ...SLIDES]}
+        slide={slide + 1}
         onSelectSlide={(idx) => {
           setAutoPlay(false)
-          setSlide(idx)
+          setSlide(idx - 1)
         }}
         viewLabel="Priority queue view"
         isFullscreen={isFullscreen}
@@ -380,7 +440,9 @@ export function PriorityQueueDemo({
         onSwitchToClassic={onSwitchToClassic}
       />
 
-      <div ref={boardNavigation} className="bt-stage">
+      <div key={slide} ref={boardNavigation} className="bt-stage">
+        {' '}
+        {slide === -1 && <TraceWorkshop machine={pqMachineCfg} cases={workshopCases} />}
         {slide === 0 && (
           <div className="bt-grid">
             <div>
@@ -514,7 +576,7 @@ export function PriorityQueueDemo({
         {slide === 3 && (
           <div className="bt-run-grid">
             <div className="bt-run-left">
-              <div className="bt-play-bar" style={{ marginBottom: 12 }}>
+              <fieldset disabled={playQueue.length > 0} className="bt-play-bar" style={{ marginBottom: 12 }}>
                 <button type="button" className="bt-btn" onClick={() => triggerPlayOp('insert X 1')}>
                   Insert, priority 1
                 </button>
@@ -537,7 +599,7 @@ export function PriorityQueueDemo({
                 >
                   Random
                 </button>
-              </div>
+              </fieldset>
               <div className={`bt-say ${playCur?.c || ''}`}>
                 {playCur ? playCur.say : 'Press a button and watch the code run.'}
               </div>
@@ -625,7 +687,7 @@ export function PriorityQueueDemo({
 
       <DemoFooter
         hint={hintText}
-        canBack={!(slide === 0 && step === 0)}
+        canBack={!(slide === -1 && step === 0)}
         canNext={!(slide === SLIDES.length - 1 && step >= curMax)}
         showAuto={slide === 2}
         autoPlay={autoPlay}

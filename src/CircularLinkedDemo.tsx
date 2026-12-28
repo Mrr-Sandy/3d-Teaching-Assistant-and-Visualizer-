@@ -1,3 +1,4 @@
+import { TraceWorkshop, type Case } from './TraceWorkshop'
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
 import {
@@ -46,6 +47,7 @@ struct node *last = NULL;`,
   insertBegin: `void insertBegin(int x) {
   struct node *p;
   p = malloc(sizeof(struct node));
+  if (!p) exit(EXIT_FAILURE);
   p->data = x;
   if (last == NULL) {
     p->next = p;
@@ -210,13 +212,16 @@ const cllOps: Record<string, (s: LState, args: (number | string)[], emit: EmitFn
       const n = s.n[t].next!
       f(
         'display',
-        [...(t === h ? ['if (last', 't = last->next'] : []), 'do', 'printf', 't = t->next', 'while'],
+        [...(t === h ? ['if (last', 't = last->next'] : []), 'do', 'printf'],
         { printf: `prints ${V(s, t)}`, while: n === h ? 'back to first, stop' : 'go on' },
-        `Print ${V(s, t)}, then go to the next node.`,
+        `Visit ${V(s,t)} at address ${s.n[t].ad}.`,
         `Output: ${o.join(' ')}`,
         n === h ? 'grn' : '',
       )
       t = n
+      s.tmp={t}
+      s.hl={[t]:'b'}
+      f('display',['t = t->next','while'],{},t===h?'Back at the starting address. Stop before printing twice.':'A different address means another node. Continue.', 'Output: '+o.join(' '))
     } while (t !== h)
     s.tmp = {}
   },
@@ -233,6 +238,62 @@ const cllMachineCfg = {
   },
 }
 
+const workshopCases: Case[] = [
+  {
+    label: 'One lap',
+    input: 'end 7, end 7, end 9, show',
+    question: 'Two nodes hold 7. When does one lap end?',
+    options: [
+      ['At the next 7', 'Same data, different address. You would skip 9.'],
+      ['At NULL', 'A nonempty ring has no final NULL link.'],
+      ['At the first address', 'Yes. Visit both 7s and 9 before returning to the starting node.'],
+    ],
+    correct: 2,
+    teach: 'Ask students to call out addresses, then values. Pause when the second 7 is visited.',
+    exit: 'Would a one-node ring print anything?',
+    reason: 'Yes. A do-while loop visits the node once before testing for a return.',
+  },
+  {
+    label: 'First node',
+    input: 'begin 8',
+    question: 'Where does the first node point?',
+    options: [
+      ['To itself', 'Correct. One link closes the ring.'],
+      ['NULL', 'That would make a linear list.'],
+    ],
+    correct: 0,
+    teach: 'Draw one arrow and identify both first and last.',
+    exit: 'Where is the first item if we only keep last?',
+    reason: 'Follow last->next once.',
+  },
+  {
+    label: 'Add at end',
+    input: 'end 10, end 20, end 30',
+    question: 'After adding 30 at the end, which value stays first?',
+    options: [
+      ['10', 'Correct. last advances to 30, whose next points to 10.'],
+      ['30', 'The insertion joins the ring before the first node. Then last moves.'],
+    ],
+    correct: 0,
+    teach: 'Stop before last advances. Compare beginning and end insertion.',
+    exit: 'What does last point to before its final move?',
+    reason: 'The old last node, 20.',
+  },
+  {
+    label: 'Remove one',
+    input: 'begin 6, first',
+    question: 'What represents an empty ring after deleting 6?',
+    options: [
+      ['last = NULL', 'Yes. Clear last before freeing the only node.'],
+      ['last points to 6', 'That would keep a pointer to freed memory.'],
+    ],
+    correct: 0,
+    teach: 'Ask which comparison detects the only node.',
+    exit: 'What happens on a second deletion?',
+    reason: 'The NULL guard stops before reading a node.',
+  },
+]
+
 export function CircularLinkedDemo({
   isFullscreen,
   onToggleFullscreen,
@@ -242,7 +303,7 @@ export function CircularLinkedDemo({
   onToggleFullscreen: () => void
   onSwitchToClassic: () => void
 }) {
-  const [slide, setSlide] = useState(0)
+  const [slide, setSlide] = useState(-1)
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [autoPlay, setAutoPlay] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -263,7 +324,7 @@ export function CircularLinkedDemo({
   const [playCur, setPlayCur] = useState<LFrame | null>(null)
 
   const numSim = useMemo(() => simulateLMachine({ ...cllMachineCfg, input: numStr }), [numStr])
-  const curMax = slide === 1 ? numSim.frames.length : SLIDES[slide].max
+  const curMax = slide === 1 ? numSim.frames.length : (SLIDES[slide]?.max ?? 0)
   const step = Math.min(steps[slide] ?? 0, curMax)
 
   useEffect(() => {
@@ -302,7 +363,7 @@ export function CircularLinkedDemo({
         e.preventDefault()
         setAutoPlay(false)
         if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-        else if (slide > 0) setSlide((s) => s - 1)
+        else if (slide >= 0) setSlide((s) => s - 1)
       }
     }
     window.addEventListener('keydown', onKey)
@@ -315,11 +376,12 @@ export function CircularLinkedDemo({
   }
   const goBack = () => {
     if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-    else if (slide > 0) setSlide((s) => s - 1)
+    else if (slide >= 0) setSlide((s) => s - 1)
   }
 
   const triggerPlayOp = (cmd: string) => {
-    const st = playQueue.length ? cloneLState(playQueue[playQueue.length - 1].state) : cloneLState(playState)
+    if (playQueue.length) return
+    const st = cloneLState(playState)
     tidyL(st)
     const parsed = parseOps(CLL_SPEC, cmd)[0]
     const out: LFrame[] = []
@@ -355,14 +417,14 @@ export function CircularLinkedDemo({
         : 'End of Circular linked list'
 
   return (
-    <div className="bt-demo">
+    <div className="bt-demo dq workshop">
       <DemoHeader
         title="Circular linked list"
-        slides={SLIDES}
-        slide={slide}
+        slides={[{ n: 'Explore', max: 0 }, ...SLIDES]}
+        slide={slide + 1}
         onSelectSlide={(idx) => {
           setAutoPlay(false)
-          setSlide(idx)
+          setSlide(idx - 1)
         }}
         viewLabel="Circular linked list view"
         isFullscreen={isFullscreen}
@@ -370,7 +432,9 @@ export function CircularLinkedDemo({
         onSwitchToClassic={onSwitchToClassic}
       />
 
-      <div ref={boardNavigation} className="bt-stage">
+      <div key={slide} ref={boardNavigation} className="bt-stage">
+        {' '}
+        {slide === -1 && <TraceWorkshop machine={cllMachineCfg} cases={workshopCases} />}
         {slide === 0 && (
           <div className="bt-grid">
             <div>
@@ -486,13 +550,13 @@ export function CircularLinkedDemo({
         {slide === 2 && (
           <div className="bt-run-grid">
             <div className="bt-run-left">
-              <div className="bt-play-bar" style={{ marginBottom: 12 }}>
+              <fieldset disabled={playQueue.length > 0} className="bt-play-bar" style={{ marginBottom: 12 }}>
                 <label>
                   Value{' '}
                   <input
                     type="text"
-                    inputMode="numeric"
-                    maxLength={3}
+                    inputMode="text"
+                    aria-invalid={!/^-?\d{1,3}$/.test(playVal.trim())}
                     value={playVal}
                     onChange={(e) => setPlayVal(e.target.value)}
                   />
@@ -538,7 +602,7 @@ export function CircularLinkedDemo({
                 >
                   Random
                 </button>
-              </div>
+              {! /^-?\d{1,3}$/.test(playVal.trim()) && <span role="alert">Enter a whole number from -999 to 999.</span>}</fieldset>
               <div className={`bt-say ${playCur?.c || ''}`}>
                 {playCur ? playCur.say : 'Press a button and watch the code run.'}
               </div>
@@ -627,7 +691,7 @@ export function CircularLinkedDemo({
 
       <DemoFooter
         hint={hintText}
-        canBack={!(slide === 0 && step === 0)}
+        canBack={!(slide === -1 && step === 0)}
         canNext={!(slide === SLIDES.length - 1 && step >= curMax)}
         showAuto={slide === 1}
         autoPlay={autoPlay}

@@ -1,0 +1,189 @@
+.dq.workshop .bt-stage {
+  padding: 16px max(4%, 54px);
+  align-content: safe center;
+}
+.workshop .bt-tab {
+  flex: none;
+}
+.workshop .bt-tabs {
+  scrollbar-width: thin;
+}
+.tw {
+  font-size: clamp(16px, 1.25vw, 24px);
+}
+.tw-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: 2vw;
+}
+.tw-cases,
+.tw-actions,
+.tw-transport,
+.tw-question [role='group'],
+.tw-key,
+.tw-pointers,
+.tw-fields {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tw-cases,
+.tw-transport {
+  margin-bottom: 12px;
+}
+.tw-cases span,
+.tw-key small {
+  margin-left: auto;
+}
+.tw button,
+.tw select {
+  min-height: 44px;
+  background: #fff;
+  border: 1px solid #99b1c9;
+  border-radius: 10px;
+  font-weight: 650;
+  padding: 6px 13px;
+  font-size: 0.92em;
+}
+.tw button:hover {
+  background: #e2f0ff;
+}
+.tw-actions button:first-child,
+.tw-transport button:first-child {
+  background: #175cb9;
+  color: white;
+}
+.tw-map {
+  background: #112440;
+  color: white;
+  border-radius: 20px;
+  padding: 16px;
+  min-width: 0;
+}
+.tw-map svg {
+  display: block;
+  width: 100%;
+  max-height: 30vh;
+}
+.tw-key {
+  color: #7debd0;
+  font-weight: 700;
+}
+.tw-key span + span {
+  color: #ffc77e;
+}
+.tw-key small {
+  color: #bed3ee;
+}
+.tw-pointers,
+.tw-fields {
+  justify-content: space-evenly;
+  min-height: 1.4em;
+}
+.tw-fields {
+  border-top: 1px solid #51657e;
+  padding-top: 8px;
+  margin-top: 6px;
+  color: #cfe6ff;
+  font:
+    0.88em Consolas,
+    monospace;
+}
+.tw-question h2 {
+  font-size: 1.65em;
+  line-height: 1.2;
+  margin: 12px 0 18px;
+}
+.tw-question strong,
+.tw-question [role='status'] {
+  color: #125197;
+}
+.tw-question [role='status'] {
+  padding: 12px 0;
+  min-height: 4em;
+}
+.tw-guide,
+.tw-caption {
+  margin-top: 10px;
+  padding: 10px 16px;
+  background: #e4effb;
+  border-radius: 10px;
+  line-height: 1.4;
+}
+.tw summary {
+  cursor: pointer;
+}
+.tw-transport input {
+  flex: 1;
+  min-width: 65px;
+}
+.tw-code {
+  background: #fff;
+  padding: 10px;
+  border: 1px solid #bbcadd;
+  border-radius: 14px;
+  white-space: pre-wrap;
+  font:
+    clamp(15px, 1.17vw, 23px)/1.35 Consolas,
+    monospace;
+  user-select: text;
+}
+.tw-code div {
+  padding-left: 8px;
+}
+.tw-code strong {
+  display: block;
+  color: #155298;
+  margin-bottom: 6px;
+}
+.tw-active {
+  background: #ffe49c;
+  box-shadow: inset 4px 0 #a95800;
+  font-weight: bold;
+}
+.tw-caption {
+  font-size: 1.1em;
+}
+.tw-film:focus {
+  outline: none;
+}
+.tw form input {
+  border: 2px solid #738ca7;
+  background: white;
+  border-radius: 8px;
+  max-width: 60%;
+  margin: 6px 10px 16px 0;
+}
+.tw form [role='alert'] {
+  color: #a11825;
+}
+.tw-actions button {
+  padding-inline: 9px;
+}
+.workshop .bt-play-bar:disabled {
+  opacity: 0.6;
+}
+@media (max-height: 810px) {
+  .dq.workshop .bt-stage {
+    padding-block: 8px;
+  }
+  .tw-map svg {
+    max-height: 27vh;
+  }
+  .tw-code {
+    line-height: 1.2;
+  }
+  .tw-cases,
+  .tw-transport {
+    margin-bottom: 6px;
+  }
+  .tw-map {
+    padding: 10px;
+  }
+  .tw-caption {
+    margin-top: 5px;
+    padding-block: 6px;
+  }
+}
