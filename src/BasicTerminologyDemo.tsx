@@ -664,7 +664,7 @@ export function BasicTerminologyDemo({
           setSlideIdx(target)
         }}
       >
-        {(showVideo && hasVideo) || slide.id === 'data' ? (
+        {showVideo && hasVideo ? (
           slide.id === 'words' ? (
             <WordsExplainerVideo />
           ) : slide.id === 'types' ? (
@@ -682,7 +682,7 @@ export function BasicTerminologyDemo({
           )
         ) : (
           <>
-            {false && slide.id === 'data' && (
+            {slide.id === 'data' && (
           <div className="bt-grid">
             <div>
               <h2>What is a data structure?</h2>
