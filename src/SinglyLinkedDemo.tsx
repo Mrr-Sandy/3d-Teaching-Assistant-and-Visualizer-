@@ -1,3 +1,4 @@
+import { TraceWorkshop, type Case } from './TraceWorkshop'
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
 import {
@@ -53,6 +54,7 @@ struct node *head = NULL;`,
   insertBegin: `void insertBegin(int x) {
   struct node *p;
   p = malloc(sizeof(struct node));
+  if (!p) exit(EXIT_FAILURE);
   p->data = x;
   p->next = head;
   head = p;
@@ -60,6 +62,7 @@ struct node *head = NULL;`,
   insertEnd: `void insertEnd(int x) {
   struct node *p, *t = head;
   p = malloc(sizeof(struct node));
+  if (!p) exit(EXIT_FAILURE);
   p->data = x;
   p->next = NULL;
   if (head == NULL) {
@@ -79,6 +82,7 @@ struct node *head = NULL;`,
     return;
   }
   p = malloc(sizeof(struct node));
+  if (!p) exit(EXIT_FAILURE);
   p->data = x;
   p->next = t->next;
   t->next = p;
@@ -544,6 +548,62 @@ function MemoryTableSvg({ step }: { step: number }) {
   )
 }
 
+const workshopCases: Case[] = [
+  {
+    label: 'Reverse',
+    input: 'reverse',
+    question: 'Before reversing the first arrow, what must we save?',
+    options: [
+      ['10', 'The current value cannot lead us to the remaining nodes.'],
+      ['Address of 20', 'Yes. nxt keeps the rest reachable after 10 points to NULL.'],
+      ['NULL', 'NULL marks the new end, but cannot recover the rest.'],
+    ],
+    correct: 1,
+    teach: 'Pause after the first arrow flips. Ask students to trace from head, then from nxt.',
+    exit: 'Which address becomes head?',
+    reason: 'The original last node, 30 at @1480. Its data stayed in place.',
+  },
+  {
+    label: 'New head',
+    input: 'begin 5',
+    question: 'What should the new node point to?',
+    options: [
+      ['Old head', 'Yes. The link keeps all three original nodes reachable.'],
+      ['NULL', 'That would disconnect the old list.'],
+    ],
+    correct: 0,
+    teach: 'Cover the code. Ask which assignment must happen first.',
+    exit: 'What if the old head were NULL?',
+    reason: 'The same two assignments create a one-node list.',
+  },
+  {
+    label: 'Bypass',
+    input: 'value 20',
+    question: 'Which link must change to remove 20?',
+    options: [
+      ['10.next', 'Correct. Redirect it to 30 before freeing 20.'],
+      ['30.next', 'That link describes what comes after 30.'],
+    ],
+    correct: 0,
+    teach: 'Have a student point to the incoming arrow.',
+    exit: 'What changes for deletion of 10?',
+    reason: 'The incoming reference is head itself.',
+  },
+  {
+    label: 'Missing key',
+    input: 'find 99',
+    question: 'When can the search safely report failure?',
+    options: [
+      ['At 30', 'Check its next link first.'],
+      ['At NULL', 'Correct. Every reachable item has been checked.'],
+    ],
+    correct: 1,
+    teach: 'Count comparisons separately from pointer moves.',
+    exit: 'Could the address of 30 be computed from head alone?',
+    reason: 'No. The addresses need not be consecutive. Follow next.',
+  },
+]
+
 export function SinglyLinkedDemo({
   isFullscreen,
   onToggleFullscreen,
@@ -553,7 +613,7 @@ export function SinglyLinkedDemo({
   onToggleFullscreen: () => void
   onSwitchToClassic: () => void
 }) {
-  const [slide, setSlide] = useState(0)
+  const [slide, setSlide] = useState(-1)
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [autoPlay, setAutoPlay] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -591,7 +651,7 @@ export function SinglyLinkedDemo({
   }, [slide, numStrs])
 
   const isRunSlide = slide >= 1 && slide <= 4
-  const curMax = isRunSlide && numSim ? numSim.frames.length : SLIDES[slide].max
+  const curMax = isRunSlide && numSim ? numSim.frames.length : (SLIDES[slide]?.max ?? 0)
   const step = Math.min(steps[slide] ?? 0, curMax)
 
   useEffect(() => {
@@ -630,7 +690,7 @@ export function SinglyLinkedDemo({
         e.preventDefault()
         setAutoPlay(false)
         if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-        else if (slide > 0) setSlide((s) => s - 1)
+        else if (slide >= 0) setSlide((s) => s - 1)
       }
     }
     window.addEventListener('keydown', onKey)
@@ -643,11 +703,12 @@ export function SinglyLinkedDemo({
   }
   const goBack = () => {
     if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-    else if (slide > 0) setSlide((s) => s - 1)
+    else if (slide >= 0) setSlide((s) => s - 1)
   }
 
   const triggerPlayOp = (cmd: string) => {
-    const st = playQueue.length ? cloneLState(playQueue[playQueue.length - 1].state) : cloneLState(playState)
+    if (playQueue.length) return
+    const st = cloneLState(playState)
     tidyL(st)
     const parsed = parseOps(PLAY_SPEC, cmd)[0]
     const out: LFrame[] = []
@@ -684,14 +745,14 @@ export function SinglyLinkedDemo({
         : 'End of Singly linked list'
 
   return (
-    <div className="bt-demo">
+    <div className="bt-demo dq workshop">
       <DemoHeader
         title="Singly linked list"
-        slides={SLIDES}
-        slide={slide}
+        slides={[{ n: 'Explore', max: 0 }, ...SLIDES]}
+        slide={slide + 1}
         onSelectSlide={(idx) => {
           setAutoPlay(false)
-          setSlide(idx)
+          setSlide(idx - 1)
         }}
         viewLabel="Singly linked list view"
         isFullscreen={isFullscreen}
@@ -699,7 +760,20 @@ export function SinglyLinkedDemo({
         onSwitchToClassic={onSwitchToClassic}
       />
 
-      <div ref={boardNavigation} className="bt-stage">
+      <div key={slide} ref={boardNavigation} className="bt-stage">
+        {' '}
+        {slide === -1 && (
+          <TraceWorkshop
+            machine={{
+              code: SLL_CODE,
+              spec: PLAY_SPEC,
+              init: () => buildL('s', [10, 20, 30]),
+              ops: sllOps,
+              row: (s) => [valsL(s, s.ptr.head).join(' ')],
+            }}
+            cases={workshopCases}
+          />
+        )}
         {slide === 0 && (
           <div className="bt-grid">
             <div>
@@ -818,13 +892,13 @@ export function SinglyLinkedDemo({
         {slide === 5 && (
           <div className="bt-run-grid">
             <div className="bt-run-left">
-              <div className="bt-play-bar" style={{ marginBottom: 12 }}>
+              <fieldset disabled={playQueue.length > 0} className="bt-play-bar" style={{ marginBottom: 12 }}>
                 <label>
                   Value{' '}
                   <input
                     type="text"
-                    inputMode="numeric"
-                    maxLength={3}
+                    inputMode="text"
+                    aria-invalid={!/^-?\d{1,3}$/.test(playVal.trim())}
                     value={playVal}
                     onChange={(e) => setPlayVal(e.target.value)}
                   />
@@ -873,7 +947,7 @@ export function SinglyLinkedDemo({
                 >
                   Random
                 </button>
-              </div>
+              {! /^-?\d{1,3}$/.test(playVal.trim()) && <span role="alert">Enter a whole number from -999 to 999.</span>}</fieldset>
               <div className={`bt-say ${playCur?.c || ''}`}>
                 {playCur ? playCur.say : 'Press a button and watch the code run.'}
               </div>
@@ -979,7 +1053,7 @@ export function SinglyLinkedDemo({
 
       <DemoFooter
         hint={hintText}
-        canBack={!(slide === 0 && step === 0)}
+        canBack={!(slide === -1 && step === 0)}
         canNext={!(slide === SLIDES.length - 1 && step >= curMax)}
         showAuto={isRunSlide}
         autoPlay={autoPlay}

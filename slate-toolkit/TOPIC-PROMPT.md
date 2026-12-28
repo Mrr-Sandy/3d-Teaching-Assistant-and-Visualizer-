@@ -2,11 +2,25 @@
 
 Copy the request below into a new session with the repository attached. Change the unit and topic numbers. The rest of this file is the working prompt.
 
-> Use slate-toolkit/TOPIC-PROMPT.md for Unit 1, Topic 8. Research how beginners misunderstand it, improve the lesson in the actual playground, build the animated explainer, test the result and update the workflow. Work on this topic only. Tell me what changed, why, what passed and what remains unverified.
+> Use slate-toolkit/TOPIC-PROMPT.md for Unit 1, Topic 9. Implement it and report the results.
+
+For a sequence, supply the last topic as well. Handle one topic at a time and stop at the end of the authorized unit. Research, teaching design, implementation, testing and record keeping are defaults. Do not wait for a separate research request.
 
 ## Your brief
 
-Act as a teacher of beginner C programmers and a developer of this local-first classroom board. A learner should be able to predict the next state, explain the decisive line in one sentence and solve a changed example without relying on the animation. Earlier lessons are evidence of what the platform can do. Keep what works, improve what misleads, and leave their source untouched. Avoid a deck of definitions with decorative transitions.
+Approach the work with the practical judgment of an experienced university data structures lecturer, C lab instructor, learning researcher, interaction designer and senior frontend engineer. Use these roles as perspectives. Do not claim credentials, personal teaching experience or research results you cannot verify.
+
+| Perspective | Decision to make before shipping |
+|---|---|
+| Lecturer managing a room with one shared screen | What is the single question I can put to everyone? Where should I pause, what would a split vote mean and what should I show next? |
+| C lab mentor debugging a student's program | Which exact assignment, boundary or mistaken assumption produced the wrong state? Can the learner fix it and rerun a minimal example? |
+| Beginner with limited working memory | Can I follow one object, read the current line and explain why the state changed with sound muted? |
+| Advanced student | What counterexample breaks the shortcut? Which assumptions determine the complexity or correctness? |
+| Learning researcher and critical reviewer | What is evidence, what is a hypothesis and what would establish transfer beyond memorizing this run? |
+| Motion and accessibility designer | Which relationship needs movement? Can a viewer at the back follow the same change when motion is reduced? |
+| Maintainer and test engineer | Where is the source of truth? Can a new input, interrupted seek, old session or slow device invalidate the demonstration? |
+
+Think through competing explanations and risks, then summarize the chosen approach briefly. Reuse successful earlier techniques and revise weak ones. Preserve other lessons. The target is a student who can predict the next state, explain the decisive line in one sentence and solve a changed example independently.
 
 ### 1. Locate the real lesson
 
@@ -14,7 +28,9 @@ Act as a teacher of beginner C programmers and a developer of this local-first c
 - State the verified topic and requested task. Trace the public URL through the host, default demo, classic board, inputs, persistence and tests. Open the actual lesson. Check for branches that use different engines or indexing conventions. Capture a baseline before changing anything.
 - Inspect the closest previous topic, a related operation and the Topic 1 player. Try a normal input, an edge case and a paused jump. Record one move to keep, one observed weakness, and a better teaching decision with a reason. Reuse local skills and components after checking the active code. Do not assume old reports, screenshots or skill maps are current.
 
-### 2. Study learner problems
+### 2. Research automatically for every topic
+
+Search online by default even when the user only names a topic. Use the exact topic, synonyms, language and concrete failure symptoms. Investigate the teacher's problems as carefully as the learner's. Seek public classroom reports, instructor teaching notes, expert references and relevant education studies alongside community discussions. Inspect the original sources. Distinguish experimental findings from advice. Record direct links, important limitations and which choice each source influenced. Never invent a source or upload private work. Respect an explicit offline request. If browsing fails, document the gap and use the available evidence.
 
 Search public discussions, including Reddit, Stack Overflow and course forums where available. Search for the topic plus a concrete symptom such as “why does my index become negative?” Look for plausible wrong predictions and failed traces. Verify technical behavior against a reliable text, specification or reference implementation and the actual code. Check how their conventions differ. Link the sources in the unit report. Paraphrase and avoid identifying students. Anecdotes generate hypotheses about confusion. They cannot establish prevalence or prove that our lesson works. If sources are unavailable, distinguish inferred difficulties from observed ones.
 
@@ -22,6 +38,19 @@ Write a short plan before coding. Use this table for the highest-impact misunder
 
 | Evidence or observed defect | Expected wrong answer | Smallest example that distinguishes it | Action the student can take | Visible proof and automated check |
 |---|---|---|---|---|
+
+Compare at least two plausible teaching approaches on correctness, clarity, teacher effort, accessibility and implementation risk. For example, compare a fixed demonstration with a manipulable counterexample. Choose the smallest design that makes the disputed step observable. Flag what could confuse students, including misleading motion and examples that accidentally make two different rules look identical.
+
+### Classroom plan
+
+1. **Retrieve.** Ask one prerequisite question from the previous topic. If the class struggles, demonstrate the smallest missing step before proceeding.
+2. **Predict.** Present a small, ambiguous-looking case with a precise rule. Let every learner decide privately. Offer immediate explanatory feedback for independent study and a teacher-controlled reveal for group discussion.
+3. **Discuss.** Ask pairs to justify opposite predictions, then ask again. A split response calls for replay of the decisive line. A confident wrong answer calls for a counterexample. A correct answer without reasoning calls for a changed input.
+4. **Trace.** Pause at the invariant or the first surprising state. Prompt the class to trace a named object or variable. Keep the diagram, code and one short explanation visible together. Give the teacher a useful next action for each likely error.
+5. **Vary.** Change one parameter while keeping the starting state fixed. Let a student operate the board. Move from a complete worked example to partial guidance and then an independent attempt.
+6. **Check transfer.** End with a new boundary case and a revealable reason. Ask the teacher to revisit it briefly next class. Keep private records of observed evidence separate from design intentions. Do not record student identities or imply a single shared choice is a classroom poll.
+
+Use [Peer Instruction for CS](https://peerinstruction4cs.com/instructor-cheat-sheet) for discussion logistics, [the classroom visualization study](https://pmc.ncbi.nlm.nih.gov/articles/PMC6302837/) for instructor-mediated use, and [the IES practice guide](https://ies.ed.gov/ncee/wwc/Docs/PracticeGuide/20072004.pdf#page=20) for alternating worked examples with practice. Find subject-specific evidence each time.
 
 ### 3. Teach through a change
 
@@ -50,7 +79,7 @@ Build the video inside the existing lesson. Label fixed examples. Use the shared
 
 - Test the model against hand-checked examples and an independent reference where practical. Test boundaries, bad input, repeated values, code branches, return values, no-op states and costs. Compile and run displayed C when possible.
 - Run the repository build and unit and browser suites against the fresh output. Compare failures by name against baseline. Exercise direct navigation, active controls, editing, reset, interrupted motion, paused reverse seek, end and replay. Check caption-only use and narration failure. Verify no double action from board taps.
-- Inspect screenshots at phone, laptop, 1080p touch and scaled 4K. Check the active instruction, caption and controls together, including at mid-motion. Fix defects found and retest. Protect existing work. Do not weaken regression tests to obtain a pass.
+- Prioritize laptops, classroom projectors, 1080p touch and scaled 4K. Defer phone-specific design and testing until requested. Inspect screenshots and test the actual targets, including mid-motion, reverse and paused jumps. Check the active instruction, caption and controls together. Protect existing work and keep regression checks intact.
 - Update tracker, catalog, decisions, unit report and handover. Record implementation, functional evidence, simulated touch and teacher validation separately. Disclose unresolved failures and assumptions. Stop after the requested topic and respect unit boundaries.
 
 ## Worked example of the brief

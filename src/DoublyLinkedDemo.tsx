@@ -1,3 +1,4 @@
+import { TraceWorkshop, type Case } from './TraceWorkshop'
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
 import {
@@ -51,6 +52,7 @@ struct node *head = NULL;`,
   insertBegin: `void insertBegin(int x) {
   struct node *p;
   p = malloc(sizeof(struct node));
+  if (!p) exit(EXIT_FAILURE);
   p->data = x;
   p->prev = NULL;
   p->next = head;
@@ -66,6 +68,7 @@ struct node *head = NULL;`,
     return;
   }
   p = malloc(sizeof(struct node));
+  if (!p) exit(EXIT_FAILURE);
   p->data = x;
   p->prev = t;
   p->next = t->next;
@@ -214,7 +217,7 @@ const dllOps: Record<string, (s: LState, args: (number | string)[], emit: EmitFn
     s.lk = { [t]: ['next'] }
     s.hl = { [p]: 'g' }
     s.tmp = {}
-    f('insertAfter', 't->next = p', { 't->next = p': s.n[p].ad }, `Link 4: ${V(s, t)} now points ahead to the new node.`, 'We changed 4 links. In a singly list we changed only 2.', 'grn')
+    f('insertAfter', 't->next = p', { 't->next = p': s.n[p].ad }, `Link 4: ${V(s, t)} now points ahead to the new node.`, q?'Both neighbors now point to the new node.':'The new tail has no successor.', 'grn')
   },
   value(s, [rawK], f) {
     const k = Number(rawK)
@@ -247,7 +250,7 @@ const dllOps: Record<string, (s: LState, args: (number | string)[], emit: EmitFn
       'if (t->next',
       { 'if (t->next': b ? adrL(s, a) : 'no next, skip' },
       b ? `${V(s, b)} now points back to the node before ${k}.` : 'There is no node after it.',
-      'Only 2 links change. We did not need a separate prev pointer.',
+      'Check the surviving links before freeing the removed node.',
       'red',
     )
     s.lk = {}
@@ -313,6 +316,62 @@ const PLAY_SPEC: OpSpec = {
   show: [],
 }
 
+const workshopCases: Case[] = [
+  {
+    label: 'Repair both ways',
+    input: 'after 10 15',
+    question: 'After inserting 15, where must 20.prev lead?',
+    options: [
+      ['10', 'That would skip 15 on the way back.'],
+      ['15', 'Exactly. Now 15.next and 20.prev agree.'],
+      ['30', 'That follows the forward direction.'],
+    ],
+    correct: 1,
+    teach: 'Pause before the successor changes. Ask a pair to trace 10 → 15 → 20 and back.',
+    exit: 'What if we changed only the forward links?',
+    reason: 'Forward traversal would look correct but backward traversal would skip 15.',
+  },
+  {
+    label: 'Remove 20',
+    input: 'value 20',
+    question: 'Which nodes must become neighbors?',
+    options: [
+      ['10 and 30', 'Yes. Both links must bypass 20 before it is freed.'],
+      ['10 and 20', 'Keeping 20 reachable would leave a dangling reference.'],
+    ],
+    correct: 0,
+    teach: 'Trace each direction separately. Check the neighbor links before free.',
+    exit: 'Does removing by value always take constant time?',
+    reason: 'No. The search can take linear time. Rewiring known neighbors is constant time.',
+  },
+  {
+    label: 'Remove head',
+    input: 'value 10',
+    question: 'What should the new head store in prev?',
+    options: [
+      ['NULL', 'Yes. A linear list has no predecessor before head.'],
+      ['10', 'That would point to the removed node.'],
+    ],
+    correct: 0,
+    teach: 'Compare this boundary with the circular header in Topic 11.',
+    exit: 'What happens if only the head exists?',
+    reason: 'Head becomes NULL. There is no successor to update.',
+  },
+  {
+    label: 'Walk back',
+    input: 'show',
+    question: 'Which link takes us from 30 back to 20?',
+    options: [
+      ['30.next', 'At the tail, next is NULL.'],
+      ['30.prev', 'Yes. The backward walk starts from the last visited node.'],
+    ],
+    correct: 1,
+    teach: 'Have two groups read the outputs for each direction.',
+    exit: 'Why is 30 printed twice?',
+    reason: 'It ends the first walk and starts the second. The data is stored once.',
+  },
+]
+
 export function DoublyLinkedDemo({
   isFullscreen,
   onToggleFullscreen,
@@ -322,7 +381,7 @@ export function DoublyLinkedDemo({
   onToggleFullscreen: () => void
   onSwitchToClassic: () => void
 }) {
-  const [slide, setSlide] = useState(0)
+  const [slide, setSlide] = useState(-1)
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [autoPlay, setAutoPlay] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -359,7 +418,7 @@ export function DoublyLinkedDemo({
   }, [slide, numStrs])
 
   const isRunSlide = slide >= 1 && slide <= 3
-  const curMax = isRunSlide && numSim ? numSim.frames.length : SLIDES[slide].max
+  const curMax = isRunSlide && numSim ? numSim.frames.length : (SLIDES[slide]?.max ?? 0)
   const step = Math.min(steps[slide] ?? 0, curMax)
 
   useEffect(() => {
@@ -398,7 +457,7 @@ export function DoublyLinkedDemo({
         e.preventDefault()
         setAutoPlay(false)
         if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-        else if (slide > 0) setSlide((s) => s - 1)
+        else if (slide >= 0) setSlide((s) => s - 1)
       }
     }
     window.addEventListener('keydown', onKey)
@@ -411,11 +470,12 @@ export function DoublyLinkedDemo({
   }
   const goBack = () => {
     if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-    else if (slide > 0) setSlide((s) => s - 1)
+    else if (slide >= 0) setSlide((s) => s - 1)
   }
 
   const triggerPlayOp = (cmd: string) => {
-    const st = playQueue.length ? cloneLState(playQueue[playQueue.length - 1].state) : cloneLState(playState)
+    if (playQueue.length) return
+    const st = cloneLState(playState)
     tidyL(st)
     const parsed = parseOps(PLAY_SPEC, cmd)[0]
     const out: LFrame[] = []
@@ -452,14 +512,14 @@ export function DoublyLinkedDemo({
         : 'End of Doubly linked list'
 
   return (
-    <div className="bt-demo">
+    <div className="bt-demo dq workshop">
       <DemoHeader
         title="Doubly linked list"
-        slides={SLIDES}
-        slide={slide}
+        slides={[{ n: 'Explore', max: 0 }, ...SLIDES]}
+        slide={slide + 1}
         onSelectSlide={(idx) => {
           setAutoPlay(false)
-          setSlide(idx)
+          setSlide(idx - 1)
         }}
         viewLabel="Doubly linked list view"
         isFullscreen={isFullscreen}
@@ -467,7 +527,20 @@ export function DoublyLinkedDemo({
         onSwitchToClassic={onSwitchToClassic}
       />
 
-      <div ref={boardNavigation} className="bt-stage">
+      <div key={slide} ref={boardNavigation} className="bt-stage">
+        {' '}
+        {slide === -1 && (
+          <TraceWorkshop
+            machine={{
+              code: DLL_CODE,
+              spec: PLAY_SPEC,
+              init: () => buildL('d', [10, 20, 30]),
+              ops: dllOps,
+              row: (s) => [valsL(s, s.ptr.head).join(' ')],
+            }}
+            cases={workshopCases}
+          />
+        )}
         {slide === 0 && (
           <div className="bt-grid">
             <div>
@@ -596,13 +669,13 @@ export function DoublyLinkedDemo({
         {slide === 4 && (
           <div className="bt-run-grid">
             <div className="bt-run-left">
-              <div className="bt-play-bar" style={{ marginBottom: 12 }}>
+              <fieldset disabled={playQueue.length > 0} className="bt-play-bar" style={{ marginBottom: 12 }}>
                 <label>
                   Value{' '}
                   <input
                     type="text"
-                    inputMode="numeric"
-                    maxLength={3}
+                    inputMode="text"
+                    aria-invalid={!/^-?\d{1,3}$/.test(playVal.trim())}
                     value={playVal}
                     onChange={(e) => setPlayVal(e.target.value)}
                   />
@@ -636,7 +709,7 @@ export function DoublyLinkedDemo({
                 >
                   Random
                 </button>
-              </div>
+              {! /^-?\d{1,3}$/.test(playVal.trim()) && <span role="alert">Enter a whole number from -999 to 999.</span>}</fieldset>
               <div className={`bt-say ${playCur?.c || ''}`}>
                 {playCur ? playCur.say : 'Press a button and watch the code run.'}
               </div>
@@ -748,7 +821,7 @@ export function DoublyLinkedDemo({
 
       <DemoFooter
         hint={hintText}
-        canBack={!(slide === 0 && step === 0)}
+        canBack={!(slide === -1 && step === 0)}
         canNext={!(slide === SLIDES.length - 1 && step >= curMax)}
         showAuto={isRunSlide}
         autoPlay={autoPlay}

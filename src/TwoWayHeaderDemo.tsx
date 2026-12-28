@@ -1,3 +1,4 @@
+import { TraceWorkshop, type Case } from './TraceWorkshop'
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
 import {
@@ -46,6 +47,7 @@ const TWH_CODE = {
 struct node *head;`,
   create: `void create() {
   head = malloc(sizeof(struct node));
+  if (!head) exit(EXIT_FAILURE);
   head->data = 0;
   head->prev = head;
   head->next = head;
@@ -53,6 +55,7 @@ struct node *head;`,
   insertAfter: `void insertAfter(struct node *t, int x) {
   struct node *p;
   p = malloc(sizeof(struct node));
+  if (!p) exit(EXIT_FAILURE);
   p->data = x;
   p->prev = t;
   p->next = t->next;
@@ -261,6 +264,62 @@ const twhMachineCfg = {
   },
 }
 
+const workshopCases: Case[] = [
+  {
+    label: 'Count or value?',
+    input: 'end 10, end 20, value 2',
+    question: 'H stores a count of 2. Will deleting 2 remove anything?',
+    options: [
+      ['Remove H', 'H stores metadata and stays in the list.'],
+      ['No match', 'Right. Only 10 and 20 are data. Stop when t returns to H.'],
+    ],
+    correct: 1,
+    teach:
+      'Ask where the search begins. Compare the linear header in the 3D board, which ends at NULL.',
+    exit: 'What if a data node also held 2?',
+    reason: 'Remove that node. H stays and its count decreases.',
+  },
+  {
+    label: 'First insertion',
+    input: 'begin 8',
+    question: 'In the empty ring, which node is on both sides of 8?',
+    options: [
+      ['NULL', 'Here the header links back to itself.'],
+      ['H', 'Yes. H is both predecessor and successor.'],
+    ],
+    correct: 1,
+    teach: 'Pause at link 3. Trace next and prev separately.',
+    exit: 'How many nodes exist after this insert?',
+    reason: 'Two allocated nodes, but only one data item.',
+  },
+  {
+    label: 'Last removal',
+    input: 'begin 5, value 5',
+    question: 'What remains after removing the only item?',
+    options: [
+      ['H with two self-links', 'Yes. H remains and count returns to zero.'],
+      ['No allocated nodes', 'The permanent header is still needed.'],
+    ],
+    correct: 0,
+    teach: 'Draw the two self-links before running the code.',
+    exit: 'Where does an empty linear header end?',
+    reason: 'At NULL. This video uses a circular sentinel instead.',
+  },
+  {
+    label: 'Read the list',
+    input: 'end 5, end 9, show',
+    question: 'Which values are printed?',
+    options: [
+      ['2, 5, 9', '2 is the header count.'],
+      ['5, 9', 'Yes. Start after H and stop before revisiting H.'],
+    ],
+    correct: 1,
+    teach: 'Ask why checking only for NULL would fail here.',
+    exit: 'What is the time to list n items?',
+    reason: 'Each item is visited once, so the time is linear.',
+  },
+]
+
 export function TwoWayHeaderDemo({
   isFullscreen,
   onToggleFullscreen,
@@ -270,7 +329,7 @@ export function TwoWayHeaderDemo({
   onToggleFullscreen: () => void
   onSwitchToClassic: () => void
 }) {
-  const [slide, setSlide] = useState(0)
+  const [slide, setSlide] = useState(-1)
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [autoPlay, setAutoPlay] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -291,7 +350,7 @@ export function TwoWayHeaderDemo({
   const [playCur, setPlayCur] = useState<LFrame | null>(null)
 
   const numSim = useMemo(() => simulateLMachine({ ...twhMachineCfg, input: numStr }), [numStr])
-  const curMax = slide === 1 ? numSim.frames.length : SLIDES[slide].max
+  const curMax = slide === 1 ? numSim.frames.length : (SLIDES[slide]?.max ?? 0)
   const step = Math.min(steps[slide] ?? 0, curMax)
 
   useEffect(() => {
@@ -330,7 +389,7 @@ export function TwoWayHeaderDemo({
         e.preventDefault()
         setAutoPlay(false)
         if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-        else if (slide > 0) setSlide((s) => s - 1)
+        else if (slide >= 0) setSlide((s) => s - 1)
       }
     }
     window.addEventListener('keydown', onKey)
@@ -343,11 +402,12 @@ export function TwoWayHeaderDemo({
   }
   const goBack = () => {
     if (step > 0) setSteps((p) => ({ ...p, [slide]: Math.max(0, (p[slide] ?? 0) - 1) }))
-    else if (slide > 0) setSlide((s) => s - 1)
+    else if (slide >= 0) setSlide((s) => s - 1)
   }
 
   const triggerPlayOp = (cmd: string) => {
-    const st = playQueue.length ? cloneLState(playQueue[playQueue.length - 1].state) : cloneLState(playState)
+    if (playQueue.length) return
+    const st = cloneLState(playState)
     tidyL(st)
     const parsed = parseOps(TWH_SPEC, cmd)[0]
     const out: LFrame[] = []
@@ -383,14 +443,14 @@ export function TwoWayHeaderDemo({
         : 'End of Two-way header list'
 
   return (
-    <div className="bt-demo">
+    <div className="bt-demo dq workshop">
       <DemoHeader
         title="Two-way header list"
-        slides={SLIDES}
-        slide={slide}
+        slides={[{ n: 'Explore', max: 0 }, ...SLIDES]}
+        slide={slide + 1}
         onSelectSlide={(idx) => {
           setAutoPlay(false)
-          setSlide(idx)
+          setSlide(idx - 1)
         }}
         viewLabel="Two-way header list view"
         isFullscreen={isFullscreen}
@@ -398,7 +458,9 @@ export function TwoWayHeaderDemo({
         onSwitchToClassic={onSwitchToClassic}
       />
 
-      <div ref={boardNavigation} className="bt-stage">
+      <div key={slide} ref={boardNavigation} className="bt-stage">
+        {' '}
+        {slide === -1 && <TraceWorkshop machine={twhMachineCfg} cases={workshopCases} />}
         {slide === 0 && (
           <div className="bt-grid">
             <div>
@@ -534,13 +596,13 @@ export function TwoWayHeaderDemo({
         {slide === 2 && (
           <div className="bt-run-grid">
             <div className="bt-run-left">
-              <div className="bt-play-bar" style={{ marginBottom: 12 }}>
+              <fieldset disabled={playQueue.length > 0} className="bt-play-bar" style={{ marginBottom: 12 }}>
                 <label>
                   Value{' '}
                   <input
                     type="text"
-                    inputMode="numeric"
-                    maxLength={3}
+                    inputMode="text"
+                    aria-invalid={!/^-?\d{1,3}$/.test(playVal.trim())}
                     value={playVal}
                     onChange={(e) => setPlayVal(e.target.value)}
                   />
@@ -586,7 +648,7 @@ export function TwoWayHeaderDemo({
                 >
                   Random
                 </button>
-              </div>
+              {! /^-?\d{1,3}$/.test(playVal.trim()) && <span role="alert">Enter a whole number from -999 to 999.</span>}</fieldset>
               <div className={`bt-say ${playCur?.c || ''}`}>
                 {playCur ? playCur.say : 'Press a button and watch the code run.'}
               </div>
@@ -694,7 +756,7 @@ export function TwoWayHeaderDemo({
 
       <DemoFooter
         hint={hintText}
-        canBack={!(slide === 0 && step === 0)}
+        canBack={!(slide === -1 && step === 0)}
         canNext={!(slide === SLIDES.length - 1 && step >= curMax)}
         showAuto={slide === 1}
         autoPlay={autoPlay}

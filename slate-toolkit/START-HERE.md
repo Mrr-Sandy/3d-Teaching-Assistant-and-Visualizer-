@@ -1,5 +1,7 @@
 # Slate · explainer toolkit
 
+For classroom use see [Unit 1 teaching guide](UNIT-1-TEACHING-GUIDE.md). It includes one short teaching sequence, pause points and alternative commands for Topics 9–13.
+
 For a complete course topic, use [the topic prompt](TOPIC-PROMPT.md). Change the two numbers in its opening request. It covers prior lessons, student questions, a worked trace, an interactive video, validation and handover. The general [master prompt](MASTER-PROMPT.md) also supports reviews and standalone designs.
 
 ## Shared animation library

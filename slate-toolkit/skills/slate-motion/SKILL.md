@@ -5,6 +5,8 @@ description: Design or refine Slate animations, diagrams and interactive website
 
 # Make the reasoning visible
 
+For linked structures distinguish identity, value and address. Inspect TraceWorkshop.tsx when present. Test a repeated value and a detached node. Only draw prev for two-way structures. Pause between saving a successor, changing an incoming link and freeing a node. Prioritize projection and touch boards for this course.
+
 For circular storage run `node src/motion/recipes.mjs time ring` or use manual for learner steps. Pin physical slots, animate a single endpoint through the wrap, and show logical order separately. Preserve each item's identity across duplicate values. Reconstruct distant jumps directly.
 
 When src/motion exists, start with `node src/motion/recipes.mjs manual row`. Choose manual or time, then row (memory), network (graph/tree/list), edge (pointers), focus (camera/ink) or quiz. Reuse any lookup already made. Import the existing components. Only consult the corresponding source if customization needs it. For a routine component edit skip broad profile and pattern reading unless the design changes.
