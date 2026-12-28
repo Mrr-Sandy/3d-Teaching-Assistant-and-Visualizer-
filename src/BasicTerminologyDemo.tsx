@@ -2,7 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, Box, ChevronDown, ChevronUp, CircleHelp, Download, Film, Grid2X2, Layers, LayoutGrid, Maximize2, Minimize2, Settings2, ZoomIn, ZoomOut } from 'lucide-react'
 import {RecordExercise} from './RecordExercise'
 import { Block } from './Model'
-import { TerminologyVideo } from './EarlyClassroom'
+import { SlideExplainerVideo } from './SlideExplainerVideo'
+import { WordsExplainerVideo } from './WordsExplainerVideo'
+import { TypesExplainerVideo } from './TypesExplainerVideo'
+import { OpsExplainerVideo } from './OpsExplainerVideo'
+import { AlgoExplainerVideo } from './AlgoExplainerVideo'
+import { AdtExplainerVideo } from './AdtExplainerVideo'
+import { TimeExplainerVideo } from './TimeExplainerVideo'
 import './basicTerminologyDemo.css'
 
 type Paint = 'plain' | 'active' | 'visited' | 'found'
@@ -587,7 +593,6 @@ export function BasicTerminologyDemo({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (showVideo || e.defaultPrevented) return
       if ((e.target as HTMLElement)?.closest('input,select,textarea,dialog,.dv')) return
       if (e.key === 'ArrowRight' || e.key === 'PageDown') {
         e.preventDefault()
@@ -637,7 +642,7 @@ export function BasicTerminologyDemo({
 
       <div
         className="bt-body"
-        style={showVideo ? {padding:0} : { zoom: boardZoom }}
+        style={{ zoom: boardZoom }}
         onPointerDown={(event) => {
           boardPress.current = event.isPrimary && event.button === 0
             ? { x: event.clientX, y: event.clientY }
@@ -647,7 +652,7 @@ export function BasicTerminologyDemo({
         onClick={(event) => {
           const start = boardPress.current
           boardPress.current = null
-          if (showVideo || !start || !event.detail || event.defaultPrevented || controlsOpen) return
+          if (!start || !event.detail || event.defaultPrevented || controlsOpen) return
           if ((event.target as Element).closest(".dv, button, a, input, select, textarea, [role=button], [contenteditable], canvas")) return
           if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8 || window.getSelection()?.toString()) return
           const rect = event.currentTarget.getBoundingClientRect()
@@ -658,7 +663,21 @@ export function BasicTerminologyDemo({
         }}
       >
         {showVideo && hasVideo ? (
-          <TerminologyVideo slide={slideIdx} />
+          slide.id === 'words' ? (
+            <WordsExplainerVideo />
+          ) : slide.id === 'types' ? (
+            <TypesExplainerVideo />
+          ) : slide.id === 'ops' ? (
+            <OpsExplainerVideo />
+          ) : slide.id === 'algo' ? (
+            <AlgoExplainerVideo />
+          ) : slide.id === 'adt' ? (
+            <AdtExplainerVideo />
+          ) : slide.id === 'time' ? (
+            <TimeExplainerVideo />
+          ) : (
+            <SlideExplainerVideo />
+          )
         ) : (
           <>
             {slide.id === 'data' && (

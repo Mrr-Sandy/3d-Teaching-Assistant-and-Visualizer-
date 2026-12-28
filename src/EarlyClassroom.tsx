@@ -251,14 +251,6 @@ function Film({ source }: { source: SourceLesson }) {
   )
 }
 
-export function TerminologyVideo({slide}:{slide:number}) {
-  return <div className="dq early terminology-video">
-    <div className="bt-stage early-film">
-      <Playback key={slide} source={terms} slide={slide}>{null}</Playback>
-    </div>
-  </div>
-}
-
 const FilmBoard = memo(UnitBoard)
 
 function Playback({
