@@ -5,6 +5,8 @@ description: Design or refine Slate animations, diagrams and interactive website
 
 # Make the reasoning visible
 
+For circular storage run `node src/motion/recipes.mjs time ring` or use manual for learner steps. Pin physical slots, animate a single endpoint through the wrap, and show logical order separately. Preserve each item's identity across duplicate values. Reconstruct distant jumps directly.
+
 When src/motion exists, start with `node src/motion/recipes.mjs manual row`. Choose manual or time, then row (memory), network (graph/tree/list), edge (pointers), focus (camera/ink) or quiz. Reuse any lookup already made. Import the existing components. Only consult the corresponding source if customization needs it. For a routine component edit skip broad profile and pattern reading unless the design changes.
 
 For a standalone website element or interactive board, start with [interactive elements](references/elements.md). Use the host page's visual style, trigger and state. Skip the lesson and player workflow unless requested.

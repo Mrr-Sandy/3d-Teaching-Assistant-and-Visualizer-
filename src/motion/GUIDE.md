@@ -1,5 +1,7 @@
 # Slate motion components
 
+Use `node src/motion/recipes.mjs time ring` for circular storage. `ringTravel(from, to, count, progress, lift)` returns x in slot units and y as a signed offset. Scale x by the pitch and add the origin. A positive lift raises a wrap above a row. A negative lift lowers it. This helper supports a stationary marker or one adjacent move, including the boundary. With two slots either direction is adjacent and moves directly. Handle empty indices separately and settle arbitrary seeks from saved states. The D-queue example uses fixed slots and a separate logical row.
+
 Import from the nearest relative path to src/motion. The runtime needs React only. To reuse elsewhere copy this folder into a React TypeScript project. The preview needs React DOM and Vite. No global CSS or independent playback engine is required.
 
 Run `node src/motion/recipes.mjs manual row` for the shortest working pattern. Replace manual with time for a video. Replace row with network, edge, focus or quiz as needed. These are fragments for a host component. The full demos live in preview/main.tsx. In a Vite dev server open /src/motion/preview/ for a gallery. The course requires no gallery route.

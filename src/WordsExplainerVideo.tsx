@@ -1,3 +1,5 @@
+import { useVideoControls } from './useVideoControls'
+import { VideoStage } from './VideoStage'
 import { useState } from 'react'
 import {
   BookOpen,
@@ -258,6 +260,7 @@ export function WordsExplainerVideo() {
   return (
     <div
       className="dv"
+      {...useVideoControls(playing)}
       role="region"
       aria-label="Words — Explanatory Video"
       lang="en"
@@ -270,7 +273,7 @@ export function WordsExplainerVideo() {
         }
       }}
     >
-      <div className="dv-stage">
+      <VideoStage toggle={p.toggle}>
         <div className="dv-top">
           <span className="dv-label">
             Words <span> / Worked example</span>
@@ -290,7 +293,7 @@ export function WordsExplainerVideo() {
             <WordsTableScene beat={beat} t={t} />
           )}
         </div>
-      </div>
+      </VideoStage>
       <div className="dv-controls">
         <button
           className="dv-play"
@@ -337,7 +340,7 @@ export function WordsExplainerVideo() {
           value={p.speed}
           onChange={(e) => p.setSpeed(Number(e.target.value))}
         >
-          {[0.5, 1, 1.5, 2].map((n) => (
+          {[0.5, 1, 1.1, 1.5, 2].map((n) => (
             <option key={n} value={n}>
               {n}×
             </option>

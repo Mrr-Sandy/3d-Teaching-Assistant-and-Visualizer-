@@ -1,3 +1,5 @@
+import { useVideoControls } from './useVideoControls'
+import { VideoStage } from './VideoStage'
 import { useState } from 'react'
 import {
   ArrowDown,
@@ -385,6 +387,7 @@ export function SlideExplainerVideo() {
   return (
     <div
       className="dv"
+      {...useVideoControls(playing)}
       role="region"
       aria-label="Data — Explanatory Video"
       lang="en"
@@ -397,7 +400,7 @@ export function SlideExplainerVideo() {
         }
       }}
     >
-      <div className="dv-stage">
+      <VideoStage toggle={p.toggle}>
         <div className="dv-top">
           <span className="dv-label">
             Data <span> / Worked example</span>
@@ -429,7 +432,7 @@ export function SlideExplainerVideo() {
             <Notebook beat={beat} t={t} />
           )}
         </div>
-      </div>
+      </VideoStage>
       <div className="dv-controls">
         <button
           className="dv-play"
@@ -476,7 +479,7 @@ export function SlideExplainerVideo() {
           value={p.speed}
           onChange={(e) => p.setSpeed(Number(e.target.value))}
         >
-          {[0.5, 1, 1.5, 2].map((n) => (
+          {[0.5, 1, 1.1, 1.5, 2].map((n) => (
             <option key={n} value={n}>
               {n}×
             </option>

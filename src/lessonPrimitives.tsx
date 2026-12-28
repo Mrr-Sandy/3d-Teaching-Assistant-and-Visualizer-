@@ -173,10 +173,10 @@ export function DemoFooter({
             {autoPlay ? <Pause /> : <Play />} {autoPlay ? 'Pause' : 'Auto play'}
           </button>
         )}
-        <button type="button" className="bt-btn" disabled={!canBack} onClick={onBack}>
+        <button data-board-step="back" type="button" className="bt-btn" disabled={!canBack} onClick={onBack}>
           <ArrowLeft /> Back
         </button>
-        <button type="button" className="bt-btn main" disabled={!canNext} onClick={onNext}>
+        <button data-board-step="next" type="button" className="bt-btn main" disabled={!canNext} onClick={onNext}>
           Next <ArrowRight />
         </button>
       </div>

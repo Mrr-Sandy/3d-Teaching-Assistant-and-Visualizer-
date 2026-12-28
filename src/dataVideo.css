@@ -651,3 +651,152 @@ main:has(.dv) > .show {
   font-size: clamp(14px, 1.8cqw, 20px);
   flex-wrap: wrap;
 }
+
+/* The transport floats over the frame. Chapters stay available below it. */
+.bt-body:has(.dv) {
+  padding-block: 4px;
+}
+.bt-body > .dv {
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+.dv-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  overflow: clip;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.dv-frame .dv-scene {
+  min-height: 0;
+  padding-block: clamp(8px, 1.5cqw, 18px);
+}
+.dv-frame .dv-stage {
+  padding-top: clamp(8px, 1.2cqw, 16px);
+}
+.dv-chapters button {
+  min-width: 0;
+  padding-inline: 3px;
+  overflow-wrap: anywhere;
+}
+.bt-body > .dv {
+  max-width: 1520px;
+}
+.dv-frame,
+.dv .dv-controls {
+  grid-area: 1 / 1;
+}
+.dv-frame {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .55);
+  padding-bottom: 62px;
+}
+.dv-frame .dv-stage {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.dv-frame .dv-scene {
+  flex: 1;
+}
+.dv .dv-controls {
+  z-index: 2;
+  align-self: end;
+  display: flex;
+  justify-content: flex-start;
+  margin: 0 6px 4px;
+  padding: 15px 10px 3px;
+  position: relative;
+  gap: 4px;
+  color: #162d50;
+  background: linear-gradient(#f5f9ff, #eaf2ff);
+  border: 1px solid #bdcfe7;
+  border-radius: 12px;
+  transition: opacity 140ms ease;
+}
+.dv .dv-controls input {
+  position: absolute;
+  inset: 0 12px auto;
+  width: calc(100% - 24px);
+  min-width: 0;
+  margin: 0;
+  height: 18px;
+  accent-color: #185abb;
+}
+.dv .dv-controls :is(button, select) {
+  background: transparent;
+  color: #162d50;
+  border: none;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 9px;
+  border-radius: 8px;
+  color-scheme: light;
+}
+.dv .dv-controls select {
+  margin-left: auto;
+  background-color: #dbeafe;
+}
+.dv .dv-controls option {
+  background: #fff;
+}
+.dv .dv-controls button:hover,
+.dv .dv-controls select:hover {
+  background-color: #cfE3ff;
+}
+.dv .dv-controls button:disabled {
+  opacity: .45;
+}
+.dv .dv-controls :focus-visible {
+  outline: 2px solid #1255ae;
+  outline-offset: -2px;
+}
+.dv[data-idle='true']:not(:has(.dv-controls :focus-visible, .dv-controls select:focus, .dv-controls :active)) .dv-controls {
+  opacity: 0;
+  pointer-events: none;
+}
+.dv[data-idle='true']:not(:has(.dv-controls :focus-visible, .dv-controls select:focus, .dv-controls :active)) .dv-frame {
+  padding-bottom: 0;
+}
+@media (hover: hover) {
+  .dv[data-idle='true']:has(.dv-controls:hover) .dv-frame {
+    padding-bottom: 62px;
+  }
+  .dv[data-idle='true']:has(.dv-controls:hover) .dv-controls:hover {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dv .dv-controls { transition: none; }
+}
+@container (max-width: 480px) {
+  .dv .dv-controls {
+    margin-inline: 0;
+    gap: 0;
+    padding-inline: 3px;
+  }
+  .dv .dv-controls :is(button, select) {
+    min-width: 0;
+    padding-inline: 4px;
+    flex: 1;
+  }
+  .dv .dv-controls select { flex: 1.6; }
+  .dv .dv-controls button span { display: none; }
+  .dv .dv-controls .dv-play { font-size: 0; gap: 0; }
+}
+.dv .dv-controls .dv-play {
+  background: #185abb;
+  color: #fff;
+}
+.dv .dv-controls .dv-play:hover {
+  background: #10458f;
+}
+.dv .dv-controls button:disabled {
+  color: #586981;
+  opacity: 1;
+}

@@ -1,3 +1,4 @@
+import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, Maximize2, Minimize2, Pause, Play, Presentation } from 'lucide-react'
 import './basicTerminologyDemo.css'
@@ -597,7 +598,7 @@ export function QueueArrayDemo({
         </div>
       </div>
 
-      <div className="bt-body">
+      <div ref={boardNavigation} className="bt-body">
         {slide === 0 && (
           <div className="bt-grid">
             <div>
@@ -1035,7 +1036,7 @@ export function QueueArrayDemo({
               {autoPlay ? <Pause /> : <Play />} {autoPlay ? 'Pause' : 'Auto play'}
             </button>
           )}
-          <button
+          <button data-board-step="back"
             type="button"
             className="bt-btn"
             disabled={slide === 0 && step === 0}
@@ -1046,7 +1047,7 @@ export function QueueArrayDemo({
           >
             <ArrowLeft /> Back
           </button>
-          <button
+          <button data-board-step="next"
             type="button"
             className="bt-btn main"
             disabled={slide === SLIDES.length - 1 && step >= curMax}

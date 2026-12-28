@@ -1,3 +1,4 @@
+import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Copy, Maximize2, Minimize2, Pause, Play, Presentation } from 'lucide-react'
 import './basicTerminologyDemo.css'
@@ -715,7 +716,7 @@ export function StackArrayDemo({
         </div>
       </div>
 
-      <div className="bt-body">
+      <div ref={boardNavigation} className="bt-body">
         {slide.id === 'arr' && (
           <div className="bt-grid">
             <div>
@@ -1175,10 +1176,10 @@ export function StackArrayDemo({
               {auto ? <Pause /> : <Play />} {auto ? 'Pause' : 'Auto play'}
             </button>
           )}
-          <button className="bt-btn" disabled={slideIdx === 0 && step === 0} onClick={goBack}>
+          <button data-board-step="back" className="bt-btn" disabled={slideIdx === 0 && step === 0} onClick={goBack}>
             <ArrowLeft /> Back
           </button>
-          <button
+          <button data-board-step="next"
             className="bt-btn main"
             disabled={slideIdx === SLIDES.length - 1 && step >= slideMax}
             onClick={goNext}

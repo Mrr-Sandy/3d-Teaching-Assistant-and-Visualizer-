@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, Box, ChevronDown, ChevronUp, CircleHelp, Download, Film, Grid2X2, Layers, LayoutGrid, Maximize2, Minimize2, Presentation, Settings2, ZoomIn, ZoomOut } from 'lucide-react'
 import {RecordExercise} from './RecordExercise'
 import { Block } from './Model'
@@ -611,6 +611,7 @@ export function BasicTerminologyDemo({
     return () => window.removeEventListener('keydown', onKey)
   })
 
+  const boardPress = useRef<{ x: number; y: number } | null>(null)
   const show3DToggle = !showVideo && slide.id === 'data'
 
   const renderPoints = (items: React.ReactNode[]) =>
@@ -641,7 +642,28 @@ export function BasicTerminologyDemo({
         </div>
       </div>
 
-      <div className="bt-body" style={{ zoom: boardZoom }}>
+      <div
+        className="bt-body"
+        style={{ zoom: boardZoom }}
+        onPointerDown={(event) => {
+          boardPress.current = event.isPrimary && event.button === 0
+            ? { x: event.clientX, y: event.clientY }
+            : null
+        }}
+        onPointerCancel={() => { boardPress.current = null }}
+        onClick={(event) => {
+          const start = boardPress.current
+          boardPress.current = null
+          if (!start || !event.detail || event.defaultPrevented || controlsOpen) return
+          if ((event.target as Element).closest(".dv, button, a, input, select, textarea, [role=button], [contenteditable], canvas")) return
+          if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8 || window.getSelection()?.toString()) return
+          const rect = event.currentTarget.getBoundingClientRect()
+          const target = slideIdx + (event.clientX < rect.left + rect.width / 2 ? -1 : 1)
+          if (target < 0 || target >= SLIDES.length) return
+          setShowVideo(false)
+          setSlideIdx(target)
+        }}
+      >
         {(showVideo && hasVideo) || slide.id === 'data' ? (
           slide.id === 'words' ? (
             <WordsExplainerVideo />

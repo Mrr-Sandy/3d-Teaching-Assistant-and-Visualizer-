@@ -1,5 +1,10 @@
 // Run from the project root. Only the chosen recipe is printed.
 const recipes = {
+  ring: [
+    'ringTravel',
+    'const point = ringTravel(0, 3, 4, p, 28) // x in slots, y in pixels',
+    'For one neighboring index change. Keep the cells fixed. Multiply x by the slot pitch and add the origin. Use negative lift for a lower lane. Handle empty markers and nonadjacent jumps separately.',
+  ],
   row: [
     'MemoryRow',
     '<MemoryRow before={before} after={after} p={p} label="Move S2 to slot zero" active="S2" cursor={{index:0,label:"S2"}} />',

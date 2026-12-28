@@ -1,6 +1,21 @@
 export type Point = { x: number; y: number }
 export type Item = { id: string; label: string | number }
 
+// Adjacent moves along a row of circular storage. Lift the wrap above intervening slots.
+export function ringTravel(from: number, to: number, count: number, progress: number, lift = 1) {
+  if (
+    ![count, from, to].every(Number.isInteger) ||
+    count < 1 ||
+    Math.min(from, to) < 0 ||
+    Math.max(from, to) >= count
+  )
+    throw Error('Expected valid circular slot indices.')
+  const distance = Math.abs(from - to)
+  const wraps = distance > 1 && distance === count - 1
+  if (!wraps && distance > 1) throw Error('Expected neighboring slots.')
+  return travel({ x: from, y: 0 }, { x: to, y: 0 }, progress, wraps ? lift : 0)
+}
+
 export function unit(n: number) {
   return Number.isNaN(n) ? 0 : Math.max(0, Math.min(1, n))
 }

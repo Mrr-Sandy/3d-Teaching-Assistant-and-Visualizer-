@@ -1836,3 +1836,51 @@ main:has(> .upper) .corner {
   color: var(--ink);
   font-weight: 700;
 }
+
+/* Keep the native selection and keyboard behavior on every platform. */
+header .selector:focus-within {
+  outline: 2px solid #185abb;
+  outline-offset: 2px;
+  border-radius: 20px;
+}
+header .selector option {
+  color: #1d2740;
+  background: white;
+}
+@supports (appearance: base-select) {
+  header .selector select,
+  header .selector select::picker(select) {
+    appearance: base-select;
+  }
+  header .selector select::picker(select) {
+    margin-block: 6px;
+    padding: 5px;
+    width: max-content;
+    min-width: min(180px, 92vw);
+    max-width: min(420px, 92vw);
+    max-height: min(62dvh, 460px);
+    overflow-y: auto;
+    background: white;
+    border: 1px solid #ccd9ea;
+    border-radius: 15px;
+    box-shadow: 0 10px 32px #162d5024;
+    font: 500 14px/1.4 'Inter Variable', sans-serif;
+  }
+  header .selector option {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border-radius: 10px;
+    min-height: 40px;
+    padding: 9px 12px;
+    gap: 9px;
+  }
+  header .selector option:hover,
+  header .selector option:focus-visible {
+    background: #f0f5fc;
+  }
+  header .selector option:checked {
+    background: #deecff;
+    color: #114f9f;
+    font-weight: 650;
+  }
+}

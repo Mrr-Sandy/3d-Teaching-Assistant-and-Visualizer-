@@ -1,3 +1,4 @@
+import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
 import {
   AskModal,
@@ -379,7 +380,7 @@ export function PriorityQueueDemo({
         onSwitchToClassic={onSwitchToClassic}
       />
 
-      <div className="bt-stage">
+      <div ref={boardNavigation} className="bt-stage">
         {slide === 0 && (
           <div className="bt-grid">
             <div>

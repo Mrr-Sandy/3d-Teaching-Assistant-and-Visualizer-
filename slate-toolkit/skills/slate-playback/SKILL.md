@@ -5,6 +5,8 @@ description: Implement, debug or verify interactive Slate teaching videos and al
 
 # Build and verify the player
 
+For C traces, verify the guard, selected branch, index, read or write and result against the displayed program. Check the middle of a timed movement and the same state after seeking. On phones test actual taps on playback controls and make the active line visible with its caption. See the D-queue example in the integration map.
+
 Use the shared src/motion components if available. For a missing example run `node src/motion/recipes.mjs time network` from the project root, substituting the relevant recipe (row, network, edge, focus or quiz). Reuse prior lookup results. Drive p with phase from the existing clock or useMotion for manual targets, never both. Verify identity, midpoint, interruption and reverse seek.
 
 Inspect the active host, its inputs, state ownership and tests. For Slate read [integration](references/integration.md). Respect the scope of a review, portable sample or production task. Avoid new runtime dependencies unless justified. Use actual source data and existing components. Retain syllabus names, storage keys, imports, drawings and navigation.

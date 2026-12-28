@@ -1,3 +1,5 @@
+import { useVideoControls } from './useVideoControls'
+import { VideoStage } from './VideoStage'
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
 import {
@@ -167,6 +169,7 @@ export function OpsExplainerVideo() {
   return (
     <div
       className="dv"
+      {...useVideoControls(playing)}
       role="region"
       aria-label="Operations — Explanatory Video"
       lang="en"
@@ -179,7 +182,7 @@ export function OpsExplainerVideo() {
         }
       }}
     >
-      <div className="dv-stage">
+      <VideoStage toggle={p.toggle}>
         <div className="dv-top">
           <span className="dv-label">
             Operations <span> / Worked example</span>
@@ -201,7 +204,7 @@ export function OpsExplainerVideo() {
             <RowTransitionScene beat={beat} t={t} />
           )}
         </div>
-      </div>
+      </VideoStage>
       <div className="dv-controls">
         <button
           className="dv-play"
@@ -248,7 +251,7 @@ export function OpsExplainerVideo() {
           value={p.speed}
           onChange={(e) => p.setSpeed(Number(e.target.value))}
         >
-          {[0.5, 1, 1.5, 2].map((n) => (
+          {[0.5, 1, 1.1, 1.5, 2].map((n) => (
             <option key={n} value={n}>
               {n}×
             </option>

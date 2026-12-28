@@ -1,346 +1,144 @@
-import { useEffect, useMemo, useState } from 'react'
+import { boardNavigation } from './boardNavigation'
+import { useEffect, useMemo, useState, useRef } from 'react'
+import { Play } from 'lucide-react'
 import {
   AskModal,
-  CodeBox,
   DemoFooter,
   DemoHeader,
   ExamView,
   ProgramView,
-  RingFig,
-  TimeCodeView,
-  TimeMathView,
-  lineNo,
+  CodeBox,
   parseOps,
-  type CellCls,
-  type SayTone,
   type SlideMeta,
 } from './lessonPrimitives'
+import { ChoiceCheck } from './motion'
+import { DQ_CODE, DQ_SPEC, FULL_PROG, empty, trace, type Operation, type DQFrame } from './dequeTrace'
+import { DequeVideo, pair, worked, simulateDQ, wrapFrames } from './DequeVideo'
+import { Caption, Instruction, ManualVisual } from './DequeVisual'
+import './deque.css'
 
 const SLIDES: SlideMeta[] = [
   { n: 'Idea', max: 4 },
   { n: 'Numerical', max: 0 },
   { n: 'Play', max: 0 },
-  { n: 'Going back', max: 4 },
+  { n: 'Going back', max: 5 },
   { n: 'Time: code', max: 5 },
-  { n: 'Time: math', max: 6 },
+  { n: 'Time: math', max: 2 },
   { n: 'Program', max: 0 },
   { n: 'Exam', max: 2 },
 ]
 
-const INS = `{
-  if ((rear + 1) % MAX == front) {
-    printf("Overflow\\n");
-    return;
-  }`
-const EMP = `{
-  int x;
-  if (front == -1) {
-    printf("Underflow\\n");
-    return -1;
-  }`
-const DQ_CODE = {
-  decl: `#define MAX 4
-int q[MAX], front = -1, rear = -1;`,
-  insertRear: `void insertRear(int x) ${INS}
-  if (front == -1) front = rear = 0;
-  else rear = (rear + 1) % MAX;
-  q[rear] = x;
-}`,
-  insertFront: `void insertFront(int x) ${INS}
-  if (front == -1) front = rear = 0;
-  else front = (front - 1 + MAX) % MAX;
-  q[front] = x;
-}`,
-  deleteFront: `int deleteFront() ${EMP}
-  x = q[front];
-  if (front == rear) front = rear = -1;
-  else front = (front + 1) % MAX;
-  return x;
-}`,
-  deleteRear: `int deleteRear() ${EMP}
-  x = q[rear];
-  if (front == rear) front = rear = -1;
-  else rear = (rear - 1 + MAX) % MAX;
-  return x;
-}`,
-}
+const intro = [
+  [
+    'Can 5 go before 10?',
+    'A deque (say “deck”) lets you add or remove at either end. Dequeue is a removal operation.',
+  ],
+  [
+    'Move front first',
+    'From slot 0, one step back lands at slot 3. The other values stay where they are.',
+  ],
+  ['Write 5 into slot 3', 'Read from front to rear. Follow slots 3 → 0 → 1 to get 5 → 10 → 20.'],
+  [
+    'Only one way in',
+    'An input-restricted deque can accept inserts at the rear and allow removal from either end.',
+  ],
+  [
+    'Only one way out',
+    'An output-restricted deque can accept inserts at either end and allow removal only at the front.',
+  ],
+]
+const modes = ['Both ends', 'Input restricted', 'Output restricted']
+const operations: Operation[] = ['insertFront', 'insertRear', 'deleteFront', 'deleteRear']
+const labels = ['Insert front', 'Insert rear', 'Delete front', 'Delete rear']
+const allowed = (mode: number, fn: Operation) =>
+  !((mode === 1 && fn === 'insertFront') || (mode === 2 && fn === 'deleteRear'))
 
-const FULL_PROG = `#include <stdio.h>
-${DQ_CODE.decl}
-${DQ_CODE.insertRear}
-${DQ_CODE.insertFront}
-${DQ_CODE.deleteFront}
-${DQ_CODE.deleteRear}
-int main() {
-  insertRear(10); insertRear(20);
-  insertFront(5); insertFront(2);
-  insertRear(30);
-  printf("%d ", deleteRear());
-  printf("%d ", deleteFront());
-  printf("%d", deleteFront());
-  return 0;
-}`
-
-type DQState = {
-  v: (number | string)[]
-  f: number
-  r: number
-  cl: Record<number, CellCls>
-}
-
-type DQFrame = {
-  fn: 'insertRear' | 'insertFront' | 'deleteFront' | 'deleteRear'
-  hot: number[]
-  note: Record<number, string>
-  say: string
-  calc: string
-  c: SayTone
-  log: number
-  opIdx: number
-  state: DQState
-}
-
-const DQ_SPEC = {
-  insertRear: ['num' as const],
-  insertFront: ['num' as const],
-  deleteFront: [],
-  deleteRear: [],
-}
-
-function inq(s: DQState) {
-  const o: (number | string)[] = []
-  if (s.f < 0) return o
-  for (let i = s.f; ; i = (i + 1) % 4) {
-    o.push(s.v[i])
-    if (i === s.r) break
-  }
-  return o
-}
-
-function cloneDQ(s: DQState): DQState {
-  return { v: [...s.v], f: s.f, r: s.r, cl: { ...s.cl } }
-}
-
-function runDQOp(
-  s: DQState,
-  op: { k: string; raw: string; args: (number | string)[] },
-  opIdx: number,
-  rows: string[][],
-  out: DQFrame[],
-) {
-  const push = (
-    fn: DQFrame['fn'],
-    hot: string | string[],
-    note: Record<string, string | number | boolean>,
-    say: string,
-    calc = '',
-    c: SayTone = '',
-    isLast = false,
-  ) => {
-    const hotArr = (Array.isArray(hot) ? hot : [hot]).map((h) => lineNo(DQ_CODE, fn, h))
-    const noteMap: Record<number, string> = {}
-    for (const [k, v] of Object.entries(note)) noteMap[lineNo(DQ_CODE, fn, k)] = String(v)
-    out.push({
-      fn,
-      hot: hotArr,
-      note: noteMap,
-      say,
-      calc,
-      c,
-      log: isLast ? rows.length + 1 : rows.length,
-      opIdx,
-      state: cloneDQ(s),
-    })
-  }
-
-  const full = (x: number, fn: DQFrame['fn']) => {
-    s.cl = {}
-    const k = (s.r + 1) % 4 === s.f
-    push(
-      fn,
-      'if ((rear',
-      { 'if ((rear': k },
-      k ? 'The next place of rear is front. This is overflow.' : 'First check: is the queue full? No.',
-      `(rear + 1) % MAX = (${s.r} + 1) % 4 = ${(s.r + 1) % 4}, front = ${s.f}`,
-      k ? 'red' : '',
-    )
-    if (k) {
-      push(fn, ['printf', 'return'], { printf: 'stop here' }, `All 4 boxes are used, so ${x} is not added.`, '', 'red', true)
-    }
-    return k
-  }
-
-  const emp = (fn: DQFrame['fn']) => {
-    s.cl = {}
-    const e = s.f === -1
-    push(
-      fn,
-      'if (front == -1)',
-      { 'if (front == -1)': e },
-      e ? 'The queue is empty. This is underflow.' : 'First check: is the queue empty? No.',
-      `front = ${s.f}`,
-      e ? 'red' : '',
-    )
-    if (e) {
-      push(fn, ['printf', 'return -1'], { printf: 'stop here' }, 'There is nothing to remove, so we stop.', '', 'red', true)
-    }
-    return e
-  }
-
-  const mvs = (fn: 'deleteFront' | 'deleteRear', end: 'front' | 'rear') => {
-    const w = end === 'front'
-    const o = w ? s.f : s.r
-    const x = s.v[o]
-    s.cl = { [o]: 'r' }
-    push(
-      fn,
-      `x = q[${end}]`,
-      { [`x = q[${end}]`]: `x = ${x}` },
-      `The value at ${end} is ${x}. Keep it in x.`,
-      `x = q[${o}] = ${x}`,
-      'red',
-    )
-    s.v[o] = ''
-    s.cl = {}
-    if (s.f === s.r) {
-      s.f = -1
-      s.r = -1
-      push(
-        fn,
-        ['if (front == rear)', 'return x'],
-        { 'if (front == rear)': 'true', 'return x': x },
-        'This was the only item, so the queue is empty now.',
-        'front = rear = -1',
-        'blu',
-        true,
-      )
-    } else {
-      let c: string
-      if (w) {
-        s.f = (o + 1) % 4
-        c = `front = (${o} + 1) % 4 = ${s.f}`
-      } else {
-        s.r = (o + 3) % 4
-        c = `rear = (${o} - 1 + 4) % 4 = ${s.r}`
-      }
-      push(
-        fn,
-        [`else ${end}`, 'return x'],
-        { [`else ${end}`]: `${end} = ${w ? s.f : s.r}`, 'return x': x },
-        w ? 'Now front moves one step ahead.' : 'Now rear moves one step back.',
-        c,
-        'blu',
-        true,
-      )
-    }
-    return `gives ${x}`
-  }
-
-  let res = ''
-  if (op.k === 'insertRear') {
-    const x = Number(op.args[0])
-    if (full(x, 'insertRear')) res = 'overflow'
-    else {
-      const a = s.f < 0
-      const o = s.r
-      if (a) {
-        s.f = 0
-        s.r = 0
-      } else {
-        s.r = (s.r + 1) % 4
-      }
-      s.v[s.r] = x
-      s.cl = { [s.r]: 'g' }
-      push(
-        'insertRear',
-        a ? ['if (front == -1)', 'q[rear]'] : ['if (front == -1)', 'else rear', 'q[rear]'],
-        { [a ? 'if (front == -1)' : 'else rear']: `rear = ${s.r}`, 'q[rear]': x },
-        `Store ${x} at the rear.`,
-        a ? 'First item: front = rear = 0' : `rear = (${o} + 1) % 4 = ${s.r}`,
-        'grn',
-        true,
-      )
-    }
-  } else if (op.k === 'insertFront') {
-    const x = Number(op.args[0])
-    if (full(x, 'insertFront')) res = 'overflow'
-    else {
-      const a = s.f < 0
-      const o = s.f
-      if (a) {
-        s.f = 0
-        s.r = 0
-      } else {
-        s.f = (s.f + 3) % 4
-      }
-      s.v[s.f] = x
-      s.cl = { [s.f]: 'g' }
-      push(
-        'insertFront',
-        a ? ['if (front == -1)', 'q[front]'] : ['if (front == -1)', 'else front', 'q[front]'],
-        { [a ? 'if (front == -1)' : 'else front']: `front = ${s.f}`, 'q[front]': x },
-        `Store ${x} at the front.`,
-        a
-          ? 'First item: front = rear = 0'
-          : `front = (${o} - 1 + 4) % 4 = ${s.f}${o === 0 ? '. It goes back to the last box.' : ''}`,
-        'grn',
-        true,
-      )
-    }
-  } else if (op.k === 'deleteFront') {
-    res = emp('deleteFront') ? 'underflow' : mvs('deleteFront', 'front')
-  } else {
-    res = emp('deleteRear') ? 'underflow' : mvs('deleteRear', 'rear')
-  }
-
-  const qList = inq(s)
-  rows.push([
-    `${op.raw}${res ? ` (${res})` : ''}`,
-    String(s.f),
-    String(s.r),
-    qList.length ? qList.join(' ') : 'empty',
-  ])
-}
-
-function simulateDQ(str: string) {
-  const ops = parseOps(DQ_SPEC, str)
-  const s: DQState = { v: ['', '', '', ''], f: -1, r: -1, cl: {} }
-  const frames: DQFrame[] = []
-  const rows: string[][] = []
-  ops.forEach((op, idx) => runDQOp(s, op, idx, rows, frames))
-  return { ops, frames, rows }
-}
-
-function IdeaDiagram({ step }: { step: number }) {
-  const vals = [10, 20, 30]
-  const z = 88
-  const x0 = 148
-  const leftLab = step === 3 ? 'delete' : step >= 1 ? 'insert, delete' : ''
-  const rightLab = step === 4 ? 'insert' : step >= 1 ? 'insert, delete' : ''
+function LineCost({ step }: { step: number }) {
+  const [full, setFull] = useState(false)
+  const prefix = full ? 'insertRear 1, insertRear 2, insertRear 3, insertRear 4, ' : 'insertRear 10, '
+  const frames = simulateDQ(prefix + 'insertFront 5').frames.filter((f) => f.fn === 'insertFront')
+  const executed = frames.flatMap((f) => f.hot)
+  const notes: Record<number, string> = {}
+  for (const i of executed) notes[i] = '1×'
   return (
-    <svg className="bt-svg" viewBox="0 0 560 190" style={{ maxWidth: 460 }} aria-hidden="true">
-      {vals.map((val, i) => {
-        const x = x0 + i * z
-        return (
-          <g key={val}>
-            <rect x={x} y={14} width={z} height={z} fill="#fff" stroke="#1d2740" strokeWidth={2.4} rx={5} />
-            <text x={x + z / 2} y={69} fontSize={32} fontWeight={700} textAnchor="middle" fill="#1d2740">
-              {val}
-            </text>
-          </g>
-        )
-      })}
-      {leftLab && (
-        <text x={82} y={146} fontSize={23} fontWeight={700} textAnchor="middle" fill="#1a5cbf">
-          {leftLab}
-        </text>
-      )}
-      {rightLab && (
-        <text x={460} y={146} fontSize={23} fontWeight={700} textAnchor="middle" fill="#1a5cbf">
-          {rightLab}
-        </text>
-      )}
-    </svg>
+    <div className="dq-split">
+      <div>
+        <strong>C · insertFront(5)</strong>
+        <CodeBox code={DQ_CODE.insertFront} all seen={new Set()} hot={executed} note={notes} />
+      </div>
+      <div className="dq-intro">
+        <h2>How much work per call?</h2>
+        <button className="bt-btn main" onClick={() => setFull(!full)}>
+          {full ? 'Try with space' : 'Try a full deque'}
+        </button>
+        <p>
+          {full
+            ? 'Full. The guard stops this call before a write.'
+            : 'Space available. This call writes one slot.'}{' '}
+          Each marked instruction runs once.
+        </p>
+        {[
+          'Insert at either end in O(1). No shifts are needed.',
+          'Delete at either end in O(1). Read one slot and update the indices.',
+          'Printing all n items takes O(n).',
+          'The array takes O(MAX) space.',
+          'Each call uses O(1) extra space.',
+        ]
+          .slice(0, step)
+          .map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+      </div>
+    </div>
+  )
+}
+
+function Cost({ step }: { step: number }) {
+  const [n, setN] = useState(3)
+  const run = simulateDQ(
+    Array.from({ length: n }, (_, i) => (i % 2 ? 'deleteRear' : 'insertFront ' + (i + 1))).join(','),
+  )
+  return (
+    <div className="dq-split">
+      <div className="dq-intro">
+        <h2>Does a longer run make each call slower?</h2>
+        <label>
+          Number of calls · {n}
+          <input
+            type="range"
+            aria-label="Number of calls"
+            min={1}
+            max={12}
+            value={n}
+            onChange={(e) => setN(+e.target.value)}
+          />
+        </label>
+        <p>Each successful call reads or writes one slot. No other item needs to shift.</p>
+        {step >= 1 && (
+          <p>
+            Count one slot access per call here. T(n) = T(n − 1) + 1. Starting at zero, {n} calls make{' '}
+            {run.frames.filter((f) => f.stage === 'read' || f.stage === 'write').length} accesses. Total
+            time is Θ(n).
+          </p>
+        )}
+        {step >= 2 && (
+          <p>
+            Each end operation takes O(1) time and O(1) extra space. The array reserves MAX slots, even
+            when empty.
+          </p>
+        )}
+      </div>
+      <div className="dq-cost">
+        <strong>Accesses to q · {n}</strong>
+        {run.frames
+          .filter((f) => f.stage === 'read' || f.stage === 'write')
+          .map((f) => (
+            <div key={f.opIdx}>
+              {f.command} <b>{f.calc}</b>
+            </div>
+          ))}
+      </div>
+    </div>
   )
 }
 
@@ -358,23 +156,22 @@ export function DequeDemo({
   const [autoPlay, setAutoPlay] = useState(false)
   const [copied, setCopied] = useState(false)
 
-  const [numStr, setNumStr] = useState(
-    'insertRear 10, insertRear 20, insertFront 5, insertFront 2, insertRear 30, deleteRear, deleteFront',
-  )
+  const [numStr, setNumStr] = useState(worked)
+  const [video, setVideo] = useState(false)
+  const watch = useRef<HTMLButtonElement>(null)
+  const [answer, choose] = useState('')
+  const [mode, setMode] = useState(0)
+  const [playVal, setPlayVal] = useState('25')
+  const [error, setError] = useState('')
+  const [run, setRun] = useState<DQFrame[]>([])
+  const [cursor, setCursor] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const current = run[cursor]
+  const busy = cursor < run.length - 1
+  const playState = current?.state ?? pair
   const [askOpen, setAskOpen] = useState(false)
   const [askInput, setAskInput] = useState('')
   const [askErr, setAskErr] = useState('')
-
-  const [playVal, setPlayVal] = useState('25')
-  const [playState, setPlayState] = useState<DQState>(() => {
-    const s: DQState = { v: ['', '', '', ''], f: -1, r: -1, cl: {} }
-    const rows: string[][] = []
-    parseOps(DQ_SPEC, 'insertRear 10, insertRear 20').forEach((op, i) => runDQOp(s, op, i, rows, []))
-    s.cl = {}
-    return s
-  })
-  const [playQueue, setPlayQueue] = useState<DQFrame[]>([])
-  const [playCur, setPlayCur] = useState<DQFrame | null>(null)
 
   const numSim = useMemo(() => simulateDQ(numStr), [numStr])
   const curMax = slide === 1 ? numSim.frames.length : SLIDES[slide].max
@@ -393,19 +190,14 @@ export function DequeDemo({
   }, [autoPlay, slide, step, curMax])
 
   useEffect(() => {
-    if (!playQueue.length) return
-    const id = setTimeout(() => {
-      const [nextFr, ...rest] = playQueue
-      setPlayCur(nextFr)
-      setPlayState(nextFr.state)
-      setPlayQueue(rest)
-    }, 950)
+    if (slide !== 2 || !busy || paused) return
+    const id = setTimeout(() => setCursor((i) => i + 1), 1450)
     return () => clearTimeout(id)
-  }, [playQueue])
+  }, [slide, busy, paused, cursor])
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (askOpen) return
+      if (askOpen || video) return
       if ((e.target as HTMLElement).closest('input,select,textarea,button')) return
       if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
         e.preventDefault()
@@ -421,7 +213,7 @@ export function DequeDemo({
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [askOpen, slide, step, curMax])
+  }, [askOpen, video, slide, step, curMax])
 
   const goNext = () => {
     if (step < curMax) setSteps((p) => ({ ...p, [slide]: (p[slide] ?? 0) + 1 }))
@@ -432,17 +224,17 @@ export function DequeDemo({
     else if (slide > 0) setSlide((s) => s - 1)
   }
 
-  const triggerPlayOp = (cmd: string) => {
-    const baseState = playQueue.length ? playQueue[playQueue.length - 1].state : cloneDQ(playState)
-    baseState.cl = {}
-    const parsed = parseOps(DQ_SPEC, cmd)[0]
-    const out: DQFrame[] = []
-    runDQOp(baseState, parsed, 0, [], out)
-    if (!out.length) return
-    const [first, ...rest] = out
-    setPlayCur(first)
-    setPlayState(first.state)
-    setPlayQueue(rest)
+  function trigger(fn: Operation, value = playVal.trim()) {
+    if (busy || !allowed(mode, fn)) return
+    if (fn.startsWith('insert') && !/^-?\d{1,3}$/.test(value)) {
+      setError('Enter a whole number from −999 to 999.')
+      return
+    }
+    setError('')
+    const command = fn + (fn.startsWith('insert') ? ' ' + value : '')
+    setRun(trace(parseOps(DQ_SPEC, command), playState).frames)
+    setCursor(0)
+    setPaused(false)
   }
 
   const runNumFrame = slide === 1 && step > 0 ? numSim.frames[step - 1] : null
@@ -464,13 +256,14 @@ export function DequeDemo({
         : 'End of D-queue'
 
   return (
-    <div className="bt-demo">
+    <div className="bt-demo dq">
       <DemoHeader
         title="D-queue"
         slides={SLIDES}
         slide={slide}
         onSelectSlide={(idx) => {
           setAutoPlay(false)
+          setVideo(false)
           setSlide(idx)
         }}
         viewLabel="D-queue view"
@@ -479,59 +272,80 @@ export function DequeDemo({
         onSwitchToClassic={onSwitchToClassic}
       />
 
-      <div className="bt-stage">
-        {slide === 0 && (
-          <div className="bt-grid">
-            <div>
-              <h2>What is a D-queue?</h2>
-              <div className="bt-points">
-                <div className="bt-point in">
-                  In a normal queue, we insert only at the rear and delete only from the front. Sometimes we need to do
-                  both at both ends.
-                </div>
-                <div className={`bt-point ${step >= 1 ? 'in' : ''}`}>
-                  A <b className="bt-red">D-queue</b> (double ended queue, also written deque) allows{' '}
-                  <b className="bt-grn">inserting and deleting at both ends</b>, but not in the middle.
-                </div>
-                <div className={`bt-point ${step >= 2 ? 'in' : ''}`}>
-                  So it has four operations: insertFront, insertRear, deleteFront and deleteRear.
-                </div>
-                <div className={`bt-point ${step >= 3 ? 'in' : ''}`}>
-                  <b className="bt-blu">Input restricted D-queue</b>: we can insert at only one end, but delete from
-                  both ends.
-                </div>
-                <div className={`bt-point ${step >= 4 ? 'in' : ''}`}>
-                  <b className="bt-blu">Output restricted D-queue</b>: we can delete from only one end, but insert at
-                  both ends.
-                </div>
-                <div className={`bt-point ${step >= 4 ? 'in' : ''}`}>
-                  If we use only one end, it works like a stack. If we insert at one end and delete from the other, it
-                  works like a queue.
-                </div>
+      {video ? (
+        <DequeVideo
+          close={() => {
+            setVideo(false)
+            requestAnimationFrame(() => watch.current?.focus())
+          }}
+        />
+      ) : (
+        <div key={slide} ref={boardNavigation} className="bt-stage">
+          {slide === 0 && (
+            <div className="dq-split">
+              <div className="dq-intro">
+                <button className="bt-btn main" ref={watch} onClick={() => setVideo(true)}>
+                  <Play /> Watch video
+                </button>
+                <h2>{intro[step][0]}</h2>
+                <p>{intro[step][1]}</p>
+                {step === 0 ? (
+                  <div className="dq-quiz">
+                    <strong>Which slot will insertFront(5) use?</strong>
+                    <ChoiceCheck
+                      label="Predict the slot"
+                      selected={answer}
+                      onChoose={choose}
+                      prompt="Front is at 0. Take one step back."
+                      choices={[
+                        {
+                          id: '0',
+                          label: 'Slot 0',
+                          correct: false,
+                          feedback: 'Slot 0 holds 10. Keep it there and step back once.',
+                        },
+                        {
+                          id: '2',
+                          label: 'Slot 2',
+                          correct: false,
+                          feedback: 'That slot comes after rear. We need the slot before front.',
+                        },
+                        {
+                          id: '3',
+                          label: 'Slot 3',
+                          correct: true,
+                          feedback: 'Yes. Slot 3 comes before 0. Press Next to watch front wrap.',
+                        },
+                      ]}
+                    />
+                  </div>
+                ) : step < 3 ? (
+                  <code>{wrapFrames[step].calc}</code>
+                ) : (
+                  <>
+                    <p>
+                      Use the same end for a stack. Insert at rear and remove at front for a FIFO queue.
+                    </p>
+                    <button
+                      className="bt-btn main"
+                      onClick={() => {
+                        setMode(step - 2)
+                        setSlide(2)
+                      }}
+                    >
+                      Try {modes[step - 2].toLowerCase()} mode
+                    </button>
+                  </>
+                )}
               </div>
+              <ManualVisual frame={step ? wrapFrames[Math.min(step, 2)] : undefined} initial={pair} />
             </div>
-            <div className="bt-figure">
-              <IdeaDiagram step={step} />
-            </div>
-          </div>
-        )}
-
-        {slide === 1 && (
-          <div className="bt-run-grid">
-            <div className="bt-run-left">
-              <div className="bt-qbar">
-                <b>MAX = 4:</b>
-                <div className="bt-ops-bar">
-                  {numSim.ops.map((op, i) => (
-                    <span key={i} className={`bt-op ${runNumFrame?.opIdx === i ? 'on' : ''}`}>
-                      {op.raw}
-                    </span>
-                  ))}
-                </div>
+          )}
+          {slide === 1 && (
+            <>
+              <div className="dq-bar">
                 <button
-                  type="button"
                   className="bt-btn"
-                  style={{ marginLeft: 'auto', padding: '5px 10px', fontSize: 13 }}
                   onClick={() => {
                     setAutoPlay(false)
                     setAskInput(numStr)
@@ -541,259 +355,264 @@ export function DequeDemo({
                 >
                   Change question
                 </button>
-              </div>
-              <div className={`bt-say ${runNumFrame?.c || ''}`}>
-                {runNumFrame ? runNumFrame.say : 'front = -1 means empty.'}
-              </div>
-              <div className="bt-calc">{runNumFrame ? runNumFrame.calc || '\u00a0' : '\u00a0'}</div>
-              <div className="bt-fl2">
-                <div style={{ flex: '1 1 300px', display: 'flex', justifyContent: 'center' }}>
-                  <RingFig
-                    v={runNumFrame ? runNumFrame.state.v : ['', '', '', '']}
-                    f={runNumFrame ? runNumFrame.state.f : -1}
-                    r={runNumFrame ? runNumFrame.state.r : -1}
-                    cls={runNumFrame ? runNumFrame.state.cl : {}}
-                  />
+                <div className="bt-ops-bar">
+                  {numSim.ops.map((op, i) => (
+                    <button
+                      key={i}
+                      aria-pressed={i === runNumFrame?.opIdx}
+                      onClick={() => {
+                        setAutoPlay(false)
+                        setSteps((p) => ({
+                          ...p,
+                          1: numSim.frames.findIndex((f) => f.opIdx === i) + 1,
+                        }))
+                      }}
+                    >
+                      {op.raw}
+                    </button>
+                  ))}
                 </div>
-                <div className="bt-log">
-                  <table className="bt-table">
-                    <thead>
-                      <tr>
-                        <th>Step</th>
-                        <th>front</th>
-                        <th>rear</th>
-                        <th>Queue</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {numSim.rows.slice(0, runNumFrame?.log ?? 0).map((row, idx, arr) => (
-                        <tr key={idx} className={idx === arr.length - 1 ? 'hot' : ''}>
-                          {row.map((cell, ci) => (
-                            <td key={ci}>{cell}</td>
+              </div>
+              <div className="dq-split">
+                <ManualVisual key={numStr} frame={runNumFrame ?? undefined} initial={empty} />
+                <Instruction
+                  frame={runNumFrame ?? undefined}
+                  seen={step === curMax ? undefined : runSeen}
+                />
+              </div>
+              {runNumFrame ? (
+                <Caption frame={runNumFrame} />
+              ) : (
+                <p>Start empty with both indices at −1. Choose a call or press Next.</p>
+              )}
+              <details data-no-board-tap="">
+                <summary>Completed calls · {numSim.frames[step]?.opIdx ?? numSim.rows.length}</summary>
+                <table className="bt-table">
+                  <thead>
+                    <tr>
+                      <th>Call</th>
+                      <th>Front</th>
+                      <th>Rear</th>
+                      <th>Queue</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {numSim.rows
+                      .slice(0, numSim.frames[step]?.opIdx ?? numSim.rows.length)
+                      .map((row, i) => (
+                        <tr key={i}>
+                          {row.map((v, j) => (
+                            <td key={j}>{v}</td>
                           ))}
                         </tr>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-            <div className="bt-run-right">
-              <span className="bt-tag">C code, written as it runs</span>
-              <CodeBox
-                code={DQ_CODE[runNumFrame?.fn ?? 'insertRear']}
-                seen={runSeen}
-                hot={runNumFrame?.hot ?? []}
-                note={runNumFrame?.note ?? {}}
-                fin={step === curMax}
-              />
-            </div>
-          </div>
-        )}
-
-        {slide === 2 && (
-          <div className="bt-run-grid">
-            <div className="bt-run-left">
-              <div className="bt-play-bar" style={{ marginBottom: 12 }}>
+                  </tbody>
+                </table>
+              </details>
+            </>
+          )}
+          {slide === 2 && (
+            <>
+              <div className="bt-play-bar">
+                <select
+                  aria-label="Deque rules"
+                  value={mode}
+                  disabled={busy}
+                  onChange={(e) => setMode(+e.target.value)}
+                >
+                  {modes.map((s, i) => (
+                    <option key={s} value={i}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
                 <label>
                   Value{' '}
                   <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={3}
                     value={playVal}
-                    onChange={(e) => setPlayVal(e.target.value)}
+                    aria-invalid={!!error}
+                    onChange={(e) => {
+                      setPlayVal(e.target.value)
+                      setError('')
+                    }}
                   />
                 </label>
+                {operations.map((fn, i) => (
+                  <button
+                    className="bt-btn"
+                    key={fn}
+                    disabled={busy || !allowed(mode, fn)}
+                    onClick={() => trigger(fn)}
+                  >
+                    {labels[i]}
+                  </button>
+                ))}
                 <button
-                  type="button"
                   className="bt-btn"
+                  disabled={busy}
                   onClick={() => {
-                    const v = playVal.trim()
-                    if (!/^-?\d{1,3}$/.test(v)) return
-                    triggerPlayOp(`insertRear ${v}`)
-                    setPlayVal(String(10 + Math.floor(Math.random() * 89)))
-                  }}
-                >
-                  Insert rear
-                </button>
-                <button
-                  type="button"
-                  className="bt-btn"
-                  onClick={() => {
-                    const v = playVal.trim()
-                    if (!/^-?\d{1,3}$/.test(v)) return
-                    triggerPlayOp(`insertFront ${v}`)
-                    setPlayVal(String(10 + Math.floor(Math.random() * 89)))
-                  }}
-                >
-                  Insert front
-                </button>
-                <button type="button" className="bt-btn" onClick={() => triggerPlayOp('deleteFront')}>
-                  Delete front
-                </button>
-                <button type="button" className="bt-btn" onClick={() => triggerPlayOp('deleteRear')}>
-                  Delete rear
-                </button>
-                <button
-                  type="button"
-                  className="bt-btn"
-                  onClick={() => {
-                    const picks = ['insertRear #', 'insertFront #', 'deleteFront', 'deleteRear']
-                    const pick = picks[Math.floor(Math.random() * picks.length)]
-                    triggerPlayOp(pick.replace('#', String(10 + Math.floor(Math.random() * 89))))
+                    const choices = operations.filter((fn) => allowed(mode, fn))
+                    trigger(
+                      choices[Math.floor(Math.random() * choices.length)],
+                      String(Math.floor(Math.random() * 90) + 10),
+                    )
                   }}
                 >
                   Random
                 </button>
+                <button
+                  className="bt-btn"
+                  onClick={() => {
+                    setRun([])
+                    setCursor(0)
+                    setPaused(false)
+                    setError('')
+                  }}
+                >
+                  Reset
+                </button>
               </div>
-              <div className={`bt-say ${playCur?.c || ''}`}>
-                {playCur ? playCur.say : 'Press a button and watch the code run.'}
+              {error && <p role="alert">{error}</p>}
+              <div className="dq-split">
+                <ManualVisual frame={current} initial={pair} />
+                <Instruction frame={current} />
               </div>
-              <div className="bt-calc">{playCur ? playCur.calc || '\u00a0' : '\u00a0'}</div>
-              <div style={{ display: 'flex', justifyContent: 'center', marginTop: 8 }}>
-                <RingFig v={playState.v} f={playState.f} r={playState.r} cls={playState.cl} />
+              <Caption frame={current} />
+              <div className="dq-bar">
+                {mode > 0 && (
+                  <strong>
+                    {mode === 1
+                      ? 'Insert at rear only. Remove at either end.'
+                      : 'Remove at front only. Insert at either end.'}
+                  </strong>
+                )}
+                {current && (
+                  <>
+                    <button
+                      className="bt-btn"
+                      disabled={!cursor}
+                      onClick={() => {
+                        setPaused(true)
+                        setCursor(cursor - 1)
+                      }}
+                    >
+                      Previous line
+                    </button>
+                    <button
+                      className="bt-btn"
+                      onClick={() => {
+                        if (!busy) {
+                          setCursor(0)
+                          setPaused(false)
+                        } else setPaused(!paused)
+                      }}
+                    >
+                      {busy ? (paused ? 'Resume call' : 'Pause call') : 'Replay call'}
+                    </button>
+                    <button
+                      className="bt-btn"
+                      disabled={!busy}
+                      onClick={() => {
+                        setPaused(true)
+                        setCursor(cursor + 1)
+                      }}
+                    >
+                      Next line
+                    </button>
+                  </>
+                )}
               </div>
-            </div>
-            <div className="bt-run-right">
-              <span className="bt-tag">C code, running</span>
-              <CodeBox
-                code={DQ_CODE[playCur?.fn ?? 'insertRear']}
-                seen={new Set()}
-                hot={playCur?.hot ?? []}
-                note={playCur?.note ?? {}}
-                all
+            </>
+          )}
+          {slide === 3 && (
+            <>
+              <div className="dq-split">
+                <ManualVisual frame={wrapFrames[step]} initial={pair} />
+                <div className="dq-intro">
+                  <h2>Why add MAX?</h2>
+                  <p>
+                    In C, −1 % 4 gives −1. Add 4 before taking the remainder to keep the index in range.
+                  </p>
+                  <code>front = (front − 1 + MAX) % MAX</code>
+                  <p>Try two steps back from 0. The same calculation moves rear back on deletion.</p>
+                </div>
+              </div>
+              <Caption frame={wrapFrames[step]} />
+            </>
+          )}
+          {slide === 4 && <LineCost step={step} />}
+
+          {slide === 5 && <Cost step={step} />}
+          {slide === 6 && (
+            <>
+              <p>
+                Delete prints an error on underflow. A returned −1 alone is ambiguous because −1 is also
+                valid data.
+              </p>
+              <ProgramView
+                program={FULL_PROG}
+                output={'Overflow\n20 2 5'}
+                copied={copied}
+                onCopy={() => {
+                  navigator.clipboard?.writeText(FULL_PROG).then(
+                    () => {
+                      setCopied(true)
+                      setTimeout(() => setCopied(false), 1800)
+                    },
+                    () => {},
+                  )
+                }}
               />
-            </div>
-          </div>
-        )}
+            </>
+          )}
 
-        {slide === 3 && (
-          <div className="bt-grid">
-            <div>
-              <h2>How does front move back?</h2>
-              <div className="bt-points">
-                <div className="bt-point in">
-                  When we insert at the rear, rear moves one step ahead: (rear + 1) % MAX. This is the same as in a
-                  circular queue.
-                </div>
-                <div className={`bt-point ${step >= 1 ? 'in' : ''}`}>
-                  When we insert at the front, front must move one step back. But if front is 0, then 0 - 1 = -1, and
-                  there is no box -1.
-                </div>
-                <div className={`bt-point ${step >= 2 ? 'in' : ''}`}>
-                  So we add MAX before taking the remainder:
-                  <br />
-                  <b className="bt-red">front = (front - 1 + MAX) % MAX</b>
-                </div>
-                <div className={`bt-point ${step >= 3 ? 'in' : ''}`}>
-                  Check with front = 0: (0 - 1 + 4) % 4 = 3. It goes to the last box, which is correct.
-                </div>
-                <div className={`bt-point ${step >= 4 ? 'in' : ''}`}>
-                  Check with front = 3: (3 - 1 + 4) % 4 = 6 % 4 = 2. It goes one step back, which is also correct.
-                </div>
-              </div>
-            </div>
-            <div className="bt-figure">
-              <RingFig
-                v={step < 3 ? [10, 20, '', ''] : step === 3 ? [10, 20, '', 5] : [10, 20, 2, 5]}
-                f={step < 3 ? 0 : step === 3 ? 3 : 2}
-                r={1}
-                cls={step === 3 ? { 3: 'g' } : step === 4 ? { 2: 'g' } : {}}
-              />
-            </div>
-          </div>
-        )}
+          {slide === 7 && (
+            <ExamView
+              step={step}
+              definition="A D-queue (double ended queue) is a linear list in which insertion and deletion can be done at both ends, front and rear, but not in the middle."
+              points={[
+                'Insert at rear: rear = (rear + 1) % MAX.',
+                'Insert at front: front = (front - 1 + MAX) % MAX.',
+                'Input restricted: insert at one end, delete at both ends.',
+                'Output restricted: delete at one end, insert at both ends.',
+                'All four operations take O(1) time.',
+                'Uses: undo with a limit, checking a palindrome, sharing tasks between CPUs.',
+              ]}
+              questions={[
+                'What is a D-queue? Explain its two types.',
+                'Write algorithms for insertFront and deleteRear.',
+                'How can a D-queue work as a stack and as a queue?',
+                'Show the D-queue after insertRear 4, insertFront 7, insertRear 9, deleteFront.',
+              ]}
+            />
+          )}
+        </div>
+      )}
 
-        {slide === 4 && (
-          <TimeCodeView
-            code={DQ_CODE.insertFront}
-            step={step}
-            rows={[
-              ['Insert at any end', 'There is no loop.', 'O(1)'],
-              ['Delete at any end', 'There is no loop here also.', 'O(1)'],
-              ['Print all', 'One loop goes through n items.', 'O(n)'],
-              ['Space', 'The array has n boxes.', 'O(n)'],
-              ['Extra space', 'Nothing new is made.', 'O(1)'],
-            ]}
-          />
-        )}
-
-        {slide === 5 && (
-          <TimeMathView
-            step={step}
-            one={
-              <>
-                Each of the four operations does the same small work for any n. So <b className="bt-red">T = O(1)</b>.
-              </>
+      {!video && (
+        <DemoFooter
+          hint={hintText}
+          canBack={!(slide === 0 && step === 0)}
+          canNext={!(slide === SLIDES.length - 1 && step >= curMax)}
+          showAuto={slide === 1}
+          autoPlay={autoPlay}
+          onToggleAuto={() => {
+            if (autoPlay) setAutoPlay(false)
+            else {
+              if (step >= curMax) setSteps((p) => ({ ...p, [1]: 0 }))
+              setAutoPlay(true)
             }
-            many="Now find the time to insert n items from any end. After 1 insert, n-1 inserts are left."
-            mean="So n operations take n steps, and one operation takes n / n = 1 step."
-            space="The D-queue needs an array of n boxes, so space is O(n)."
-          />
-        )}
-
-        {slide === 6 && (
-          <ProgramView
-            program={FULL_PROG}
-            output="Overflow 20 2 5"
-            copied={copied}
-            onCopy={() => {
-              navigator.clipboard?.writeText(FULL_PROG).then(
-                () => {
-                  setCopied(true)
-                  setTimeout(() => setCopied(false), 1800)
-                },
-                () => {},
-              )
-            }}
-          />
-        )}
-
-        {slide === 7 && (
-          <ExamView
-            step={step}
-            definition="A D-queue (double ended queue) is a linear list in which insertion and deletion can be done at both ends, front and rear, but not in the middle."
-            points={[
-              'Insert at rear: rear = (rear + 1) % MAX.',
-              'Insert at front: front = (front - 1 + MAX) % MAX.',
-              'Input restricted: insert at one end, delete at both ends.',
-              'Output restricted: delete at one end, insert at both ends.',
-              'All four operations take O(1) time.',
-              'Uses: undo with a limit, checking a palindrome, sharing tasks between CPUs.',
-            ]}
-            questions={[
-              'What is a D-queue? Explain its two types.',
-              'Write algorithms for insertFront and deleteRear.',
-              'How can a D-queue work as a stack and as a queue?',
-              'Show the D-queue after insertRear 4, insertFront 7, insertRear 9, deleteFront.',
-            ]}
-          />
-        )}
-      </div>
-
-      <DemoFooter
-        hint={hintText}
-        canBack={!(slide === 0 && step === 0)}
-        canNext={!(slide === SLIDES.length - 1 && step >= curMax)}
-        showAuto={slide === 1}
-        autoPlay={autoPlay}
-        onToggleAuto={() => {
-          if (autoPlay) setAutoPlay(false)
-          else {
-            if (step >= curMax) setSteps((p) => ({ ...p, [1]: 0 }))
-            setAutoPlay(true)
-          }
-        }}
-        onBack={() => {
-          setAutoPlay(false)
-          goBack()
-        }}
-        onNext={() => {
-          setAutoPlay(false)
-          goNext()
-        }}
-      />
+          }}
+          onBack={() => {
+            setAutoPlay(false)
+            goBack()
+          }}
+          onNext={() => {
+            setAutoPlay(false)
+            goNext()
+          }}
+        />
+      )}
 
       <AskModal
         open={askOpen}

@@ -1,5 +1,7 @@
 # Slate · explainer toolkit
 
+For a complete course topic, use [the topic prompt](TOPIC-PROMPT.md). Change the two numbers in its opening request. It covers prior lessons, student questions, a worked trace, an interactive video, validation and handover. The general [master prompt](MASTER-PROMPT.md) also supports reviews and standalone designs.
+
 ## Shared animation library
 
 The portable ZIP includes src/motion. The Slate checkout keeps the same code in its own src/motion folder. Open examples/motion.html in the package to explore seven interactive examples. For a new project copy the supplied src/motion folder into its source tree after checking for an existing version. The installed skills use the project's copy. Installing the skills alone does not install the React source.

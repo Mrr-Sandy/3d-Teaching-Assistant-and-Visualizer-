@@ -16,7 +16,7 @@ export function useStoryPlayer<T extends { view: string; text: string }>(
   const [playing, setPlaying] = useState(true)
   const [voice, setVoice] = useState(true)
   const [unavailable, setUnavailable] = useState(false)
-  const [speed, setSpeed] = useState(1)
+  const [speed, setSpeed] = useState(1.1)
   const [time, setTime] = useState(0)
   const elapsed = useRef(0)
   const [revision, restart] = useState(0)

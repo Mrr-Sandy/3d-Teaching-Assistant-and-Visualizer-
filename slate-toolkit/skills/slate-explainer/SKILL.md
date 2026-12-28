@@ -5,6 +5,8 @@ description: Plan, critique or produce a Slate educational explainer, including 
 
 # Direct a lesson
 
+For a full course topic, consult [the topic workflow](../../TOPIC-PROMPT.md) when present. Study a prior lesson and a related operation. Turn each documented misconception into a plausible prediction, an action, and observable proof. Treat public discussions as examples and check their claims against the actual representation. Include a changed example before closing.
+
 In Slate tag each visual beat with one existing component recipe (row, network, edge, focus or quiz). For a build, run `node src/motion/recipes.mjs time row` from the project root with the chosen recipe instead of row. Use manual for a tap-driven exercise. Share this short result across skills. For planning alone skip the command.
 
 Identify the requested output, exact topic, subtopic, learner and one prediction the learner should be able to make. Follow the workspace rules. Use the actual syllabus, implementation and supplied material as sources. Keep a review, plan, standalone prototype and production change distinct. For a full build continue through design, implementation and verification within the requested scope. Never extend a demo into unrequested topics.
