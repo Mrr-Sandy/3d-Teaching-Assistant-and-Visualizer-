@@ -1,6 +1,12 @@
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Copy, Pause, Play } from 'lucide-react'
+import { DemoControlsShutter, type DemoControlProps } from './DemoControlsShutter'
+import { StackLinkedExplainerVideo } from './StackLinkedExplainerVideo'
+import { StackNodeExplainerVideo } from './StackNodeExplainerVideo'
+import { StackLinkedTimeExplainerVideo } from './StackLinkedTimeExplainerVideo'
+import { StackCompareExplainerVideo } from './StackCompareExplainerVideo'
+import { StackLinkedProgramExplainerVideo } from './StackLinkedProgramExplainerVideo'
 import './basicTerminologyDemo.css'
 
 type CellCls = 'r' | 'g' | 'b'
@@ -39,7 +45,7 @@ const SLIDES = [
   { id: 'play', tab: 'Play', max: 0, hint: () => '' },
   { id: 'tcode', tab: 'Time: code', max: 5, hint: (s: number) => ['Push', 'Pop', 'Print all', 'Space', 'Extra space'][s] ?? '' },
   { id: 'tmath', tab: 'Time: math', max: 6, hint: (s: number) => ['make the recurrence', 'find a, b and p', 'master theorem', 'put the values', 'what it means', 'space'][s] ?? '' },
-  { id: 'cmp', tab: 'Compare', max: 5, hint: (s: number) => (s < 5 ? 'next row' : '') },
+  { id: 'cmp', tab: 'Compare', max: 0, hint: () => '' },
   { id: 'prog', tab: 'Program', max: 0, hint: () => '' },
   { id: 'exam', tab: 'Exam', max: 2, hint: (s: number) => ['points to write', 'practice questions'][s] ?? '' },
 ]
@@ -514,11 +520,26 @@ function runLinkedOp(
   }
 }
 
-export function StackLinkedDemo({index: slideIdx, select: setSlideIdx, active}: {index:number;select:React.Dispatch<React.SetStateAction<number>>;active:boolean}) {
+export function StackLinkedDemo({
+  isFullscreen,
+  onToggleFullscreen,
+  onOpenSyllabus,
+  onOpenAdvancedUnit1,
+  gridOn,
+  onToggleGrid,
+  onOpenGuide,
+  onOpenUnits,
+  onExport,
+  onSettings,
+}: DemoControlProps & {
+  onSwitchToClassic?: () => void
+}) {
+  const [slideIdx, setSlideIdx] = useState(0)
   const [step, setStep] = useState(0)
   const [auto, setAuto] = useState(false)
-  useEffect(() => { if (!active) setAuto(false) }, [active])
   const [copied, setCopied] = useState(false)
+  const [boardZoom, setBoardZoom] = useState(1)
+  const [showVideo, setShowVideo] = useState(false)
 
   // Numerical
   const [opsText, setOpsText] = useState('pop, push 10, push 20, push 30, pop')
@@ -569,7 +590,8 @@ export function StackLinkedDemo({index: slideIdx, select: setSlideIdx, active}: 
   }, [opsText])
 
   const slide = SLIDES[slideIdx]
-  const isRun = slide.id === 'num'
+  const hasVideo = slide.id === 'll' || slide.id === 'node' || slide.id === 'tcode' || slide.id === 'cmp' || slide.id === 'prog'
+  const isRun = !showVideo && slide.id === 'num'
   const slideMax = slide.id === 'num' ? numSim.frames.length : slide.max
 
   useEffect(() => {
@@ -595,18 +617,25 @@ export function StackLinkedDemo({index: slideIdx, select: setSlideIdx, active}: 
 
   const goNext = () => {
     setAuto(false)
-    if (step < slideMax) setStep((s) => s + 1)
-    else if (slideIdx < SLIDES.length - 1) setSlideIdx((i) => i + 1)
+    if (!showVideo && step < slideMax) setStep((s) => s + 1)
+    else if (hasVideo && !showVideo) setShowVideo(true)
+    else if (slideIdx < SLIDES.length - 1) {
+      setShowVideo(false)
+      setSlideIdx((i) => i + 1)
+    }
   }
 
   const goBack = () => {
     setAuto(false)
-    if (step > 0) setStep((s) => s - 1)
-    else if (slideIdx > 0) setSlideIdx((i) => i - 1)
+    if (showVideo) setShowVideo(false)
+    else if (step > 0) setStep((s) => s - 1)
+    else if (slideIdx > 0) {
+      setShowVideo(false)
+      setSlideIdx((i) => i - 1)
+    }
   }
 
   useEffect(() => {
-    if (!active) return
     function onKey(e: KeyboardEvent) {
       if (opsModal) return
       const target = e.target as HTMLElement | null
@@ -670,15 +699,6 @@ export function StackLinkedDemo({index: slideIdx, select: setSlideIdx, active}: 
     }
   }
 
-  const hintText =
-    step < slideMax
-      ? slide.id === 'num' && step < numSim.frames.length
-        ? numSim.frames[step].hint
-        : slide.hint(step)
-      : slideIdx < SLIDES.length - 1
-        ? SLIDES[slideIdx + 1].tab
-        : ''
-
   const renderPoints = (items: React.ReactNode[]) =>
     items.map((node, i) => (
       <div key={i} className={'bt-point' + (step >= i ? ' in' : '') + (step === i ? ' fresh' : '')}>
@@ -698,36 +718,60 @@ export function StackLinkedDemo({index: slideIdx, select: setSlideIdx, active}: 
   const numMaxSeen = numSeen.size ? Math.max(...numSeen) : -1
   const numRows = curNum ? numSim.rows.slice(0, curNum.log) : []
 
-  if (!active) return null
   return (
-    <div className="live-lesson" role="region" aria-label="Stack using linked list classroom lesson">
-      <div ref={boardNavigation} className="bt-body">
-        {slide.id === 'll' && (
-          <div className="bt-grid">
-            <div>
-              <h2>First, what is a linked list?</h2>
-              {renderPoints([
-                <>An array needs all its boxes side by side. But free memory may be in small pieces at different places. Then we cannot make a big array.</>,
-                <>So we store each item wherever there is free space, like your folders saved at different places on a computer.</>,
-                <>
-                  Now the items are not side by side, so how do we find the next one? Each item also stores the <b className="red">address of the next item</b>.
-                </>,
-                <>
-                  The last item has no next item, so it stores <b className="red">NULL</b>. When we see NULL, we know that the list is over.
-                </>,
-                <>
-                  This is a <b className="red">linked list</b>: a linear list of nodes, where each node stores data and the address of the next node.
-                </>,
-              ])}
-            </div>
-            <div className="bt-fig-area">
-              <FarFig step={step} />
-            </div>
-          </div>
-        )}
+    <div className="bt-demo" role="region" aria-label="Stack using linked list classroom lesson">
+      <div className={`bt-head bt-head-${slide.id}`}>
+        <div className="bt-tabs" role="tablist" aria-label="Lesson slides">
+          {SLIDES.map((s, i) => (
+            <button
+              key={s.id}
+              role="tab"
+              aria-selected={i === slideIdx}
+              onClick={() => {
+                setAuto(false)
+                setShowVideo(false)
+                setSlideIdx(i)
+              }}
+            >
+              {i + 1}. {s.tab}
+            </button>
+          ))}
+        </div>
+      </div>
 
-        {slide.id === 'node' && (
-          <div className="bt-grid">
+      <div ref={boardNavigation} className="bt-body" style={{ zoom: boardZoom }}>
+        {slide.id === 'll' &&
+          (showVideo ? (
+            <StackLinkedExplainerVideo />
+          ) : (
+            <div className="bt-grid">
+              <div>
+                <h2>First, what is a linked list?</h2>
+                {renderPoints([
+                  <>An array needs all its boxes side by side. But free memory may be in small pieces at different places. Then we cannot make a big array.</>,
+                  <>So we store each item wherever there is free space, like your folders saved at different places on a computer.</>,
+                  <>
+                    Now the items are not side by side, so how do we find the next one? Each item also stores the <b className="red">address of the next item</b>.
+                  </>,
+                  <>
+                    The last item has no next item, so it stores <b className="red">NULL</b>. When we see NULL, we know that the list is over.
+                  </>,
+                  <>
+                    This is a <b className="red">linked list</b>: a linear list of nodes, where each node stores data and the address of the next node.
+                  </>,
+                ])}
+              </div>
+              <div className="bt-fig-area">
+                <FarFig step={step} />
+              </div>
+            </div>
+          ))}
+
+        {slide.id === 'node' &&
+          (showVideo ? (
+            <StackNodeExplainerVideo />
+          ) : (
+            <div className="bt-grid">
             <div>
               <h2>What is inside a node?</h2>
               {renderPoints([
@@ -774,7 +818,7 @@ export function StackLinkedDemo({index: slideIdx, select: setSlideIdx, active}: 
               )}
             </div>
           </div>
-        )}
+          ))}
 
         {slide.id === 'num' && (
           <div className="bt-run-grid">
@@ -930,8 +974,11 @@ export function StackLinkedDemo({index: slideIdx, select: setSlideIdx, active}: 
           </div>
         )}
 
-        {slide.id === 'tcode' && (
-          <div className="bt-run-grid">
+        {slide.id === 'tcode' &&
+          (showVideo ? (
+            <StackLinkedTimeExplainerVideo />
+          ) : (
+            <div className="bt-run-grid">
             <div className="bt-run-left">
               <span className="bt-tag">How many times does each line run?</span>
               <div className="bt-code">
@@ -976,7 +1023,7 @@ export function StackLinkedDemo({index: slideIdx, select: setSlideIdx, active}: 
               </table>
             </div>
           </div>
-        )}
+          ))}
 
         {slide.id === 'tmath' && (
           <div className="bt-grid">
@@ -1028,8 +1075,11 @@ export function StackLinkedDemo({index: slideIdx, select: setSlideIdx, active}: 
           </div>
         )}
 
-        {slide.id === 'cmp' && (
-          <div className="bt-single">
+        {slide.id === 'cmp' &&
+          (showVideo ? (
+            <StackCompareExplainerVideo />
+          ) : (
+            <div className="bt-single bt-cmp-single">
             <h2>Stack: array or linked list?</h2>
             <table className="bt-table">
               <thead>
@@ -1045,19 +1095,19 @@ export function StackLinkedDemo({index: slideIdx, select: setSlideIdx, active}: 
                   ['Overflow', 'when top = MAX - 1', 'only when the computer has no free memory'],
                   ['Memory', 'stores only the data', 'stores the data and one address in every node'],
                   ['Empty stack', 'top == -1', 'top == NULL'],
-                ].map(([pt, arr, ll], i) => (
-                  <tr key={pt} className={step >= i ? 'in' : ''}>
+                ].map(([pt, arr, ll]) => (
+                  <tr key={pt} className="in">
                     <td className="b">{pt}</td>
                     <td>{arr}</td>
                     <td>{ll}</td>
                   </tr>
                 ))}
-                <tr className={step >= 4 ? 'in' : ''}>
+                <tr className="in">
                   <td className="b">Push and pop</td>
                   <td><b className="red">O(1)</b></td>
                   <td><b className="red">O(1)</b></td>
                 </tr>
-                <tr className={step >= 5 ? 'in' : ''}>
+                <tr className="in">
                   <td className="b">When to use</td>
                   <td>when we know the maximum size</td>
                   <td>when we do not know the size</td>
@@ -1065,10 +1115,13 @@ export function StackLinkedDemo({index: slideIdx, select: setSlideIdx, active}: 
               </tbody>
             </table>
           </div>
-        )}
+          ))}
 
-        {slide.id === 'prog' && (
-          <div className="bt-single">
+        {slide.id === 'prog' &&
+          (showVideo ? (
+            <StackLinkedProgramExplainerVideo />
+          ) : (
+            <div className="bt-single">
             <div className="bt-prog-head">
               <h2>Full program</h2>
               <button
@@ -1086,7 +1139,7 @@ export function StackLinkedDemo({index: slideIdx, select: setSlideIdx, active}: 
             </div>
             <pre className="bt-prg">{FULL_PROGRAM}</pre>
           </div>
-        )}
+          ))}
 
         {slide.id === 'exam' && (
           <div className="bt-grid">
@@ -1122,9 +1175,6 @@ export function StackLinkedDemo({index: slideIdx, select: setSlideIdx, active}: 
       </div>
 
       <div className="bt-foot">
-        <div className="bt-hint" aria-live="polite">
-          {hintText ? `Next: ${hintText}` : 'End of Stack using linked list'}
-        </div>
         <div className="bt-nav">
           {isRun && (
             <button
@@ -1149,6 +1199,23 @@ export function StackLinkedDemo({index: slideIdx, select: setSlideIdx, active}: 
           </button>
         </div>
       </div>
+      <DemoControlsShutter
+        boardZoom={boardZoom}
+        onZoomChange={setBoardZoom}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={onToggleFullscreen}
+        hasVideo={hasVideo}
+        showVideo={showVideo}
+        onToggleVideo={() => setShowVideo((v) => !v)}
+        onOpenSyllabus={onOpenSyllabus}
+        onOpenAdvancedUnit1={onOpenAdvancedUnit1}
+        gridOn={gridOn}
+        onToggleGrid={onToggleGrid}
+        onOpenGuide={onOpenGuide}
+        onOpenUnits={onOpenUnits}
+        onExport={onExport}
+        onSettings={onSettings}
+      />
 
       {opsModal && (
         <div className="bt-modal-backdrop" role="dialog" aria-modal="true" aria-label="Change linked stack operations">
