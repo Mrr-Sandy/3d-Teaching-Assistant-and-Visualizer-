@@ -1,6 +1,6 @@
 # Data · Basic Terminology · Unit 1
 
-The current lesson is #/data-structure/unit-1/topic-1. Start with EarlyClassroom.tsx and unit1Board/1.json. The following notes describe the earlier design. The entire five-scene loop uses a Canvas 2D stage, simulated depth, browser English/Hindi speech and drawn captions. Scene names below identify the original. The proposed direction is adjustable.
+The current lesson is #/data-structure/unit-1/topic-1. Start with src/main.tsx and src/BasicTerminologyDemo.tsx. The following notes describe the earlier design. The entire five-scene loop uses a Canvas 2D stage, simulated depth, browser English/Hindi speech and drawn captions. Scene names below identify the original. The proposed direction is adjustable.
 
 | Scene | What the demo does | A stronger version |
 |---|---|---|

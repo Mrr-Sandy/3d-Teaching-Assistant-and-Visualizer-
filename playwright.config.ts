@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test'
 export default defineConfig({
   testDir: 'tests',
+  outputDir: '.agent-workflow/artifacts/playwright/reports',
   testMatch: '**/*.spec.ts',
   workers: 2,
   fullyParallel: true,

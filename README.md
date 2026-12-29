@@ -2,7 +2,7 @@
 
 Slate opens directly into an interactive DSA lesson. Step through a search, draw over the model, and keep a separate set of class notes underneath. Everything runs in the browser, including syllabus extraction.
 
-![Slate showing the third comparison in a linear search with a handwritten complexity note](docs/slate.png)
+See the [design guide](DESIGN.md) for the classroom interface and [current project state](.agent-workflow/CURRENT.md) for lesson coverage and handover notes.
 
 ## Run locally
 

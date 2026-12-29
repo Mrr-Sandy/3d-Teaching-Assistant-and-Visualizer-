@@ -1,8 +1,10 @@
 # Build or improve one Slate topic
 
+For work in the Slate repository, read [DESIGN.md](../DESIGN.md) before changing the interface or lesson visuals.
+
 Open each topic directly in Classroom at #/data-structure/unit-N/topic-N. Link the topic title once. Accept old /playground bookmarks and replace the URL without adding a history entry. Omit the separate reading page and 3D board switch. Default to plain paper. Dotted paper is a secondary option that carries through writing, playback and full screen. Keep imported sessions and annotations intact.
 
-Use the original HTML for each part. Keep the first introduction under Idea and put Video second. Never play on entry. Use one centered scene with the same paper, handwriting, colors, step geometry and active C statements as the lesson. Ask for a prediction before revealing feedback. Retain the editable example, complete code and output where supplied. Finish with a changed input and an exit question. Record any skipped verification as pending.
+Use supplied HTML for each part. If the originals are unavailable, use the compiled lesson content for existing material and flag any gaps. Keep the first introduction under Idea and put Video second. Never play on entry. Use one centered scene with the same paper, handwriting, colors, step geometry and active C statements as the lesson. Ask for a prediction before revealing feedback. Retain the editable example, complete code and output where supplied. Finish with a changed input and an exit question.
 
 
 Open each lesson on **Idea**, with the concept and its first diagram visible and speech and playback inactive. Follow the final idea step with **Video** in normal Next, Back and tab navigation. Never add a separate Watch video button or start on Explore. Keep the animated object centered horizontally and the scene centered vertically in the usable board. Place synchronized C lines, a short caption and transport near the object. Keep the full program, practice, teacher prompts and reference details in their own lesson sections.
@@ -11,9 +13,9 @@ Treat the supplied unit HTML as the teaching specification. Match the file by to
 
 Copy the request below into a new session with the repository attached. Change the unit and topic numbers. The rest of this file is the working prompt.
 
-> Use slate-toolkit/TOPIC-PROMPT.md for Unit 1, Topic 9. Implement it and report the results.
+> Use slate-toolkit/TOPIC-PROMPT.md for Unit 1, syllabus topic 1.9 (Priority Queue). Implement it and report the results.
 
-For a sequence, supply the last topic as well. Handle one topic at a time and stop at the end of the authorized unit. Research, teaching design, implementation, testing and record keeping are defaults. Do not wait for a separate research request.
+For a sequence, supply the last topic as well. Handle one topic at a time and stop at the end of the authorized unit. Research, teaching design, implementation and record keeping are defaults. Verification is opt-in. Skip builds, tests, C compilation, browser and screenshot checks and verification reports unless the user explicitly requests them. Do not wait for a separate research request.
 
 ## Your brief
 
@@ -33,9 +35,9 @@ Think through competing explanations and risks, then summarize the chosen approa
 
 ### 1. Locate the real lesson
 
-- Follow AGENTS.md and local instructions. Start with git status. Read the project overview, audit, tracker, current unit report, catalog, decisions and handover. Resolve the exact name and subtopics against syllabus/original.md and the course registration. Use the unit-local number. Preserve ambiguous wording and follow the workspace rule on ambiguity.
-- State the verified topic and requested task. Trace the public URL through the host, default demo, classic board, inputs, persistence and tests. Open the actual lesson. Check for branches that use different engines or indexing conventions. Capture a baseline before changing anything.
-- Inspect the closest previous topic, a related operation and the Topic 1 player. Try a normal input, an edge case and a paused jump. Record one move to keep, one observed weakness, and a better teaching decision with a reason. Reuse local skills and components after checking the active code. Do not assume old reports, screenshots or skill maps are current.
+- Follow AGENTS.md and local instructions. Start with git status and read [CURRENT.md](../.agent-workflow/CURRENT.md). Read the relevant tracker row, unit section and [topic template](../.agent-workflow/TOPIC-TEMPLATE.md). Consult history only to resolve a specific question. Resolve the exact name and subtopics against syllabus/original.md and the course registration. Match the syllabus ID to the live title because split lessons change list positions. Preserve ambiguous wording and follow the workspace rule on ambiguity.
+- State the topic and task. Locate the active lesson and its input and simulation code.
+- Inspect the closest previous topic, a related operation and the Topic 1 player. Record one move to keep, one observed weakness, and a better teaching decision with a reason. Reuse local skills and components after checking the active code. Do not assume old reports, screenshots or skill maps are current.
 
 ### 2. Research automatically for every topic
 
@@ -45,7 +47,7 @@ Search public discussions, including Reddit, Stack Overflow and course forums wh
 
 Write a short plan before coding. Use this table for the highest-impact misunderstandings.
 
-| Evidence or observed defect | Expected wrong answer | Smallest example that distinguishes it | Action the student can take | Visible proof and automated check |
+| Evidence or observed defect | Expected wrong answer | Smallest example that distinguishes it | Action the student can take | What the student should see |
 |---|---|---|---|---|
 
 Compare at least two plausible teaching approaches on correctness, clarity, teacher effort, accessibility and implementation risk. For example, compare a fixed demonstration with a manipulable counterexample. Choose the smallest design that makes the disputed step observable. Flag what could confuse students, including misleading motion and examples that accidentally make two different rules look identical.
@@ -80,18 +82,13 @@ Read the portable slate-explainer, slate-motion and slate-playback skills if ava
 | Hashing, files and indexes | probe, page request or separator | calculated address, collision, missing key and page contents |
 | Definitions or complexity | classification, input size or measured operation count | counterexample, assumptions and units |
 
-Use the actual model or a tested local adapter. Generate each before/after state, result, code line, caption and highlight from the same event. Keep duplicate identities. Reject malformed input before changing the current run. Preserve valid zero and negative data where allowed. Report rejected operations without mutating storage. Give costs in terms of the right input and separate code work from rendering time.
+Use the actual model or a local adapter. Generate each before/after state, result, code line, caption and highlight from the same event. Keep duplicate identities. Reject malformed input before changing the current run. Preserve valid zero and negative data where allowed. Report rejected operations without mutating storage. Give costs in terms of the right input and separate code work from rendering time.
 
 Build the video inside the existing lesson. Label fixed examples. Use the shared clock, captions, optional supported narration and an accessible prediction. Make play, pause, next, back, chapter seek, replay, speed and close usable by keyboard and touch. A paused jump should show the result immediately. Pause motion and speech together. Stop old callbacks on close, navigation and replay. Keep the board's input, notes, gestures, routes, sessions and imports intact. Support silent and reduced-motion learning. Respect local restrictions on services, dependencies, content generation and deployment.
 
-### 5. Prove and hand over
+### 5. Hand over
 
-- Verify a fresh topic has no player, narration or Watch video button. Tap through Idea to Video, seek, close, return to the explanation and check the next original lesson section. At 1280×720 and board sizes check the actual diagram center, visible captions, active code and reach to controls. Compare each reveal, code explanation and calculation with the supplied HTML. Compile the displayed C and compare its output. For Unit 1 topics 1–13, scripts/unit1-board.mjs extracts the supplied lesson data and embedded handwriting fonts from the local unit 1 folder. Rebuild only from the trusted course originals. Verify the compiled lessons with tests/unit1Board.spec.ts, then test edited examples separately.
-
-- Test the model against hand-checked examples and an independent reference where practical. Test boundaries, bad input, repeated values, code branches, return values, no-op states and costs. Compile and run displayed C when possible.
-- Run the repository build and unit and browser suites against the fresh output. Compare failures by name against baseline. Exercise direct navigation, active controls, editing, reset, interrupted motion, paused reverse seek, end and replay. Check caption-only use and narration failure. Verify no double action from board taps.
-- Prioritize laptops, classroom projectors, 1080p touch and scaled 4K. Defer phone-specific design and testing until requested. Inspect screenshots and test the actual targets, including mid-motion, reverse and paused jumps. Check the active instruction, caption and controls together. Protect existing work and keep regression checks intact.
-- Update tracker, catalog, decisions, unit report and handover. Record implementation, functional evidence, simulated touch and teacher validation separately. Disclose unresolved failures and assumptions. Stop after the requested topic and respect unit boundaries.
+Use the topic template in the unit report. Update CURRENT.md, the tracker, catalog and handover. Record new decisions and limitations once. For explicitly requested checks, follow [artifact handling](../.agent-workflow/ARTIFACTS.md). Stop at the requested topic or unit boundary.
 
 ## Worked example of the brief
 

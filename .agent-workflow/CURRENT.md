@@ -1,0 +1,32 @@
+# Current project state
+
+Use this page for the current scope, progress and open work. Replace superseded details here when they change. Keep teaching evidence in unit reports and requested check results in [verification history](history/verification.md).
+
+## Scope
+
+- TMC 203 Data Structures runs under the course title **Advanced DSA**. All five units have lesson definitions. See [course registration](../src/tmcCourse.ts).
+- The latest classroom redesign reached **Unit 1, syllabus topic 1.13, Doubly linked list**. No lesson is in progress. Stop at the Unit 1 boundary unless the user authorizes further work.
+- The [syllabus](syllabus/original.md) defines academic scope. [AGENTS.md](../AGENTS.md) governs the workflow and [DESIGN.md](../DESIGN.md) governs the interface. Historical notes do not grant permission to run checks or start another unit.
+
+## Find the right lesson
+
+The [tracker](syllabus/tracker.md) groups Unit 1 into 13 syllabus topics. [unitOne.ts](../src/unitOne.ts) expands them into 15 teaching entries and a separate cheat sheet. Match by title and confirm the entry in [main.tsx](../src/main.tsx). Keep the zero-based simulator identifiers stable.
+
+| Tracker | Position in Unit 1 list | Lesson |
+| --- | --- | --- |
+| 1.1 | 1 | Basic Terminology |
+| 1.2 | 2, 3 | Pointers, Dynamic Memory Allocation |
+| 1.3–1.5 | 4–6 | Stack representations and expressions |
+| 1.6 | 7, 8 | Array and linked queue representations |
+| 1.7 | 9 | Circular queue |
+| 1.8–1.9 | 10, 11 | D-queue, Priority Queue |
+| 1.10–1.13 | 12–15 | Singly linked, two-way header, circular linked and doubly linked lists |
+| Supplement | 16 | Data Structure cheat sheets |
+
+Topic 1 opens in [BasicTerminologyDemo.tsx](../src/BasicTerminologyDemo.tsx). The other lessons also use individual demo components. For 1.8–1.13, start with [UnitBoard.tsx](../src/UnitBoard.tsx). The local working tree also uses ClassSlides.tsx and ClassFilm.tsx. Confirm their availability in your checkout. If a number could mean either a syllabus topic or a list position and the title is unclear, ask before editing.
+
+## Source files and verification
+
+The root `unit 1/` HTML originals were removed from the local working tree. Check availability in your checkout. The compiled [lesson assets](../src/unit1Board/) remain. Regenerating with [unit1-board.mjs](../scripts/unit1-board.mjs) requires the trusted originals and Chrome. Match files by lesson title because file order differs from the syllabus.
+
+Physical smartboard and classroom validation remain pending. Verification requires an explicit request. Consult [artifact handling](ARTIFACTS.md) only for that work.

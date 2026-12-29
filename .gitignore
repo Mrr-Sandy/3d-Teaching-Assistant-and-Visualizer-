@@ -10,6 +10,20 @@ playwright-report/
 .vscode/
 .local/
 
-# Private AI agent workflow
-.agent-workflow/
-/AGENTS.md
+/.agent-workflow/artifacts/
+
+# Legacy local workflow outputs. Keep agent instructions and Markdown records in Git.
+/.agent-workflow/*-dist/
+/.agent-workflow/*-report/
+/.agent-workflow/board-theme/
+/.agent-workflow/final-check/
+/.agent-workflow/idea-test/
+/.agent-workflow/source-only/
+/.agent-workflow/source-regression/
+/.agent-workflow/*.png
+/.agent-workflow/board*.c
+/.agent-workflow/board*.exe
+/.agent-workflow/board*.expected
+/.agent-workflow/preBoard*.txt
+/.agent-workflow/source*.json
+/.agent-workflow/*.config.ts
