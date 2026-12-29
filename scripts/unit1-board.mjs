@@ -3,7 +3,7 @@
 // Store text, diagram geometry and reveal steps, never executable page markup.
 import { chromium } from '@playwright/test'
 import fs from 'node:fs'
-const folder = 'src/unit1Board'
+const folder = 'src/course/tmc203/unit-1/board-data'
 fs.mkdirSync(folder, { recursive: true })
 const browser = await chromium.launch({ channel: process.env.SLATE_BROWSER || 'chrome' })
 try {

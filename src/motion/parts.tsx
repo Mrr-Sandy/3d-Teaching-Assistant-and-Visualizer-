@@ -174,6 +174,7 @@ export function Pulse({ p, children }: { p: number; children: ReactNode }) {
 }
 
 export function ChoiceCheck({
+  hold = false,
   label,
   choices,
   selected,
@@ -181,6 +182,7 @@ export function ChoiceCheck({
   prompt,
 }: {
   label: string
+  hold?: boolean
   choices: readonly { id: string; label: string; feedback: string; correct: boolean }[]
   selected: string | null
   onChoose: (id: string) => void
@@ -204,11 +206,11 @@ export function ChoiceCheck({
             type="button"
             key={c.id}
             aria-pressed={selected === c.id}
-            data-state={c.id === selected ? (c.correct ? 'correct' : 'wrong') : undefined}
+            data-state={!hold && c.id === selected ? (c.correct ? 'correct' : 'wrong') : undefined}
             onClick={() => onChoose(c.id)}
           >
             <span className="dv-quiz-opt-key" aria-hidden="true">
-              {c.id === selected ? (c.correct ? '✓' : '✕') : (letters[idx] ?? idx + 1)}
+              {!hold && c.id === selected ? (c.correct ? '✓' : '✕') : (letters[idx] ?? idx + 1)}
             </span>
             <span className="dv-quiz-opt-label">{c.label}</span>
           </button>
@@ -218,9 +220,9 @@ export function ChoiceCheck({
         id={status}
         role="status"
         className="dv-quiz-feedback"
-        data-state={chosen ? (chosen.correct ? 'correct' : 'wrong') : undefined}
+        data-state={chosen && !hold ? (chosen.correct ? 'correct' : 'wrong') : undefined}
       >
-        {chosen?.feedback ?? 'Choose an option above to check your understanding.'}
+        {hold && chosen ? 'Vote recorded. Discuss your choice before the reveal.' : chosen?.feedback ?? 'Choose an option above to check your understanding.'}
       </div>
     </div>
   )

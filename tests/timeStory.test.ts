@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { countSteps, timeChapters, timeDuration, timeStory } from '../src/timeStory'
+import { countSteps, timeChapters, timeDuration, timeStory } from '../src/course/tmc203/unit-1/basic-terminology/timeStory'
 
 test('countSteps computes exact O(1), O(n), and O(n²) step counts', () => {
   assert.equal(countSteps('O(1)', 5), 1)

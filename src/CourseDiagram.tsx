@@ -1,7 +1,7 @@
 import { NetworkDiagram } from './NetworkDiagram'
 import { drag } from './tools'
 import { Block } from './Model'
-import type { Snapshot } from './unitOne'
+import type { Snapshot } from './course/tmc203/unit-1'
 type Props = {
   frame: Snapshot
   width: number

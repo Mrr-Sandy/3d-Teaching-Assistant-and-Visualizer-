@@ -56,3 +56,8 @@ D14 · 2026-12-27 · Integrate only the Data tab as requested. Use React, CSS an
 D15 · 2026-12-27 · Use absolute progress for animation poses. The existing player supplies elapsed time and tap-driven controls use an interruptible hook. Keep domain operations and IDs in host state. Existing React, React DOM, Vite and TypeScript support the source and offline preview. No additional dependency. Keep larger examples outside the main application bundle. One short Node lookup avoids repeating library code in three skills.
 
 2026-12-28 - Fit the existing artwork using ResizeObserver and keep native controls outside the transform. Reuse the story toggle and exclude interactive targets. No new dependencies.
+
+2026-12-29 - Route classroom arrow keys through the active Back and Next buttons so keyboard and pointer navigation share step limits and topic transitions. Keep the existing simulator shortcuts where there is no lesson footer. Remove repetitive navigation prompts and the display recommendation to free board space.
+2026-12-29 - Use a timed hold for consistent classroom stepping across keyboard settings. Show direction on the board, stop repeating before Next topic and use the notebook's own navigation inside cheat sheets.
+
+2026-12-29 - Group Unit 1 by topic, keep short narration collections with their scenes and share only equivalent UI and operation handling. Keep clock ownership, drawing geometry, lesson IDs and compiled asset names stable. See the [source map](architecture.md#unit-1-source-map).

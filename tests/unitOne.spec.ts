@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { titles } from '../src/unitOne'
+import { titles } from '../src/course/tmc203/unit-1'
 for (const [label, width, height, scale] of [
   ['1080p', 1920, 1080, 1],
   ['4K at 150%', 2560, 1440, 1.5],

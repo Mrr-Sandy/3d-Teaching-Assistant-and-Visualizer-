@@ -1,4 +1,4 @@
-import { unitOne } from './unitOne'
+import { combinedTitles, unitOne } from './course/tmc203/unit-1'
 import { unitTwo } from './unitTwo'
 import { unitThree } from './unitThree'
 import { unitFour } from './unitFour'
@@ -23,16 +23,43 @@ export const tmcCourse: Course = {
 export function definition(id: number) {
   return laterUnits[Math.floor(id / 100) - 2]?.[id % 100]
 }
+export function hasCombinedTopics(course: Course) {
+  const topics = course.units[0]?.topics
+  return (
+    [unitOne.title, 'Data Structure', 'TMC 203 · Data Structures'].includes(course.title) &&
+    !!topics &&
+    topics.length > 1 &&
+    topics.length <= combinedTitles.length &&
+    topics.every((t, i) => t.unitOneTopic === i && t.title === combinedTitles[i])
+  )
+}
+
 export function upgradeCourse(course: Course): Course {
   const first = course.units[0]
   const canonical = unitOne.units[0].topics
+  if (hasCombinedTopics(course)) {
+    const topics = canonical.map((topic) => {
+      const old = first.topics[topic.unitOneTopic!]
+      return !old || topic.unitOnePart ? topic : { ...old, title: topic.title }
+    })
+    return {
+      ...course,
+      title: unitOne.title,
+      units: [
+        { ...first, topics },
+        ...(course.units.length === 1 ? tmcCourse.units.slice(1) : course.units.slice(1)),
+      ],
+    }
+  }
   if (
     (course.title !== unitOne.title &&
       course.title !== 'Data Structure' &&
       course.title !== 'TMC 203 · Data Structures') ||
     !first ||
     first.topics.length > canonical.length ||
-    !first.topics.every((t, i) => t.unitOneTopic === i && t.title === canonical[i].title)
+    !first.topics.every(
+      (t, i) => t.unitOneTopic === canonical[i].unitOneTopic && t.title === canonical[i].title,
+    )
   )
     return course
   const upgradedFirst =

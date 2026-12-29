@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { examples, titles, trace, variants } from '../src/unitOne'
+import { examples, titles, trace, variants } from '../src/course/tmc203/unit-1'
 for (const [i, title] of titles.entries()) {
   test(title + ' produces replayable instruction states', () => {
     const frames = trace(i, examples[i])

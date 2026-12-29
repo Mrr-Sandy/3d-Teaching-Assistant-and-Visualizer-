@@ -1,3 +1,4 @@
+import { useNextTopic } from './nextTopic'
 import { boardNavigation } from './boardNavigation'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
@@ -93,6 +94,7 @@ export function UnitTwoTopicDemo({
   lessonId: number
 } & DemoControlProps) {
   const topic = UNIT2_TOPICS_DATA[String(lessonId)]
+  const nextTopic = useNextTopic()
   const [slide, setSlide] = useState(0)
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [boardZoom, setBoardZoom] = useState(1)
@@ -113,6 +115,7 @@ export function UnitTwoTopicDemo({
   function goNext() {
     if (step < curMax) setSteps((p) => ({ ...p, [slide]: step + 1 }))
     else if (slide < topic.slides.length - 1) setSlide(slide + 1)
+    else nextTopic?.()
   }
 
   function goBack() {
@@ -300,7 +303,7 @@ export function UnitTwoTopicDemo({
       <div className="bt-foot">
         <div className="bt-hint" aria-live="polite">
           {step < curMax
-            ? 'Tap Next for the next step.'
+            ? null
             : slide < topic.slides.length - 1
               ? `Next: ${topic.slides[slide + 1].n}`
               : `End of ${topic.title}`}
@@ -319,10 +322,10 @@ export function UnitTwoTopicDemo({
             data-board-step="next"
             type="button"
             className="bt-btn main"
-            disabled={slide === topic.slides.length - 1 && step >= curMax}
+            disabled={!nextTopic && slide === topic.slides.length - 1 && step >= curMax}
             onClick={goNext}
           >
-            Next <ArrowRight />
+            {nextTopic && slide === topic.slides.length - 1 && step >= curMax ? 'Next topic' : 'Next'} <ArrowRight />
           </button>
         </div>
       </div>

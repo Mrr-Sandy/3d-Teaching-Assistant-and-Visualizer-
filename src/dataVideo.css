@@ -912,12 +912,13 @@ main:has(.dv) > .show {
   opacity: 1;
 }
 
-/* Topic 1 keeps the original interactive scenes on the classroom paper. */
+/* Classroom videos share one paper surface, timeline and chapter row. */
 .bt-demo .bt-body:has(> .dv) {
   padding: 4px clamp(16px, 3vw, 48px);
 }
 .bt-demo .bt-body > .dv {
   max-width: 1000px;
+  margin-inline: auto;
   min-height: 325px;
   grid-template-rows: minmax(0, 1fr) auto auto;
   gap: 6px;
@@ -945,8 +946,8 @@ main:has(.dv) > .show {
   width: min(100%, 840px);
   margin-inline: auto;
 }
-.bt-body > .dv .dv-controls,
-.bt-body > .dv .dv-chapters {
+.bt-demo :is(.dv, .dq-video, .tw-film) .dv-controls,
+.bt-demo :is(.dv, .dq-video, .tw-film) .dv-chapters {
   grid-area: auto;
   justify-content: center;
   flex-wrap: wrap;
@@ -958,7 +959,7 @@ main:has(.dv) > .show {
   opacity: 1 !important;
   pointer-events: auto !important;
 }
-.bt-body > .dv .dv-controls input[type='range'] {
+.bt-demo :is(.dv, .dq-video, .tw-film) .dv-controls input[type='range'] {
   position: static;
   flex: 0 1 210px;
   width: 20%;
@@ -967,8 +968,8 @@ main:has(.dv) > .show {
   accent-color: #14754a;
   order: 0;
 }
-.bt-body > .dv .dv-controls :is(button, select),
-.bt-body > .dv .dv-chapters button {
+.bt-demo :is(.dv, .dq-video, .tw-film) .dv-controls :is(button, select),
+.bt-demo :is(.dv, .dq-video, .tw-film) .dv-chapters button {
   flex: none;
   min-height: 44px;
   min-width: 44px;
@@ -980,52 +981,22 @@ main:has(.dv) > .show {
   background: white;
   font-weight: 600;
 }
-.bt-body > .dv .dv-chapters button {
+.bt-demo :is(.dv, .dq-video, .tw-film) .dv-chapters button {
   border-color: transparent;
   background: transparent;
   color: #485c76;
 }
-.bt-body > .dv :is(.dv-controls, .dv-chapters) button:hover:not(:disabled) {
+.bt-demo :is(.dv, .dq-video, .tw-film) :is(.dv-controls, .dv-chapters) button:hover:not(:disabled) {
   background: #eaf2ff;
   color: #1a5cbf;
 }
-.bt-body > .dv .dv-controls .dv-play,
-.bt-body > .dv .dv-chapters button[aria-pressed='true'] {
+.bt-demo :is(.dv, .dq-video, .tw-film) .dv-controls .dv-play,
+.bt-demo :is(.dv, .dq-video, .tw-film) .dv-chapters button[aria-pressed='true'] {
   color: #fff;
   background: #1d2740;
 }
-.bt-body > .dv .dv-controls button:disabled {
+.bt-demo :is(.dv, .dq-video, .tw-film) .dv-controls button:disabled {
   opacity: .45;
-}
-.bt-demo .bt-body:has(> .dv.dv-pointer-stage) {
-  padding-bottom: 0;
-  display: flex;
-  flex-direction: column;
-}
-.bt-demo:has(> .bt-body > .dv.dv-pointer-stage) .bt-foot {
-  padding: 2px 24px 10px 50px;
-}
-.bt-body > .dv.dv-pointer-stage {
-  max-width: 1200px;
-  width: 100%;
-  flex: 1;
-  min-height: 0;
-  height: 100%;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto auto;
-  gap: 6px;
-}
-.bt-body > .dv.dv-pointer-stage .dv-frame {
-  height: 100%;
-  align-content: center;
-}
-.bt-body > .dv.dv-pointer-stage .dv-stage h2 {
-  font-family: 'Caveat', UnitKalam, cursive !important;
-  font-weight: 600 !important;
-  font-size: clamp(28px, 3cqw, 36px) !important;
-  line-height: 1.15 !important;
-  letter-spacing: 0.01em;
-  color: #1d2740;
 }
 .bt-body > .dv.dv-pointer-stage svg text {
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
@@ -1070,4 +1041,67 @@ main:has(.dv) > .show {
     opacity: 0.62;
     transform: scale(0.985);
   }
+}
+
+.bt-demo .dq-video {
+  grid-row: 2;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  gap: 6px;
+  padding: 4px clamp(16px, 3vw, 48px);
+  min-height: 0;
+}
+.bt-demo .tw:has(.tw-film) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+}
+.bt-demo .tw:has(.tw-film) .tw-cases {
+  order: 1;
+  margin: 0;
+  justify-content: center;
+}
+.bt-demo .tw-film {
+  flex: 1;
+  min-height: 0;
+}
+.tw-film .tw-scene {
+  margin-top: auto;
+  cursor: pointer;
+}
+.tw-film .tw-caption {
+  margin-bottom: auto;
+  cursor: pointer;
+}
+.bt-demo .tw-film > .dv-controls {
+  order: 1;
+}
+.bt-demo :is(.tw-film, .dq-video) .dv-controls {
+  display: flex;
+  align-items: center;
+  font: 600 13px 'Inter Variable', sans-serif;
+}
+.bt-demo :is(.tw-film, .dq-video) .dv-controls :is(button, select),
+.bt-demo :is(.tw:has(.tw-film) .tw-cases, .dq-video .dv-chapters) button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: 600 13px 'Inter Variable', sans-serif;
+}
+.bt-demo .tw:has(.tw-film) .tw-cases button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  color: #485c76;
+  background: transparent;
+}
+.bt-demo .tw:has(.tw-film) .tw-cases button[aria-pressed='true'] {
+  background: #1d2740;
+  color: white;
+}
+.bt-demo :is(.tw-film, .dq-video) .dv-controls button svg {
+  width: 18px;
+  height: 18px;
 }

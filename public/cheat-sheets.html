@@ -296,7 +296,7 @@ return `<div class="code" style="font-size:${fz.toFixed(1)}px;--lh:${lh.toFixed(
 /* numerical: every frame comes out of a simulation, nothing is typed by hand */
 function runSlide(n,o){const S={n,run:true,code:o.code,wait:o.full?s=>s?readF(S.F[s-1]):400:null,ask:o.ask&&{...o.ask,set(v){const F=o.make(v);if(!F.length)throw Error('Nothing to do');S.val=v;S.F=F;S.max=F.length}}};
 S.hint=s=>s<S.max?(S.F[s].hint||'next step'):'';
-S.html=s=>{const F=S.F,f=s?F[s-1]:null,b=f||{fig:F[0].before??F[0].fig,say:o.start||'Tap Next to begin.',calc:'',fn:F[0].fn,hot:[],note:{},log:0},seen=new Set;F.slice(0,s).forEach(x=>{if(x.fn===b.fn)x.hot.forEach(i=>seen.add(i))});
+S.html=s=>{const F=S.F,f=s?F[s-1]:null,b=f||{fig:F[0].before??F[0].fig,say:o.start||'',calc:'',fn:F[0].fn,hot:[],note:{},log:0},seen=new Set;F.slice(0,s).forEach(x=>{if(x.fn===b.fn)x.hot.forEach(i=>seen.add(i))});
 const rows=(F.rows||[]).slice(0,b.log||0);
 return `<div class="rn ${o.wide?'wide':''} ${F.cols?'':'nolog'}"><div class="lf"><div class="q">${o.title?`<b>${typeof o.title==='function'?o.title(S.val):o.title}</b> `:''}${o.sentence?'':F.q?F.q(f):esc(S.val)}${S.ask?` <button class="btn sm" data-ask>Change question</button>`:''}</div>
 <div class="say ${b.c||''}" data-now>${b.say||'&nbsp;'}</div><div class="calc" data-now>${b.calc||'&nbsp;'}</div><div class="fl2"><div class="fgx">${b.fig}</div>${F.cols?`<div class="log"><table class="tb lg"><tr>${F.cols.map(c=>`<th>${c}</th>`).join('')}</tr>${rows.map((r,i)=>`<tr class="${i===rows.length-1?'last':''}">${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`:''}</div></div>
@@ -1588,7 +1588,7 @@ return `<div class="code" style="font-size:${fz.toFixed(1)}px;--lh:${lh.toFixed(
 /* numerical: every frame comes out of a simulation, nothing is typed by hand */
 function runSlide(n,o){const S={n,run:true,code:o.code,wait:o.full?s=>s?readF(S.F[s-1]):400:null,ask:o.ask&&{...o.ask,set(v){const F=o.make(v);if(!F.length)throw Error('Nothing to do');S.val=v;S.F=F;S.max=F.length}}};
 S.hint=s=>s<S.max?(S.F[s].hint||'next step'):'';
-S.html=s=>{const F=S.F,f=s?F[s-1]:null,b=f||{fig:F[0].before??F[0].fig,say:o.start||'Tap Next to begin.',calc:'',fn:F[0].fn,hot:[],note:{},log:0},seen=new Set;F.slice(0,s).forEach(x=>{if(x.fn===b.fn)x.hot.forEach(i=>seen.add(i))});
+S.html=s=>{const F=S.F,f=s?F[s-1]:null,b=f||{fig:F[0].before??F[0].fig,say:o.start||'',calc:'',fn:F[0].fn,hot:[],note:{},log:0},seen=new Set;F.slice(0,s).forEach(x=>{if(x.fn===b.fn)x.hot.forEach(i=>seen.add(i))});
 const rows=(F.rows||[]).slice(0,b.log||0);
 return `<div class="rn ${o.wide?'wide':''} ${F.cols?'':'nolog'}"><div class="lf"><div class="q">${o.title?`<b>${typeof o.title==='function'?o.title(S.val):o.title}</b> `:''}${o.sentence?'':F.q?F.q(f):esc(S.val)}${S.ask?` <button class="btn sm" data-ask>Change question</button>`:''}</div>
 <div class="say ${b.c||''}" data-now>${b.say||'&nbsp;'}</div><div class="calc" data-now>${b.calc||'&nbsp;'}</div><div class="fl2"><div class="fgx">${b.fig}</div>${F.cols?`<div class="log"><table class="tb lg"><tr>${F.cols.map(c=>`<th>${c}</th>`).join('')}</tr>${rows.map((r,i)=>`<tr class="${i===rows.length-1?'last':''}">${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`:''}</div></div>

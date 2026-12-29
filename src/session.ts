@@ -1,4 +1,4 @@
-import { definition, upgradeCourse } from './tmcCourse'
+import { definition, hasCombinedTopics, upgradeCourse } from './tmcCourse'
 import { z } from 'zod'
 import { linePosition } from './algorithms'
 import { initial, upgradeBasicCourse, type Topic } from './syllabus'
@@ -26,6 +26,7 @@ const course = z.object({
                   .nonnegative()
                   .refine((id) => !!definition(id))
                   .optional(),
+                unitOnePart: z.enum(['dma', 'linked']).optional(),
                 unitOneTopic: z.int().min(0).max(13).optional(),
                 subtopics: z.string().array(),
                 op: op.optional(),
@@ -115,10 +116,28 @@ export const schema = z
       })
     )
   })
-  .transform((s) => ({
-    ...s,
-    courses: s.courses.map((c) => upgradeBasicCourse(upgradeCourse(c))),
-  }))
+  .transform((s) => {
+    const split = s.courses.map(hasCombinedTopics)
+    const courses = s.courses.map((c) => upgradeBasicCourse(upgradeCourse(c)))
+    if (!split.some(Boolean)) return { ...s, courses }
+    // Move the board and its current selection together. Never shift an imported custom course.
+    function migrate([c, u, t]: number[]): [number, number, number] {
+      if (!split[c] || u !== 0) return [c, u, t]
+      const saved = s.boards[[c, u, t].join('.')]?.exercise
+      const linked = t === 5 && saved?.variant === 'Linked'
+      const target = courses[c].units[0].topics.findIndex(
+        (topic) =>
+          topic.unitOneTopic === t && (linked ? topic.unitOnePart === 'linked' : !topic.unitOnePart),
+      )
+      return [c, u, target < 0 ? t : target]
+    }
+    const boards = Object.fromEntries(
+      Object.entries(s.boards).map(
+        ([id, board]) => [migrate(id.split('.').map(Number)).join('.'), board] as const,
+      ),
+    )
+    return { ...s, courses, boards, current: migrate(s.current) }
+  })
 export type Session = z.infer<typeof schema>
 export const camera = { zoom: 1, x: 0, y: 0 }
 export const angles = { angle: 0.38, tilt: 0.32 }

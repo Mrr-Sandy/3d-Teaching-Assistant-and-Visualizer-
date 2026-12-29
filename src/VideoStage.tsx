@@ -24,8 +24,10 @@ export function VideoStage({ children, toggle }: { children: ReactNode; toggle: 
     <div
       className="dv-frame"
       ref={frame}
+      title="Click to play or pause"
       onClick={(event) => {
         if ((event.target as Element).closest('button, input, select, a, [role="button"], [role="slider"]')) return
+        event.stopPropagation()
         toggle()
       }}
     >

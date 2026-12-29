@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
-import { story } from '../src/dataStory'
+import { story } from '../src/course/tmc203/unit-1/basic-terminology/dataStory'
 const route = '/#/data-structure/unit-1/topic-1/playground'
 test.use({ hasTouch: true })
 test('theory appears before video, and video closes back to the theory', async ({

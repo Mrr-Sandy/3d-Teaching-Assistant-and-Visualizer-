@@ -294,3 +294,23 @@ Basic Terminology video controls now fade after 2.5 seconds of idle playback to 
 Basic Terminology slide halves change tabs while video and interactive targets keep their controls. Playback defaults to 1.1x with 1.8 s idle timeout. Header picker styling uses progressive enhancement. Five Chrome checks passed including simulated Words/Types taps and Unit 2 selection. Hardware validation pending.
 
 Unit 1 topics 2-13. Shared boardNavigation callback ref reuses each current footer action, preserving disabled boundaries and autoplay. Excludes interactive targets, selections, drags and scrolling. Build and 18 focused Chrome checks passed including both combined lesson parts and stack exercise. Physical touch and classroom checks pending.
+2026-12-29 - Working tree, all five units. Headless Chrome at 564x679 using a local in-memory Vite build passed Right then Left against visible controls and direction cues on 61/61 routes including the notebook after initialization. Held keys repeated both ways and stopped on release on 1/1, 1/16, 2/6, 3/1, 4/1 and 5/1. No matching reminders or display notice in src or public. TypeScript no-emit passed. Keyboard emulation only, no hardware check.
+
+## 2026-12-29 — Shared controls and Unit 1 refactor, Phases 0–5
+
+Working tree based on 04583fe, including existing uncommitted edits. [Plan](../../docs/superpowers/specs/2026-12-29-slate-refactor-design.md). Run directory `artifacts/20261229-204314-855/` under .agent-workflow. Production builds, headless Chrome and simulated input on Windows. Each phase used the prior verified build as its starting point and the original build for image comparisons.
+
+| Phase | Build | Node tests | Core Chrome captures, exact matches |
+| --- | --- | --- | --- |
+| 0, original working tree | Passed | 114 passed, 2 failed | 45 references |
+| 1, renderer and parsers | Passed | Same 114 passed, 2 failed. Both new parser tests passed separately | 45/45 |
+| 2, video controls | Passed | 116 passed, 2 failed | 45/45 |
+| 3, tabs and autoplay | Passed | 116 passed, 2 failed | 45/45 |
+| 4, memory drawings and console | Passed | 116 passed, 2 failed | 45/45 |
+| 5, file moves and shared lesson code | Passed | 116 passed, 2 failed | 45/45 |
+
+- The production build retained the existing chunk size warning. The two failing replay tests use the displayed index to address 14 simulator examples for 16 classroom entries. Doubly linked list and Data Structure cheat sheets pass undefined to trace. No expected values were relaxed.
+- Both complete Playwright runs had 14 passes and 78 failures in 92 cases. The failure names and first reported error and locator signatures matched. The baseline used port 4181 and the final preview used 4183. Vite preview processes needed explicit shutdown after test execution. Examples include a home page assertion expecting Linear search, outdated Unit 1 route indices and an old timeline label. A diagnostic rerun of 18 copies with corrected routes still failed on obsolete timeline selectors and ambiguous Next selectors. The initial cross-process preview attempt timed out, so the diagnostic used an isolated local server. Original tests were retained.
+- At 1366×768 with a controlled clock and reduced motion, the core captures cover all 15 lesson openings, numerical examples and selected video cues. Additional chapter checks matched exactly for 56/70 after Phase 3, 54/70 after Phase 4 and 48/70 after Phase 5. The final 22 differences were small edge shading changes, at most 106 pixels per frame and 4/255 per channel. Autoplay and navigation matched exactly for 12/20 at Phase 3 and 20/20 at Phase 5. Earlier differences reached 6/255 per channel.
+- Final targeted checks passed at all 35 video entry points at 1920×1080, including touch, chapters, replay, pause, speed, voice unavailable and keyboard timeline boundaries. Routes 10–15 passed Idea and Video checks at 1366×768. Routes 11–15 accepted changed input and rejected invalid operations in Explore. All 15 moved JSON files parsed, both fonts had WOFF2 headers and all six narration collections matched the 27 original modules after joining.
+- Full browser suites ran at the start and end. Intermediate phases used targeted Chrome checks. No physical smartboard, classroom use, audible speech quality or exhaustive frame-by-frame comparison. Existing failures limit coverage.

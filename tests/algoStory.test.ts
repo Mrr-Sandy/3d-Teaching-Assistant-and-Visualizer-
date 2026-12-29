@@ -7,7 +7,7 @@ import {
   algoStory,
   biggestTrace,
   traceBiggest,
-} from '../src/algoStory'
+} from '../src/course/tmc203/unit-1/basic-terminology/algoStory'
 
 test('traceBiggest records exact comparisons and updates', () => {
   assert.equal(biggestTrace.length, algoInput.length)

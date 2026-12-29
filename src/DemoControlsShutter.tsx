@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { createContext, useContext, useState } from 'react'
 import {
   BookOpen,
   ChevronDown,
@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 
 export interface DemoControlProps {
+  onSwitchToClassic?: () => void
   isFullscreen?: boolean
   onToggleFullscreen?: () => void
   hasVideo?: boolean
@@ -32,8 +33,11 @@ export interface DemoControlProps {
   onSettings?: () => void
 }
 
+export const BoardActions = createContext<DemoControlProps>({})
+
 /** Bottom shutter next to Blank board for zoom, fullscreen, grid, and board actions. */
 export function DemoControlsShutter({
+  onSwitchToClassic,
   boardZoom,
   onZoomChange,
   isFullscreen,
@@ -41,18 +45,22 @@ export function DemoControlsShutter({
   hasVideo,
   showVideo,
   onToggleVideo,
-  onOpenSyllabus,
-  onOpenAdvancedUnit1,
-  gridOn,
-  onToggleGrid,
-  onOpenGuide,
-  onOpenUnits,
-  onExport,
-  onSettings,
+  ...actions
 }: DemoControlProps & {
   boardZoom: number
   onZoomChange: (updater: (z: number) => number) => void
 }) {
+  const defaults = useContext(BoardActions)
+  const {
+    onOpenSyllabus = defaults.onOpenSyllabus,
+    onOpenAdvancedUnit1 = defaults.onOpenAdvancedUnit1,
+    gridOn = defaults.gridOn,
+    onToggleGrid = defaults.onToggleGrid,
+    onOpenGuide = defaults.onOpenGuide,
+    onOpenUnits = defaults.onOpenUnits,
+    onExport = defaults.onExport,
+    onSettings = defaults.onSettings,
+  } = actions
   const [controlsOpen, setControlsOpen] = useState(false)
 
   return (
@@ -70,6 +78,12 @@ export function DemoControlsShutter({
       <div className="bt-bottom-shutter-inner" role="region" aria-label="Board and syllabus controls">
         <nav className="bt-shutter-nav" aria-label="Board controls">
           <strong>Controls</strong>
+          {onSwitchToClassic && (
+            <button type="button" onClick={onSwitchToClassic}>
+              <Layers />
+              Classic
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onZoomChange((z) => Math.max(0.8, Number((z - 0.1).toFixed(2))))}

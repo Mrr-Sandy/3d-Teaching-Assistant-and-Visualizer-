@@ -1,5 +1,6 @@
 const interactive = [
   'button', 'a', 'input', 'select', 'textarea', 'label', 'summary', 'form', 'dialog',
+  '.dv', '.dv-frame', '.class-film', '.tw-film', '.dq-video',
   'canvas', 'video', 'audio', '[contenteditable]', '[draggable=true]', '[tabindex]',
   '[role=button]', '[role=slider]', '[role=dialog]', '[role=group]', '[role=checkbox]',
   '.bt-ops-bar', '.bt-play-bar', '.bt-qbar', '.bt-code', '.bt-modal-backdrop', '[data-no-board-tap]',
@@ -24,7 +25,7 @@ export function boardNavigation(board: HTMLDivElement) {
     if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey || !window.getSelection()?.isCollapsed) return
     if (Math.hypot(e.clientX - press.clientX, e.clientY - press.clientY) > 8) return
     const demo = board.closest('.bt-demo')
-    if (!demo || demo.querySelector('[aria-modal=true],dialog[open]')) return
+    if (!demo || demo.querySelector('[aria-modal=true],dialog[open],.bt-shutter-tab[aria-expanded=true]')) return
     const rect = board.getBoundingClientRect()
     const side = e.clientX < rect.left + rect.width / 2 ? 'back' : 'next'
     // Use the actual button so disabled boundaries and autoplay behavior stay identical.

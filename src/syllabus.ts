@@ -2,6 +2,7 @@ import { type Model, type Op, names } from './catalog'
 export type Topic = {
   lessonId?: number
   unitOneTopic?: number
+  unitOnePart?: "dma" | "linked"
   title: string
   model: Model
   subtopics: string[]

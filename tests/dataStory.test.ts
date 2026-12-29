@@ -11,7 +11,7 @@ import {
   phase,
   firstOut,
   lastOut,
-} from '../src/dataStory'
+} from '../src/course/tmc203/unit-1/basic-terminology/dataStory'
 import { englishVoice } from '../src/useDataPlayer'
 
 test('search counts inspected records and stops at the exact ID', () => {

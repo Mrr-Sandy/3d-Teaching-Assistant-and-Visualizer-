@@ -1,8 +1,9 @@
+import { VideoTransport } from './VideoTransport'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { chainL, simulateLMachine, type LState } from './lessonPrimitives'
 import { phase, travel, ChoiceCheck } from './motion'
 import { useStoryPlayer } from './useDataPlayer'
-import './deque.css'
+import './course/tmc203/unit-1/queues/deque/deque.css'
 import './traceWorkshop.css'
 
 type Machine = Omit<Parameters<typeof simulateLMachine>[0], 'input'>
@@ -26,15 +27,30 @@ function layout(s: LState) {
   row.forEach((id, i) => (points[id] = { x: 320 + (i - (row.length - 1) / 2) * 155, y: 108 }))
   let k = 0
   for (const n of Object.values(s.n))
-    if (!n.free && !points[n.id]) points[n.id] = { x: 320 + 155 * k++, y: 250 }
+    if (!n.free && !points[n.id]) points[n.id] = { x: 320 + 155 * k++, y: 229 }
   return points
 }
 
-function Links({ from, to, p }: { from: LState; to: LState; p: number }) {
+export function Links({
+  from,
+  to,
+  p,
+  singleRow,
+}: {
+  from: LState
+  to: LState
+  p: number
+  singleRow?: boolean
+}) {
   const a = layout(from),
     b = layout(to)
   const ids = [...new Set([...Object.keys(a), ...Object.keys(b)])]
-  const at = (id: string) => travel(a[id] ?? { ...b[id], y: 292 }, b[id] ?? { ...a[id], y: 292 }, p)
+  const at = (id: string) =>
+    travel(
+      a[id] ?? { ...b[id], y: singleRow ? 160 : 260 },
+      b[id] ?? { ...a[id], y: singleRow ? 160 : 260 },
+      p,
+    )
   const names = (id: string) =>
     Object.entries({ ...to.ptr, ...to.tmp })
       .filter(([, v]) => v === id)
@@ -48,6 +64,7 @@ function Links({ from, to, p }: { from: LState; to: LState; p: number }) {
   const prior = from.tmp.cur ?? from.tmp.t ?? from.tmp.e
   const tip =
     cursor && b[cursor] ? travel(prior && a[prior] ? a[prior] : b[cursor], b[cursor], p) : null
+  const first = to.ptr.last && to.n[to.ptr.last].next
   const desc = Object.keys(b)
     .map(
       (id) =>
@@ -56,6 +73,8 @@ function Links({ from, to, p }: { from: LState; to: LState; p: number }) {
         value(id) +
         ' at ' +
         to.n[id].ad +
+        (to.kind === 'd' ? ' prev ' + (to.n[id].prev ? to.n[to.n[id].prev!]?.ad : 'NULL') : '') +
+        (to.n[id].pr === undefined ? '' : ' rank ' + to.n[id].pr) +
         ' next ' +
         (to.n[id].next ? to.n[to.n[id].next!]?.ad : 'NULL'),
     )
@@ -65,39 +84,39 @@ function Links({ from, to, p }: { from: LState; to: LState; p: number }) {
     const start = at(id),
       end = at(dest),
       back = key === 'prev'
-    const color = back ? '#ffc77e' : '#7debd0'
+    const color = back ? '#c62823' : '#14754a'
     const dir = back ? -1 : 1
     const loop = (!to.pos && (end.x - start.x) * dir < 0) || id === dest
     const side = Math.sign(end.x - start.x) || dir
     const vertical = end.y !== start.y
     const y = start.y + (back ? 12 : -10)
-    const d = vertical
-      ? 'M' +
-        start.x +
-        ' ' +
-        (start.y + Math.sign(end.y - start.y) * 39) +
-        ' L' +
-        end.x +
-        ' ' +
-        (end.y - Math.sign(end.y - start.y) * 39)
-      : loop
-        ? 'M' +
-          (start.x + 30 * dir) +
-          ' ' +
-          (start.y - 39) +
-          ' C' +
-          (start.x + 95 * dir) +
-          ' ' +
-          (start.y - (back ? 108 : 87)) +
-          ' ' +
-          (end.x - 95 * dir) +
-          ' ' +
-          (end.y - (back ? 108 : 87)) +
-          ' ' +
-          (end.x - 30 * dir) +
-          ' ' +
-          (end.y - 39)
-        : 'M' + (start.x + 57 * side) + ' ' + y + ' H' + (end.x - 57 * side)
+    // A detached node can have four live links to the header. Give each
+    // direction its own anchor so one stroke cannot cover the other three.
+    const dy = Math.sign(end.y - start.y)
+    const lane = to.kind === 'd' ? dy * (back ? 40 : 20) : dy * 24
+    const d =
+      id === dest
+        ? `M${start.x + 20 * dir} ${start.y - 39} c0 -76 ${88 * dir} -42 ${35 * dir} 22`
+        : vertical
+          ? `M${start.x + lane} ${start.y + dy * 39} L${end.x + lane} ${end.y - dy * 39}`
+          : loop
+            ? 'M' +
+              (start.x + 30 * dir) +
+              ' ' +
+              (start.y - 39) +
+              ' C' +
+              (start.x + 95 * dir) +
+              ' ' +
+              (start.y - (back ? 108 : 87)) +
+              ' ' +
+              (end.x - 95 * dir) +
+              ' ' +
+              (end.y - (back ? 108 : 87)) +
+              ' ' +
+              (end.x - 30 * dir) +
+              ' ' +
+              (end.y - 39)
+            : 'M' + (start.x + 57 * side) + ' ' + y + ' H' + (end.x - 57 * side)
     return (
       <path
         key={id + key + dest}
@@ -119,9 +138,38 @@ function Links({ from, to, p }: { from: LState; to: LState; p: number }) {
         <span>next →</span>
         {to.kind === 'd' && <span>← prev</span>}
         {to.kind === 'p' && <span>Smaller rank goes first</span>}
-        <small>Illustrative addresses</small>
+        {to.kind === 'd' && to.ptr.head && to.n[to.ptr.head].cls !== 'y' ? (
+          <small>
+            {Object.keys(b)
+              .flatMap((id) => {
+                const node = to.n[id]
+                if (node.prev === undefined) return []
+                return [
+                  node.prev === null && value(id) + '.prev = NULL',
+                  node.next === null && value(id) + '.next = NULL',
+                ].filter(Boolean)
+              })
+              .join(' · ')}
+          </small>
+        ) : first && to.tmp.t ? (
+          <small>
+            last→next = @{to.n[first].ad} · t = @{to.n[to.tmp.t].ad}
+          </small>
+        ) : to.pos ? (
+          <small>
+            {Object.entries(to.tmp)
+              .map(([name, id]) => name + ' = ' + (id ? '@' + to.n[id].ad : 'NULL'))
+              .join('   ·   ')}
+          </small>
+        ) : (
+          <small>Illustrative addresses</small>
+        )}
       </div>
-      <svg viewBox="0 0 640 326" role="img" aria-label={desc || 'Empty structure'}>
+      <svg
+        viewBox={singleRow ? '0 0 640 200' : '0 0 640 300'}
+        role="img"
+        aria-label={desc || 'Empty structure'}
+      >
         <defs>
           {['next', 'prev'].map((key, i) => (
             <marker
@@ -133,7 +181,7 @@ function Links({ from, to, p }: { from: LState; to: LState; p: number }) {
               refY="3"
               orient="auto"
             >
-              <path d="M0 0L6 3L0 6Z" fill={i ? '#ffc77e' : '#7debd0'} />
+              <path d="M0 0L6 3L0 6Z" fill={i ? '#c62823' : '#14754a'} />
             </marker>
           ))}
         </defs>
@@ -152,11 +200,11 @@ function Links({ from, to, p }: { from: LState; to: LState; p: number }) {
           <path
             transform={'translate(' + tip.x + ' ' + (tip.y - 45) + ')'}
             d="M-12 -19H12L0 0Z"
-            fill="#ffbf5b"
+            fill="#1a5cbf"
           />
         )}
         {!Object.keys(b).length && p === 1 && (
-          <text x="320" y="146" fill="white" textAnchor="middle" fontSize="29">
+          <text x="320" y="146" fill="#1d2740" textAnchor="middle" fontSize="29">
             Empty
           </text>
         )}
@@ -177,17 +225,20 @@ function Links({ from, to, p }: { from: LState; to: LState; p: number }) {
                 y="-39"
                 width="110"
                 height="78"
-                rx="12"
-                fill={active ? '#ffdfa0' : '#fffaf0'}
+                rx="6"
+                stroke={active ? '#14754a' : '#1d2740'}
+                strokeWidth="2.5"
+                fill={active ? '#d3ecdd' : '#ffffff'}
               />
-              <text y="-6" fontSize="25" fontWeight="750" fill="#11223b">
+              <text y="-6" fontSize="27" fontWeight="750" fill="#11223b">
                 {value(id)}
                 {n.pr !== undefined ? ' · ' + n.pr : ''}
               </text>
-              <text y="21" fontSize="17" fill="#30405b">
+              <text y="21" fontSize="20" fill="#30405b">
                 @{n.ad}
               </text>
-              <text y="62" fontSize="18" fontWeight="700" fill="#9cdcff">
+
+              <text y="62" fontSize="20" fontWeight="700" fill="#1a5cbf">
                 {names(id)}
               </text>
             </g>
@@ -223,8 +274,16 @@ function sequence(run: Run) {
 }
 function Film({ run, machine, close }: { run: Run; machine: Machine; close: () => void }) {
   const beats = useMemo(() => sequence(run), [run])
-  const player = useStoryPlayer(beats, (b) => Math.max(3100, b.text.split(' ').length * 400))
-  const { step, beat, playing, go, toggle } = player
+  // Reserve a second row for detached nodes throughout the operation, including seeks.
+  const singleRow = useMemo(
+    () =>
+      run.frames
+        .slice(-beats.length - 1)
+        .every((f) => Object.values(layout(f.state)).every((point) => point.y === 108)),
+    [run, beats.length],
+  )
+  const player = useStoryPlayer(beats, (b) => Math.max(3100, b.text.split(' ').length * 400), false)
+  const { step, beat, go, toggle } = player
   const before = run.frames[run.frames.length - beats.length + step - 1]?.state ?? run.before
   const code = machine.code[beat.fn].split('\n')
   const panel = useRef<HTMLDivElement>(null)
@@ -251,65 +310,30 @@ function Film({ run, machine, close }: { run: Run; machine: Machine; close: () =
         }
       }}
     >
-      <div className="tw-transport">
-        <button onClick={toggle}>{playing ? 'Pause video' : 'Play video'}</button>
-        <button disabled={!step} onClick={() => go(step - 1, false)}>
-          Previous line
-        </button>
-        <button disabled={step === beats.length - 1} onClick={() => go(step + 1, false)}>
-          Next line
-        </button>
-        <input
-          type="range"
-          min="0"
-          max={beats.length - 1}
-          value={step}
-          onChange={(e) => go(+e.target.value, false)}
-          aria-label="Trace timeline"
-        />
-        <b>
-          {step + 1} / {beats.length}
-        </b>
-        <button onClick={() => go(0, true)}>Replay</button>
-        <select
-          aria-label="Video speed"
-          value={player.speed}
-          onChange={(e) => player.setSpeed(+e.target.value)}
-        >
-          {[0.5, 1, 1.1, 1.5, 2].map((v) => (
-            <option key={v} value={v}>
-              {v}×
-            </option>
-          ))}
-        </select>
-        <button
-          aria-pressed={player.voice}
-          aria-label="English narration"
-          onClick={() => player.setVoice(!player.voice)}
-        >
-          {!player.voice ? 'Muted' : player.unavailable ? 'No voice' : 'Voice'}
-        </button>
-        <button onClick={close}>Close video</button>
-      </div>
-      <div className="tw-grid">
-        <Links from={before} to={beat.state} p={phase(player.time, 150, 1100)} />
+      <VideoTransport player={player} count={beats.length} label={beat.text} />
+      <div className="tw-scene" onClick={toggle}>
+        <Links singleRow={singleRow} from={before} to={beat.state} p={phase(player.time, 150, 1100)} />
         <div className="tw-code">
           <strong>C · {run.parsed.at(-1)!.raw}</strong>
-          {code.map((line, i) => (
-            <div key={i} className={beat.hot.includes(i) ? 'tw-active' : ''}>
-              {line}
-            </div>
-          ))}
+          {code.map(
+            (line, i) =>
+              beat.hot.includes(i) && (
+                <div key={i} className="tw-active">
+                  {line}
+                </div>
+              ),
+          )}
         </div>
       </div>
-      <div className="tw-caption" aria-live="polite">
+      <div className="tw-caption" onClick={toggle} aria-live="polite">
         <b>{beat.say}</b> {beat.calc}
       </div>
     </div>
   )
 }
 
-function Lesson({ item, machine }: { item: Case; machine: Machine }) {
+type Presentation = { video: boolean; onExplore: () => void }
+function Lesson({ item, machine, video, onExplore }: { item: Case; machine: Machine } & Presentation) {
   const run = useMemo(() => simulateLMachine({ ...machine, input: item.input }), [machine, item])
   const [watch, setWatch] = useState<Run | null>(null)
   const [custom, edit] = useState(false)
@@ -319,20 +343,22 @@ function Lesson({ item, machine }: { item: Case; machine: Machine }) {
   const [teacher, setTeacher] = useState(false)
   const [exit, setExit] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
-  const watchButton = useRef<HTMLButtonElement>(null)
   // The setup call has returned. Its local variables no longer exist.
   const initial = run.frames.filter((f) => f.opIdx < run.parsed.length - 1).at(-1)?.state ?? run.before
   const start = { ...initial, tmp: {}, hl: {}, lk: {} }
   const [revealed, reveal] = useState(false)
   const hold = teacher && !revealed
-  if (watch)
+  const film = video ? run : watch
+  if (film)
     return (
       <Film
-        run={watch}
+        key={video ? 'lesson' : 'experiment'}
+        run={film}
         machine={machine}
         close={() => {
           setWatch(null)
-          requestAnimationFrame(() => (custom ? button : watchButton).current?.focus())
+          onExplore()
+          requestAnimationFrame(() => button.current?.focus())
         }}
       />
     )
@@ -383,6 +409,7 @@ function Lesson({ item, machine }: { item: Case; machine: Machine }) {
               <ChoiceCheck
                 label="Make a prediction"
                 selected={answer}
+                hold={hold}
                 onChoose={(id) => {
                   setAnswer(id)
                   reveal(false)
@@ -394,19 +421,14 @@ function Lesson({ item, machine }: { item: Case; machine: Machine }) {
                 }
                 choices={item.options.map(([label, feedback], i) => ({
                   label,
-                  feedback: hold ? 'Choice recorded on this board. Discuss and vote again.' : feedback,
+                  feedback,
                   id: String(i),
-                  correct: !hold && i === item.correct,
+                  correct: i === item.correct,
                 }))}
               />
             </>
           )}
           <div className="tw-actions">
-            {!custom && (
-              <button ref={watchButton} onClick={() => setWatch(run)}>
-                Watch video
-              </button>
-            )}
             <button
               ref={button}
               onClick={() => {
@@ -460,7 +482,11 @@ function Lesson({ item, machine }: { item: Case; machine: Machine }) {
     </>
   )
 }
-export function TraceWorkshop({ machine, cases }: { machine: Machine; cases: Case[] }) {
+export function TraceWorkshop({
+  machine,
+  cases,
+  ...presentation
+}: { machine: Machine; cases: Case[] } & Presentation) {
   const [index, select] = useState(0)
   return (
     <section className="tw" data-no-board-tap="" onKeyDown={(e) => e.stopPropagation()}>
@@ -470,9 +496,8 @@ export function TraceWorkshop({ machine, cases }: { machine: Machine; cases: Cas
             {item.label}
           </button>
         ))}
-        <span>Choose a case · predict · trace</span>
       </div>
-      <Lesson key={index} item={cases[index]} machine={machine} />
+      <Lesson {...presentation} key={index} item={cases[index]} machine={machine} />
     </section>
   )
 }

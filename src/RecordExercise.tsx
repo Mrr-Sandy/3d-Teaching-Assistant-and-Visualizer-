@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowLeftRight } from 'lucide-react'
-import { register } from './dataStory'
+import { register } from './course/tmc203/unit-1/basic-terminology/dataStory'
 import { Block } from './Model'
 import { MemoryRow, Token, useMotion } from './motion'
 import './recordExercise.css'

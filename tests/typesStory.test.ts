@@ -5,7 +5,7 @@ import {
   typesChapters,
   typesDuration,
   typesStory,
-} from '../src/typesStory'
+} from '../src/course/tmc203/unit-1/basic-terminology/typesStory'
 
 test('classifies primitive, linear, and non-linear structures accurately', () => {
   assert.equal(classifyStructure('int'), 'primitive')

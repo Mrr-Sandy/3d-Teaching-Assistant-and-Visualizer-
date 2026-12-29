@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { empty, trace, order, DQ_CODE, type Operation, type Deque } from '../src/dequeTrace'
+import { empty, trace, order, DQ_CODE, type Operation, type Deque } from '../src/course/tmc203/unit-1/queues/deque/dequeTrace'
 import { ringTravel } from '../src/motion'
 
 function run(k: Operation, s = empty, x = 5) {

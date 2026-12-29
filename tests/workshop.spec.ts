@@ -38,13 +38,17 @@ for (const [id, values] of Object.entries(expected)) {
       await tap('Teacher guide')
       await workshop.locator('[role=group] button').last().tap()
       await expect(workshop.getByRole('status')).toContainText('Discuss')
+      await expect(workshop.locator('[role=group] button[aria-pressed=true]')).not.toHaveAttribute(
+        'data-state',
+        /correct|wrong/,
+      )
       await tap('Reveal feedback')
       await expect(workshop.getByRole('status')).not.toContainText('Discuss')
       await tap('Exit question')
       await workshop.locator('summary').tap()
       await page.getByRole('tab', { name: 'Video' }).tap()
-      await tap('Pause video')
-      await tap('English narration')
+      await expect(workshop.getByRole('button', { name: 'Play video' })).toBeVisible()
+      await expect(workshop.getByLabel('English narration')).toHaveAttribute('aria-pressed', 'false')
       await workshop.getByLabel('Video speed').selectOption('2')
       const range = workshop.getByLabel('Trace timeline')
       await range.press('Home')
@@ -83,7 +87,7 @@ for (const [width, height, deviceScaleFactor] of [
       for (const id of Object.keys(expected)) {
         await page.goto('/#/data-structure/unit-1/topic-' + id + '/playground')
         await page.getByRole('tab', { name: 'Video', exact: true }).tap()
-        await page.getByRole('button', { name: 'Pause video' }).tap()
+        await expect(page.getByRole('button', { name: 'Play video' })).toBeVisible()
         const range = page.getByLabel('Trace timeline')
         await range.press('End')
         await expect(page.locator('.tw-active').last()).toBeInViewport()

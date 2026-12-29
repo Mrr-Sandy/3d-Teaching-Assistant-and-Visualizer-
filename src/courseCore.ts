@@ -1,4 +1,4 @@
-import type { Snapshot } from './unitOne'
+import type { Snapshot } from './course/tmc203/unit-1'
 export type Emit = ((instruction: string, message: string, ...cells: string[]) => void) & {
   network?: (value: NonNullable<Snapshot['network']>) => void
 }

@@ -1,65 +1,8 @@
+import { useNextTopic } from './nextTopic'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Maximize2, Minimize2 } from 'lucide-react'
-import { Block } from './Model'
+import { ArrayCell } from './shared/visuals/ArrayCell'
 import './bubbleSortDemo.css'
-
-function DemoBox({
-  value,
-  cls = '',
-  size = 50,
-  is3D = false,
-  className = '',
-  style,
-}: {
-  value: number
-  cls?: string
-  size?: number
-  is3D?: boolean
-  className?: string
-  style?: React.CSSProperties
-}) {
-  if (!is3D) {
-    return (
-      <div className={`bs-bx ${cls} ${className}`.trim()} style={style}>
-        {value}
-      </div>
-    )
-  }
-  const paint = cls.includes('r')
-    ? 'active'
-    : cls.includes('g')
-      ? 'found'
-      : cls.includes('b')
-        ? 'visited'
-        : 'plain'
-  const pad = Math.round(size * 0.28)
-  const vw = size + pad * 2
-  const vh = size + pad * 2
-  return (
-    <div
-      className={`bs-bx-3d ${className}`.trim()}
-      style={{ width: size, height: size, ...style }}
-    >
-      <svg
-        viewBox={`${-vw / 2} ${-vh / 2} ${vw} ${vh}`}
-        width={vw}
-        height={vh}
-        style={{ position: 'absolute', left: -pad, top: -pad, overflow: 'visible', pointerEvents: 'none' }}
-        textAnchor="middle"
-        fontFamily="Inter Variable, Arial, sans-serif"
-      >
-        <Block
-          w={size * 0.88}
-          h={size * 0.84}
-          angle={0.44}
-          tilt={0.32}
-          value={value}
-          paint={paint}
-        />
-      </svg>
-    </div>
-  )
-}
 
 interface StepInfo {
   i: number
@@ -236,6 +179,7 @@ export function BubbleSortDemo({
   isFullscreen?: boolean
   onToggleFullscreen?: () => void
 }) {
+  const nextTopic = useNextTopic()
   const [cur, setCur] = useState(0)
   const [is3D, setIs3D] = useState(false)
   const [at, setAt] = useState([0, 0, 0, 0, 0, 0])
@@ -406,7 +350,7 @@ export function BubbleSortDemo({
     else if (cur < 5) {
       setPlaying(false)
       setCur(cur + 1)
-    }
+    } else nextTopic?.()
   }
 
   function back() {
@@ -416,24 +360,6 @@ export function BubbleSortDemo({
       setCur(cur - 1)
     }
   }
-
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (dlgOpen || (e.target instanceof HTMLElement && e.target.matches('input,textarea,select')))
-        return
-      if (e.key === 'ArrowRight') {
-        e.preventDefault()
-        e.stopPropagation()
-        next()
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault()
-        e.stopPropagation()
-        back()
-      }
-    }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-  })
 
   function applyNumbers(e: React.FormEvent) {
     e.preventDefault()
@@ -642,7 +568,7 @@ export function BubbleSortDemo({
                     )}
                     <div className="bs-row" style={{ gap: is3D ? 10 : 4 }}>
                       {arr.map((v, k) => (
-                        <DemoBox
+                        <ArrayCell
                           key={k}
                           value={v}
                           size={52}
@@ -673,7 +599,7 @@ export function BubbleSortDemo({
                       <div>
                         <div className="bs-row" style={{ gap: is3D ? 10 : 4 }}>
                           {q0.after.map((v, k) => (
-                            <DemoBox
+                            <ArrayCell
                               key={`${arr.join(',')}-${s}-${k}`}
                               value={v}
                               size={52}
@@ -767,7 +693,7 @@ export function BubbleSortDemo({
                   <>
                     <div className="bs-row" style={{ ['--bs-z' as string]: '42px', gap: is3D ? 8 : 4 }}>
                       {(q2.sw ? q2.after : q2.before).map((v, x) => (
-                        <DemoBox
+                        <ArrayCell
                           key={`${k2}-${x}`}
                           value={v}
                           size={42}
@@ -965,7 +891,7 @@ export function BubbleSortDemo({
                   temp
                 </div>
                 {playState.items.map((it) => (
-                  <DemoBox
+                  <ArrayCell
                     key={it.id}
                     value={it.v}
                     size={54}
@@ -1231,7 +1157,7 @@ export function BubbleSortDemo({
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 10, flexWrap: 'wrap', ['--bs-z' as string]: '40px' }}>
                   <div className="bs-row" style={{ gap: is3D ? 8 : 4 }}>
                     {steps[pass1End].after.map((v, k) => (
-                      <DemoBox
+                      <ArrayCell
                         key={k}
                         value={v}
                         size={42}
@@ -1339,10 +1265,10 @@ export function BubbleSortDemo({
         <div className="bs-hint">{hint ? `Next: ${hint}` : 'End of the lesson'}</div>
         <span className="bs-head-spacer" />
         <div className="bs-nav">
-          <button className="bs-btn" disabled={cur === 0 && s === 0} onClick={back}>
+          <button data-board-step="back" className="bs-btn" disabled={cur === 0 && s === 0} onClick={back}>
             Back
           </button>
-          <button className="bs-btn main" disabled={cur === 5 && s === curMax} onClick={next}>
+          <button title={cur === 5 && s === curMax && nextTopic ? "Next topic" : "Next"} data-board-step="next" className="bs-btn main" disabled={!nextTopic && cur === 5 && s === curMax} onClick={next}>
             Next
           </button>
         </div>

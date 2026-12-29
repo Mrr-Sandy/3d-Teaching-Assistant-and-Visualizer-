@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Maximize2, Minimize2 } from 'lucide-react'
-import { Block } from './Model'
+import { ArrayCell } from './shared/visuals/ArrayCell'
 import { createSteps, type Frame } from './algorithms'
 import type { Board } from './session'
 import { OP_META, type ArrayDemoOp } from './arrayDemoMeta'
@@ -16,68 +16,6 @@ const HINTS: (string[] | null)[] = [
   ['line counts', 'total work', 'time complexity', 'space complexity', 'master theorem', ''],
   ['what one step reduces', 'the recurrence', 'clean form', 'read a, b, p', 'master theorem rule', 'apply formula', 'space', ''],
 ]
-
-function DemoBox({
-  value,
-  cls = '',
-  size = 50,
-  is3D = false,
-  className = '',
-  style,
-}: {
-  value: number | null
-  cls?: string
-  size?: number
-  is3D?: boolean
-  className?: string
-  style?: React.CSSProperties
-}) {
-  const display = value === null ? '' : String(value)
-  if (!is3D) {
-    return (
-      <div className={`bs-bx ${cls} ${className}`.trim()} style={style}>
-        {display}
-      </div>
-    )
-  }
-  const paint =
-    value === null
-      ? 'blank'
-      : cls.includes('r')
-        ? 'active'
-        : cls.includes('g')
-          ? 'found'
-          : cls.includes('b')
-            ? 'visited'
-            : 'plain'
-  const pad = Math.round(size * 0.28)
-  const vw = size + pad * 2
-  const vh = size + pad * 2
-  return (
-    <div
-      className={`bs-bx-3d ${className}`.trim()}
-      style={{ width: size, height: size, ...style }}
-    >
-      <svg
-        viewBox={`${-vw / 2} ${-vh / 2} ${vw} ${vh}`}
-        width={vw}
-        height={vh}
-        style={{ position: 'absolute', left: -pad, top: -pad, overflow: 'visible', pointerEvents: 'none' }}
-        textAnchor="middle"
-        fontFamily="Inter Variable, Arial, sans-serif"
-      >
-        <Block
-          w={size * 0.88}
-          h={size * 0.84}
-          angle={0.44}
-          tilt={0.32}
-          value={value}
-          paint={paint}
-        />
-      </svg>
-    </div>
-  )
-}
 
 function boxCls(f: Frame, idx: number): string {
   if (f.hit && idx === f.i) return 'g'
@@ -156,24 +94,6 @@ export function ArrayClassDemo({
       setCur(cur - 1)
     }
   }
-
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (dlgOpen || (e.target instanceof HTMLElement && e.target.matches('input,textarea,select')))
-        return
-      if (e.key === 'ArrowRight') {
-        e.preventDefault()
-        e.stopPropagation()
-        next()
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault()
-        e.stopPropagation()
-        back()
-      }
-    }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-  })
 
   function openNumberEditor() {
     setBoxDrafts((board.a.length ? board.a : [7, 3, 9, 2, 5]).slice(0, 8).map(String))
@@ -369,7 +289,7 @@ export function ArrayClassDemo({
                   <div>
                     <div className="bs-row" style={{ gap: is3D ? 10 : 4, flexWrap: 'wrap' }}>
                       {f0.a.map((v, k) => (
-                        <DemoBox
+                        <ArrayCell
                           key={k}
                           value={v}
                           size={48}
@@ -392,7 +312,7 @@ export function ArrayClassDemo({
                       <div className="bs-fade">
                         <div className="bs-row" style={{ gap: is3D ? 10 : 4, flexWrap: 'wrap' }}>
                           {fResult.a.map((v, k) => (
-                            <DemoBox
+                            <ArrayCell
                               key={k}
                               value={v}
                               size={48}
@@ -445,7 +365,7 @@ export function ArrayClassDemo({
               <div className="bs-strip">
                 <div className="bs-row" style={{ ['--bs-z' as string]: '40px', gap: is3D ? 8 : 4, flexWrap: 'wrap' }}>
                   {fNum.a.map((v, x) => (
-                    <DemoBox
+                    <ArrayCell
                       key={x}
                       value={v}
                       size={40}
@@ -521,7 +441,7 @@ export function ArrayClassDemo({
               <div className="bs-row" style={{ ['--bs-z' as string]: '54px', gap: is3D ? 12 : 6, flexWrap: 'wrap', marginTop: 18 }}>
                 {fPlay.a.map((v, k) => (
                   <div key={k} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5 }}>
-                    <DemoBox value={v} size={54} is3D={is3D} cls={boxCls(fPlay, k)} />
+                    <ArrayCell value={v} size={54} is3D={is3D} cls={boxCls(fPlay, k)} />
                     <span style={{ fontFamily: 'Consolas, monospace', fontSize: 12, color: '#566173' }}>
                       [{k}]{k === fPlay.i ? ' ←' : ''}
                     </span>
@@ -699,7 +619,7 @@ export function ArrayClassDemo({
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10, flexWrap: 'wrap' }}>
                 <div className="bs-row" style={{ gap: is3D ? 8 : 4 }}>
                   {board.a.slice(0, 5).map((v, k) => (
-                    <DemoBox
+                    <ArrayCell
                       key={k}
                       value={v}
                       size={40}
@@ -775,10 +695,10 @@ export function ArrayClassDemo({
         <div className="bs-hint">{hint ? `Next: ${hint}` : 'End of the lesson'}</div>
         <span className="bs-head-spacer" />
         <div className="bs-nav">
-          <button className="bs-btn" disabled={cur === 0 && s === 0} onClick={back}>
+          <button data-board-step="back" className="bs-btn" disabled={cur === 0 && s === 0} onClick={back}>
             Back
           </button>
-          <button className="bs-btn main" disabled={cur === 5 && s === curMax} onClick={next}>
+          <button data-board-step="next" className="bs-btn main" disabled={cur === 5 && s === curMax} onClick={next}>
             Next
           </button>
         </div>

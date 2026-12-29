@@ -1,3 +1,4 @@
+import { useNextTopic } from './nextTopic'
 import { boardNavigation } from './boardNavigation'
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
@@ -131,6 +132,7 @@ export function TreeOperationsDemo({
   isFullscreen: boolean
   onToggleFullscreen: () => void
 }) {
+  const nextTopic = useNextTopic()
   const [slide, setSlide] = useState(0)
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [boardZoom, setBoardZoom] = useState(1)
@@ -142,6 +144,7 @@ export function TreeOperationsDemo({
   function goNext() {
     if (step < curMax) setSteps((p) => ({ ...p, [slide]: step + 1 }))
     else if (slide < SLIDES.length - 1) setSlide(slide + 1)
+    else nextTopic?.()
   }
 
   function goBack() {
@@ -303,7 +306,7 @@ export function TreeOperationsDemo({
       <div className="bt-foot">
         <div className="bt-hint" aria-live="polite">
           {step < curMax
-            ? 'Tap Next for the next step.'
+            ? null
             : slide < SLIDES.length - 1
               ? `Next: ${SLIDES[slide + 1].n}`
               : 'End of Operations'}
@@ -322,10 +325,10 @@ export function TreeOperationsDemo({
             data-board-step="next"
             type="button"
             className="bt-btn main"
-            disabled={slide === SLIDES.length - 1 && step >= curMax}
+            disabled={!nextTopic && slide === SLIDES.length - 1 && step >= curMax}
             onClick={goNext}
           >
-            Next <ArrowRight />
+            {nextTopic && slide === SLIDES.length - 1 && step >= curMax ? 'Next topic' : 'Next'} <ArrowRight />
           </button>
         </div>
       </div>

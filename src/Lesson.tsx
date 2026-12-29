@@ -1,3 +1,4 @@
+import { useNextTopic } from './nextTopic'
 import {
   ChevronDown,
   Minus,
@@ -94,18 +95,19 @@ export function Playback({
   speed: number
   setSpeed: (s: number) => void
 }) {
+  const nextTopic = useNextTopic()
   return (
     <div className="playback tray">
       <button title="Restart" onClick={() => move(0)}>
         <RotateCcw />
       </button>
-      <button title="Previous step" disabled={!pos} onClick={() => move(pos - 1)}>
+      <button data-board-step="back" title="Previous step" disabled={!pos} onClick={() => move(pos - 1)}>
         <StepBack fill="currentColor" />
       </button>
       <button className="play" title={playing ? 'Pause' : 'Play'} onClick={play} disabled={count < 2}>
         {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
       </button>
-      <button title="Next step" disabled={pos === count - 1} onClick={() => move(pos + 1)}>
+      <button data-board-step="next" title={pos === count - 1 && nextTopic ? "Next topic" : "Next step"} disabled={pos === count - 1 && !nextTopic} onClick={() => pos === count - 1 ? nextTopic?.() : move(pos + 1)}>
         <StepForward fill="currentColor" />
       </button>
       <div className="timeline">

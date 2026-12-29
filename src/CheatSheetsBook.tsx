@@ -28,6 +28,7 @@ export function CheatSheetsBook({ unit = 1 }: { unit?: 1 | 2 }) {
       }}
     >
       <iframe
+        data-board-book
         ref={iframeRef}
         key={unit}
         src={`/cheat-sheets.html#u${unit}`}

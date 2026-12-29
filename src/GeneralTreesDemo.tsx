@@ -1,3 +1,4 @@
+import { useNextTopic } from './nextTopic'
 import { boardNavigation } from './boardNavigation'
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
@@ -120,6 +121,7 @@ export function GeneralTreesDemo({
   onToggleFullscreen,
   ...controlProps
 }: DemoControlProps) {
+  const nextTopic = useNextTopic()
   const [slide, setSlide] = useState(0)
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [showVideo, setShowVideo] = useState(false)
@@ -136,7 +138,7 @@ export function GeneralTreesDemo({
     else if (slide < SLIDES.length - 1) {
       setShowVideo(false)
       setSlide(slide + 1)
-    }
+    } else nextTopic?.()
   }
 
   function goBack() {
@@ -405,7 +407,7 @@ export function GeneralTreesDemo({
       <div className="bt-foot">
         <div className="bt-hint" aria-live="polite">
           {step < curMax
-            ? 'Tap Next for the next step.'
+            ? null
             : hasVideo && !showVideo
               ? 'Next: Watch 3D explainer video'
               : slide < SLIDES.length - 1
@@ -426,10 +428,10 @@ export function GeneralTreesDemo({
             data-board-step="next"
             type="button"
             className="bt-btn main"
-            disabled={slide === SLIDES.length - 1 && step >= curMax}
+            disabled={!nextTopic && slide === SLIDES.length - 1 && step >= curMax}
             onClick={goNext}
           >
-            Next <ArrowRight />
+            {nextTopic && slide === SLIDES.length - 1 && step >= curMax ? 'Next topic' : 'Next'} <ArrowRight />
           </button>
         </div>
       </div>

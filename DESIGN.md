@@ -9,7 +9,7 @@ Use this guide when changing the TMC 203 website, classroom or lesson player. Th
 | Home | [homePage.css](src/homePage.css) | Light header, grouped navigation and a quiet background around the content |
 | Course and units | [coursePages.tsx](src/coursePages.tsx), [board.css](src/board.css) | Course hierarchy, topic titles and direct links to lessons |
 | Classroom | [main.tsx](src/main.tsx), [DemoControlsShutter.tsx](src/DemoControlsShutter.tsx) | Writing space, annotations, paper choice and reachable teacher controls |
-| Lesson | [basicTerminologyDemo.css](src/basicTerminologyDemo.css), [unit1Board.css](src/unit1Board.css) | Section tabs, source diagrams and teacher-paced reveals |
+| Lesson | [basicTerminologyDemo.css](src/basicTerminologyDemo.css), [unit1Board.css](src/course/tmc203/unit-1/unit1Board.css) | Section tabs, source diagrams and teacher-paced reveals |
 | Video | [dataVideo.css](src/dataVideo.css), plus classFilm.css and VideoTransport.tsx where available | Centered scene, caption, synchronized C and accessible controls |
 | Practice | [traceWorkshop.css](src/traceWorkshop.css) | Editable inputs, visible state changes and a repeatable trace |
 
@@ -49,6 +49,8 @@ The shared blue variable has the historical name `--orange`. Unit 1 uses `--blu`
 
 ## Motion and controls
 
+Use Left Arrow for Back and Right Arrow for Next across all units. Respect focused inputs, playback controls and dialogs. Omit generic reminders to tap Next and display-resolution recommendations. Keep instructional captions and previews of upcoming sections.
+
 Center the animated object horizontally and the scene vertically in the space left after the header, tabs and controls. Keep the same light paper and ink through playback. Place the short caption and relevant C statements close to the object. A conceptual diagram can stand alone when no C statement is executing.
 
 Keep unchanged objects stable. For example, when a linked list contains two equal values, move the pointer to the next node and retain both node identities. Update the pointer, active line and caption on the same cue. Use the same state when stepping backward or seeking.
@@ -60,3 +62,4 @@ Use the existing transport for play, pause, replay, cue steps, timeline, narrati
 Prioritize laptops, projectors and smartboards. Design for the usable height at 1280 and 1366px widths, then larger projection layouts. Keep the object, current line and controls visible together. Defer phone-specific work.
 
 For lesson work, follow [the topic prompt](slate-toolkit/TOPIC-PROMPT.md). When a shared design decision changes, update this guide and the implementation together. Record the reason in the workflow decisions. Run lesson checks only when explicitly requested.
+Show a brief blue direction cue on the corresponding side of the board. Holding an arrow for 400 ms repeats steps every 145 ms. Release stops movement. Require a fresh press to advance to another topic.

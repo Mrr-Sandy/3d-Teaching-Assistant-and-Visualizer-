@@ -1,4 +1,4 @@
-import type { Snapshot } from './unitOne'
+import type { Snapshot } from './course/tmc203/unit-1'
 export type Network = {
   nodes: string[]
   edges: { a: string; b: string; w: number }[]

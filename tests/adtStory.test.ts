@@ -6,7 +6,7 @@ import {
   adtSampleResult,
   adtStory,
   runStackContract,
-} from '../src/adtStory'
+} from '../src/course/tmc203/unit-1/basic-terminology/adtStory'
 
 test('stack ADT contract returns identical outputs for push/peek/pop', () => {
   assert.deepEqual(adtSampleResult.outputs, [30, 30])

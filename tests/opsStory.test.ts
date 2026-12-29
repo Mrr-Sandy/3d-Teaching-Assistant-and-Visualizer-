@@ -10,7 +10,7 @@ import {
   opsStory,
   searchItems,
   sortedItems,
-} from '../src/opsStory'
+} from '../src/course/tmc203/unit-1/basic-terminology/opsStory'
 
 test('search, insert, delete, sort, and merge compute exact results', () => {
   assert.equal(searchItems(baseItems, 9), 2)

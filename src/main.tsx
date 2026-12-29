@@ -1,3 +1,6 @@
+import { BoardArrows } from './BoardArrows'
+import { BoardActions } from './DemoControlsShutter'
+import { NextTopicContext } from './nextTopic'
 import { useState, useRef, useMemo, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -17,8 +20,6 @@ import {
   FileImage,
   FileText,
   FileJson,
-  Monitor,
-  X,
 } from 'lucide-react'
 import '@fontsource-variable/inter/index.css'
 import '@fontsource/caveat/latin-600.css'
@@ -40,24 +41,24 @@ import {
 } from './coursePages'
 import { TopicReading } from './TopicReading'
 import { CourseDiagram } from './CourseDiagram'
-import { UnitOneLesson, type LessonParts } from './UnitOneLesson'
+import { UnitOneLesson, type LessonParts } from './course/tmc203/unit-1/UnitOneLesson'
 import { BubbleSortDemo } from './BubbleSortDemo'
 import { ArrayClassDemo } from './ArrayClassDemo'
-import { BasicTerminologyDemo } from './BasicTerminologyDemo'
-import { PointersDemo } from './PointersDemo'
-import { DynamicMemoryDemo } from './DynamicMemoryDemo'
-import { StackArrayDemo } from './StackArrayDemo'
-import { StackLinkedDemo } from './StackLinkedDemo'
-import { ExpressionsDemo } from './ExpressionsDemo'
-import { QueueArrayDemo } from './QueueArrayDemo'
-import { QueueLinkedDemo } from './QueueLinkedDemo'
-import { CircularQueueDemo } from './CircularQueueDemo'
-import { DequeDemo } from './DequeDemo'
-import { PriorityQueueDemo } from './PriorityQueueDemo'
-import { SinglyLinkedDemo } from './SinglyLinkedDemo'
-import { TwoWayHeaderDemo } from './TwoWayHeaderDemo'
-import { CircularLinkedDemo } from './CircularLinkedDemo'
-import { DoublyLinkedDemo } from './DoublyLinkedDemo'
+import { BasicTerminologyDemo } from './course/tmc203/unit-1/basic-terminology/BasicTerminologyDemo'
+import { PointersDemo } from './course/tmc203/unit-1/pointers/PointersDemo'
+import { DynamicMemoryDemo } from './course/tmc203/unit-1/dynamic-memory/DynamicMemoryDemo'
+import { StackArrayDemo } from './course/tmc203/unit-1/stacks/array/StackArrayDemo'
+import { StackLinkedDemo } from './course/tmc203/unit-1/stacks/linked/StackLinkedDemo'
+import { ExpressionsDemo } from './course/tmc203/unit-1/expressions/ExpressionsDemo'
+import { QueueArrayDemo } from './course/tmc203/unit-1/queues/array/QueueArrayDemo'
+import { QueueLinkedDemo } from './course/tmc203/unit-1/queues/linked/QueueLinkedDemo'
+import { CircularQueueDemo } from './course/tmc203/unit-1/queues/circular/CircularQueueDemo'
+import { DequeDemo } from './course/tmc203/unit-1/queues/deque/DequeDemo'
+import { PriorityQueueDemo } from './course/tmc203/unit-1/queues/priority/PriorityQueueDemo'
+import { SinglyLinkedDemo } from './course/tmc203/unit-1/linked-lists/singly/SinglyLinkedDemo'
+import { TwoWayHeaderDemo } from './course/tmc203/unit-1/linked-lists/two-way-header/TwoWayHeaderDemo'
+import { CircularLinkedDemo } from './course/tmc203/unit-1/linked-lists/circular/CircularLinkedDemo'
+import { DoublyLinkedDemo } from './course/tmc203/unit-1/linked-lists/doubly/DoublyLinkedDemo'
 import { GeneralTreesDemo } from './GeneralTreesDemo'
 import { UNIT2_TOPICS_DATA, UnitTwoTopicDemo } from './UnitTwoTopicDemo'
 import { CheatSheetsBook } from './CheatSheetsBook'
@@ -117,6 +118,12 @@ function App() {
     const route = readRoute(location.hash)
     return route ? atRoute(initial.session, route) : initial.session
   })
+  function chooseGrid(grid: boolean) {
+    set((current) => ({ ...current, grid, paperChosen: true }))
+  }
+  function toggleGrid() {
+    chooseGrid(!s.grid)
+  }
   const [showHome, setShowHome] = useState(() => isHomeHash(location.hash))
   const [view, setView] = useState<CourseView>(() => readRoute(location.hash)?.view ?? 'playground')
   const [basicRoute, setBasicRoute] = useState<BasicRoute | undefined>(() => readBasicRoute(location.hash))
@@ -207,12 +214,10 @@ function App() {
   const [bubbleDemo, setBubbleDemo] = useState(true)
   const [basicTermsDemo, setBasicTermsDemo] = useState(true)
   const [pointersDemo, setPointersDemo] = useState(true)
-  const [unitOnePart, setUnitOnePart] = useState<'pointers' | 'dma'>('pointers')
   const [stackArrayDemo, setStackArrayDemo] = useState(true)
   const [stackLinkedDemo, setStackLinkedDemo] = useState(true)
   const [expressionsDemo, setExpressionsDemo] = useState(true)
   const [queueArrayDemo, setQueueArrayDemo] = useState(true)
-  const [queuePart, setQueuePart] = useState<'array' | 'linked'>('array')
   const [circularQueueDemo, setCircularQueueDemo] = useState(true)
   const [dequeDemo, setDequeDemo] = useState(true)
   const [priorityQueueDemo, setPriorityQueueDemo] = useState(true)
@@ -233,23 +238,7 @@ function App() {
     mq.addEventListener('change', sync)
     return () => mq.removeEventListener('change', sync)
   }, [])
-  useEffect(() => {
-    const mq = matchMedia('(max-width:740px), (max-height:500px)')
-    const sync = () => setSmallScreen(mq.matches)
-    mq.addEventListener('change', sync)
-    return () => mq.removeEventListener('change', sync)
-  }, [])
   const [fold, collapse] = useState(innerWidth <= 980),
-    [smallScreen, setSmallScreen] = useState(
-      () => matchMedia('(max-width:740px), (max-height:500px)').matches,
-    ),
-    [noticeClosed, setNoticeClosed] = useState(() => {
-      try {
-        return sessionStorage.getItem('slate-display-notice') === '1'
-      } catch {
-        return false
-      }
-    }),
     [present, focus] = useState(false)
   const [modal, open] = useState<string | Form>(''),
     [message, say] = useState('')
@@ -567,6 +556,10 @@ function App() {
       if (modal || (e.target as HTMLElement).closest('input,select,textarea,dialog')) return
       const cmd = e.ctrlKey || e.metaKey,
         k = e.key.toLowerCase()
+      if (k === 'arrowright' || k === 'arrowleft') {
+        if (e.defaultPrevented || e.isComposing || cmd || e.altKey || e.shiftKey || blankBoard ||
+            document.querySelector('main [data-board-step]')) return
+      }
       if (cmd && k === 'z') {
         e.preventDefault()
         if (e.shiftKey) history.redo?.()
@@ -791,21 +784,41 @@ function App() {
   if (cheatSheetDir) return <CheatSheetsIndex />
   if (isCourse && (view === 'subject' || view === 'unit')) return <CourseIndex view={view} u={u} />
   if (isCourse && view === 'lesson') return <TopicReading u={u} t={t} />
-  if (playground)
+  if (playground) {
+    const next = unit.topics[t + 1]
+    const advance = next && next.unitOneTopic !== 13 ? () => go([c, u, t + 1]) : undefined
     return (
       <UnitOneLesson
         key={key}
         board={b}
         topic={topic.unitOneTopic ?? t}
+        nextTopic={advance}
+        queueVariant={topic.unitOneTopic===5 ? (topic.unitOnePart==='linked'?'Linked':'Array') : undefined}
         definition={topic.lessonId === undefined ? undefined : definition(topic.lessonId)}
         save={(exercise) => change({ exercise }, false)}
         hide={() => collapse(true)}
         render={(parts) => {
           lessonControls.current = parts
-          return workspace(parts)
+          return (
+            <NextTopicContext.Provider value={advance}>
+              <BoardActions.Provider value={{
+                onOpenSyllabus: () => ask('syllabus'),
+                onOpenAdvancedUnit1: () => { location.hash = href('unit', 0) },
+                gridOn: s.grid,
+                onToggleGrid: toggleGrid,
+                onOpenGuide: () => ask('guide'),
+                onOpenUnits: () => { location.hash = basicHref('subject') },
+                onExport: () => ask('export'),
+                onSettings: () => ask('settings'),
+              }}>
+                {workspace(parts)}
+              </BoardActions.Provider>
+            </NextTopicContext.Provider>
+          )
         }}
       />
     )
+  }
   return workspace()
   function workspace(lesson?: LessonParts) {
     const isBubble = (!!lesson && topic.lessonId === 304) || (!lesson && b.op === 'bubble')
@@ -982,28 +995,6 @@ function App() {
             </>
           )}
         </header>
-        {smallScreen && !noticeClosed && !present && (
-          <div className="display-notice" role="status">
-            <Monitor aria-hidden="true" />
-            <span>
-              Use a higher-resolution display (laptop, tablet, or desktop) for a better experience.
-            </span>
-            <button
-              aria-label="Dismiss display recommendation"
-              title="Dismiss"
-              onClick={() => {
-                setNoticeClosed(true)
-                try {
-                  sessionStorage.setItem('slate-display-notice', '1')
-                } catch {
-                  /* ignore storage restrictions */
-                }
-              }}
-            >
-              <X />
-            </button>
-          </div>
-        )}
         <div className="workspace">
           <div className="center">
             <main
@@ -1018,6 +1009,7 @@ function App() {
                 .join(' ')}
               key={key}
             >
+              {!blankBoard && !modal && <BoardArrows />}
               {blankBoard && (
                 <div className="blank-board-surface dotted" aria-label="Blank dotted board" />
               )}
@@ -1101,7 +1093,7 @@ function App() {
                   }}
                 />
               )}
-              {showPointersDemo && unitOnePart === 'pointers' && (
+              {showPointersDemo && topic.unitOnePart !== 'dma' && (
                 <PointersDemo
                   isFullscreen={present}
                   onToggleFullscreen={() => {
@@ -1115,13 +1107,12 @@ function App() {
                         .catch(() => toast('Presentation is active in this window.'))
                     }
                   }}
-                  onSwitchPart={setUnitOnePart}
                   onOpenSyllabus={() => ask('syllabus')}
                   onOpenAdvancedUnit1={() => {
                     location.hash = href('unit', 0)
                   }}
                   gridOn={s.grid}
-                  onToggleGrid={() => set({ ...s, grid: !s.grid })}
+                  onToggleGrid={toggleGrid}
                   onOpenGuide={() => ask('guide')}
                   onOpenUnits={() => {
                     location.hash = basicHref('subject')
@@ -1130,7 +1121,7 @@ function App() {
                   onSettings={() => ask('settings')}
                 />
               )}
-              {showPointersDemo && unitOnePart === 'dma' && (
+              {showPointersDemo && topic.unitOnePart === 'dma' && (
                 <DynamicMemoryDemo
                   isFullscreen={present}
                   onToggleFullscreen={() => {
@@ -1144,13 +1135,12 @@ function App() {
                         .catch(() => toast('Presentation is active in this window.'))
                     }
                   }}
-                  onSwitchPart={setUnitOnePart}
                   onOpenSyllabus={() => ask('syllabus')}
                   onOpenAdvancedUnit1={() => {
                     location.hash = href('unit', 0)
                   }}
                   gridOn={s.grid}
-                  onToggleGrid={() => set({ ...s, grid: !s.grid })}
+                  onToggleGrid={toggleGrid}
                   onOpenGuide={() => ask('guide')}
                   onOpenUnits={() => {
                     location.hash = basicHref('subject')
@@ -1188,7 +1178,7 @@ function App() {
                     location.hash = href('unit', 0)
                   }}
                   gridOn={s.grid}
-                  onToggleGrid={() => set({ ...s, grid: !s.grid })}
+                  onToggleGrid={toggleGrid}
                   onOpenGuide={() => ask('guide')}
                   onOpenUnits={() => {
                     location.hash = basicHref('subject')
@@ -1226,7 +1216,7 @@ function App() {
                     location.hash = href('unit', 0)
                   }}
                   gridOn={s.grid}
-                  onToggleGrid={() => set({ ...s, grid: !s.grid })}
+                  onToggleGrid={toggleGrid}
                   onOpenGuide={() => ask('guide')}
                   onOpenUnits={() => {
                     location.hash = basicHref('subject')
@@ -1264,7 +1254,7 @@ function App() {
                     location.hash = href('unit', 0)
                   }}
                   gridOn={s.grid}
-                  onToggleGrid={() => set({ ...s, grid: !s.grid })}
+                  onToggleGrid={toggleGrid}
                   onOpenGuide={() => ask('guide')}
                   onOpenUnits={() => {
                     location.hash = basicHref('subject')
@@ -1284,7 +1274,7 @@ function App() {
                 </div>
               )}
               {showQueueArrayDemo &&
-                (queuePart === 'array' ? (
+                (topic.unitOnePart !== 'linked' ? (
                   <QueueArrayDemo
                     isFullscreen={present}
                     onToggleFullscreen={() => {
@@ -1299,7 +1289,6 @@ function App() {
                       }
                     }}
                     onSwitchToClassic={() => setQueueArrayDemo(false)}
-                    onSwitchPart={setQueuePart}
                   />
                 ) : (
                   <QueueLinkedDemo
@@ -1316,7 +1305,6 @@ function App() {
                       }
                     }}
                     onSwitchToClassic={() => setQueueArrayDemo(false)}
-                    onSwitchPart={setQueuePart}
                   />
                 ))}
               {isQueueArray && !queueArrayDemo && (
@@ -1372,7 +1360,7 @@ function App() {
                     location.hash = href('unit', 0)
                   }}
                   gridOn={s.grid}
-                  onToggleGrid={() => set({ ...s, grid: !s.grid })}
+                  onToggleGrid={toggleGrid}
                   onOpenGuide={() => ask('guide')}
                   onOpenUnits={() => {
                     location.hash = basicHref('subject')
@@ -1391,7 +1379,7 @@ function App() {
                     location.hash = href('unit', 0)
                   }}
                   gridOn={s.grid}
-                  onToggleGrid={() => set({ ...s, grid: !s.grid })}
+                  onToggleGrid={toggleGrid}
                   onOpenGuide={() => ask('guide')}
                   onOpenUnits={() => {
                     location.hash = basicHref('subject')
@@ -1515,7 +1503,7 @@ function App() {
                     location.hash = href('unit', 0)
                   }}
                   gridOn={s.grid}
-                  onToggleGrid={() => set({ ...s, grid: !s.grid })}
+                  onToggleGrid={toggleGrid}
                   onOpenGuide={() => ask('guide')}
                   onOpenUnits={() => {
                     location.hash = basicHref('subject')
@@ -1629,7 +1617,7 @@ function App() {
                 <button
                   title="Toggle grid"
                   aria-pressed={s.grid}
-                  onClick={() => set({ ...s, grid: !s.grid })}
+                  onClick={toggleGrid}
                 >
                   <Grid2X2 />
                 </button>
@@ -1705,7 +1693,7 @@ function App() {
         {modal === 'syllabus' && <Syllabus save={addCourse} close={close} />}
         {modal === 'settings' && (
           <Dialog title="Board settings" close={close}>
-            {config('Dotted grid', s.grid, (grid) => set({ ...s, grid }))}
+            {config('Dotted grid', s.grid, chooseGrid)}
             {config('3D objects', b.depth, (depth) => change({ depth }, false))}
             {b.model !== 'Notes' &&
               config('Step through code line by line', b.lineSteps !== false, (lineSteps) => {

@@ -14,7 +14,7 @@ for (const id of [8, 9, 10, 11, 12, 13]) {
   test('Unit 1 HTML steps, explanations and C · ' + id, async ({ page }) => {
     test.setTimeout(60000)
     const { slides }: { slides: Section[] } = JSON.parse(
-      readFileSync('src/unit1Board/' + id + '.json', 'utf8'),
+      readFileSync('src/course/tmc203/unit-1/board-data/' + id + '.json', 'utf8'),
     )
     await page.goto('/#/data-structure/unit-1/topic-' + id + '/playground')
     const tab = (name: string) => page.getByRole('tab', { name, exact: true })

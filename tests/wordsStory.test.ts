@@ -7,7 +7,7 @@ import {
   wordsChapters,
   wordsDuration,
   wordsStory,
-} from '../src/wordsStory'
+} from '../src/course/tmc203/unit-1/basic-terminology/wordsStory'
 
 test('primary key roll uniquely identifies a record even when names repeat', () => {
   assert.equal(registerRecords.length, 3)

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from './motion'
-import { duration, story } from './dataStory'
+import { duration, story } from './course/tmc203/unit-1/basic-terminology/dataStory'
 
 export function englishVoice(voices: SpeechSynthesisVoice[]) {
   const en = voices.filter((v) => /^en([-_]|$)/i.test(v.lang))
@@ -11,14 +11,16 @@ export function englishVoice(voices: SpeechSynthesisVoice[]) {
 export function useStoryPlayer<T extends { view: string; text: string }>(
   beats: readonly T[],
   getDuration: (beat: T) => number,
+  startActive = true,
 ) {
   const [step, setStep] = useState(0)
-  const [playing, setPlaying] = useState(true)
-  const [voice, setVoice] = useState(true)
+  const [playing, setPlaying] = useState(startActive)
+  const [voice, setVoice] = useState(startActive)
   const [unavailable, setUnavailable] = useState(false)
   const [speed, setSpeed] = useState(1.1)
-  const [time, setTime] = useState(0)
-  const elapsed = useRef(0)
+  // A paused opening shows the same settled state as seeking back to cue zero.
+  const [time, setTime] = useState(() => startActive ? 0 : getDuration(beats[0]))
+  const elapsed = useRef(time)
   const [revision, restart] = useState(0)
   const reduced = useReducedMotion()
   const beat = beats[step]
