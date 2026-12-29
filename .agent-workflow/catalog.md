@@ -43,13 +43,13 @@ src/tmcCourse.ts registers the lesson definitions. Module names below are relati
 | U2-5 | Operations on binary trees | unitTwo.ts | Insert children, remove leaves and inspect the resulting traversal. |
 | U2-6 | Conversion of a general tree to binary | unitTwo.ts | Encode the first child as a left link and the next sibling as a right link. |
 | U2-7 | Huffman’s algorithm | unitTwo.ts | Combine the two least frequent subtrees. Reading a root-to-leaf path yields a symbol code. |
-| U2-8 | Applications of trees | unitTwo.ts | Model a directory hierarchy. Preorder lists a folder before its contents; postorder visits contents before the folder. |
-| U2-9 | Graphs- BFS, DFS | unitTwo.ts | Explore undirected neighbors using a queue for BFS or a stack for DFS. |
-| U2-10 | Minimum Spanning tree | unitTwo.ts | Connect all vertices of an undirected graph with minimum total weight. Compare two greedy choices. |
-| U2-11 | Kruskal’s Algorithm | unitTwo.ts | Process undirected edges in ascending weight and join distinct components. |
-| U2-12 | Prim’s Algorithm | unitTwo.ts | Grow one connected tree by selecting the cheapest edge crossing its boundary. |
-| U2-13 | Floyd-Warshall algorithm | unitTwo.ts | For directed edges, allow one more intermediate vertex per matrix update. ∞ marks unreachable destinations. |
-| U2-14 | Dijkstra’s Algorithm | unitTwo.ts | For directed nonnegative edges, settle the closest unvisited vertex and relax its outgoing edges. |
+| U2-8 | Applications of trees | unitTwo.ts + [films](../src/course/tmc203/unit-2/trees.ts) | Model a directory hierarchy. Preorder lists a folder before its contents; postorder visits contents before the folder. Video · Search path / Expression tree. |
+| U2-9 | Graphs- BFS, DFS | unitTwo.ts + [films](../src/course/tmc203/unit-2/traversal.ts) | Explore undirected neighbors using a queue for BFS or a stack for DFS. Video · Queue / Recursive calls. |
+| U2-10 | Minimum Spanning tree | unitTwo.ts + [films](../src/course/tmc203/unit-2/spanning.ts) | Connect all vertices of an undirected graph with minimum total weight. Compare two greedy choices. Video · Road budget / All three trees. |
+| U2-11 | Kruskal’s Algorithm | unitTwo.ts + [films](../src/course/tmc203/unit-2/kruskal.ts) | Process undirected edges in ascending weight and join distinct components. Video · Groups / Bubble sort. |
+| U2-12 | Prim’s Algorithm | unitTwo.ts + [films](../src/course/tmc203/unit-2/prim.ts) | Grow one connected tree by selecting the cheapest edge crossing its boundary. Video · Crossing costs / Change start. |
+| U2-13 | Floyd-Warshall algorithm | unitTwo.ts + [films](../src/course/tmc203/unit-2/floyd.ts) | For directed edges, allow one more intermediate vertex per matrix update. ∞ marks unreachable destinations. Video · One cell / All pairs. |
+| U2-14 | Dijkstra’s Algorithm | unitTwo.ts + [films](../src/course/tmc203/unit-2/dijkstra.ts) | For directed nonnegative edges, settle the closest unvisited vertex and relax its outgoing edges. Video · Settling / Fare comparison. |
 | U3-1 | Growth of function | unitThree.ts | Compare how constant, linear, linearithmic and quadratic work change as n doubles. |
 | U3-2 | -‘Big-Oh’, Theta, Omega notation | unitThree.ts | O gives an eventual upper bound, Ω a lower bound, and Θ both. For n ≥ 1, 2 ≤ 2n gives the upper bound 3n+2 ≤ 5n. |
 | U3-3 | Complexity of algorithm | unitThree.ts | Count the body executions in a triangular nested loop. Summing the first n integers explains its quadratic growth. |

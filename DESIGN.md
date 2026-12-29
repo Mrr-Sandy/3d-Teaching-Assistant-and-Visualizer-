@@ -39,17 +39,20 @@ The shared blue variable has the historical name `--orange`. Unit 1 uses `--blu`
 - In the current Unit 1 film styles, headings scale from 30 to 40px, captions from 17 to 24px and active C lines from 16 to 21px. Keep the caption short and centered within 48em.
 - The home bar is 68px high with 24px side padding. Shared buttons start at 36px square with 7px corners, 8px gaps and 19px Lucide icons. Preserve larger classroom targets where provided.
 - Use the existing 2px blue focus outline with 2px offset. Keep button labels accessible, expose toggle state and disable unavailable actions at the ends of a sequence.
+- Use the shared ProgramCode view for full programs. Keep the heading, copy action, output and corrections visible together. Fit the source to the remaining board height in top-to-bottom columns without scrolling.
 
 ## Classroom sequence
 
 1. Open the topic directly on **Idea** with the concept and first diagram visible. Keep speech and playback idle. Show one linked topic title and keep unrelated site actions out of the lesson header.
 2. Ask for a prediction. Let the teacher reveal the consequence. Preserve the source order, examples, diagrams and explicit corrections.
-3. Follow the final Idea step with **Video** through Next, Back and the section tabs. Back from the start of Video returns to the final Idea step. Omit a separate Watch video button.
+3. Follow the final Idea step with **Video** through Next, Back and the section tabs. Back from the start of Video returns to the final Idea step. In Unit 2 topics 8–14, start playback automatically on entering Video or selecting a film. Follow each film with its review question and offer the next film by name. Omit a separate Watch video button.
 4. Keep the full program, copyable C, output, worked log, complexity, teacher prompts and exam material in their own sections where supplied. In practice, run the real simulator on edited inputs. Finish with a changed example and an exit question.
 
 ## Motion and controls
 
-Use Left Arrow for Back and Right Arrow for Next across all units. Respect focused inputs, playback controls and dialogs. Omit generic reminders to tap Next and display-resolution recommendations. Keep instructional captions and previews of upcoming sections.
+Use Left Arrow for Back and Right Arrow for Next across all units. Respect focused inputs, playback controls and dialogs. Omit generic reminders to tap Next and display-resolution recommendations. Keep instructional captions. In UnitTwoTopicDemo keep Back and Next without a section preview beside them.
+
+Collapse Controls when entering or leaving Slate full screen. Return focus from the collapsed panel to its Controls button. A horizontal arrow also dismisses an expanded Controls panel and steps the board. Closed header selectors release horizontal arrows to the lesson. Preserve native keys for open lists, editable fields and timelines. Choose the active lesson controls independently of viewport size.
 
 Center the animated object horizontally and the scene vertically in the space left after the header, tabs and controls. Keep the same light paper and ink through playback. Place the short caption and relevant C statements close to the object. A conceptual diagram can stand alone when no C statement is executing.
 
@@ -62,4 +65,4 @@ Use the existing transport for play, pause, replay, cue steps, timeline, narrati
 Prioritize laptops, projectors and smartboards. Design for the usable height at 1280 and 1366px widths, then larger projection layouts. Keep the object, current line and controls visible together. Defer phone-specific work.
 
 For lesson work, follow [the topic prompt](slate-toolkit/TOPIC-PROMPT.md). When a shared design decision changes, update this guide and the implementation together. Record the reason in the workflow decisions. Run lesson checks only when explicitly requested.
-Show a brief blue direction cue on the corresponding side of the board. Holding an arrow for 400 ms repeats steps every 145 ms. Release stops movement. Require a fresh press to advance to another topic.
+Keep the board free of navigation pop-ups for single presses and held arrows. Holding an arrow for 400 ms repeats steps every 145 ms. Release stops movement. Require a fresh press to advance to another topic.

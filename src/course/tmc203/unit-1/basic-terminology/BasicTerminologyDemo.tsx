@@ -1,4 +1,5 @@
 import { boardNavigation } from '../../../../boardNavigation'
+import { useBoardShutter } from '../../../../DemoControlsShutter'
 import { useNextTopic } from '../../../../nextTopic'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, Box, ChevronDown, ChevronUp, CircleHelp, Download, Film, Grid2X2, Layers, LayoutGrid, Maximize2, Minimize2, Settings2, ZoomIn, ZoomOut } from 'lucide-react'
@@ -565,7 +566,7 @@ export function BasicTerminologyDemo({
   const [is3D, setIs3D] = useState(true)
   const [showVideo, setShowVideo] = useState(false)
   const [boardZoom, setBoardZoom] = useState(1)
-  const [controlsOpen, setControlsOpen] = useState(false)
+  const { controlsOpen, setControlsOpen, controlsTab } = useBoardShutter(isFullscreen)
 
   const slide = SLIDES[slideIdx]
   const step = stepMap[slideIdx] ?? 0
@@ -880,6 +881,7 @@ export function BasicTerminologyDemo({
         <button
           type="button"
           className="bt-shutter-tab"
+          ref={controlsTab}
           aria-expanded={controlsOpen}
           onClick={() => setControlsOpen((o) => !o)}
           title={controlsOpen ? 'Hide controls' : 'Show controls, syllabus & Advanced DSA'}

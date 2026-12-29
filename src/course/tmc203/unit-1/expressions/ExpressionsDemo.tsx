@@ -1,6 +1,7 @@
 import { CodeBox } from '../../../../shared/code/CodeBox'
 import { useNextTopic } from '../../../../nextTopic'
 import { boardNavigation } from '../../../../boardNavigation'
+import { ProgramCode } from '../../../../shared/lesson/ProgramCode'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
 import { DemoControlsShutter, type DemoControlProps } from '../../../../DemoControlsShutter'
@@ -1288,7 +1289,7 @@ export function ExpressionsDemo({
           (showVideo ? (
             <ExprProgramExplainerVideo />
           ) : (
-            <div>
+            <div className="program-page">
               <div className="bt-prog-head">
                 <h2>Full program</h2>
                 <button type="button" className="bt-btn sm" onClick={() => copyProgram('p1', FULL_PROG_1)}>
@@ -1298,7 +1299,7 @@ export function ExpressionsDemo({
                   Output: <code>ABCD^E-*+ -*+ABCD</code>
                 </span>
               </div>
-              <pre className="bt-prg">{FULL_PROG_1}</pre>
+              <ProgramCode code={FULL_PROG_1} />
             </div>
           ))}
 
@@ -1306,7 +1307,7 @@ export function ExpressionsDemo({
           (showVideo ? (
             <ExprProgram2ExplainerVideo />
           ) : (
-            <div>
+            <div className="program-page">
               <div className="bt-prog-head">
                 <h2>Full program</h2>
                 <button type="button" className="bt-btn sm" onClick={() => copyProgram('p2', FULL_PROG_2)}>
@@ -1316,7 +1317,7 @@ export function ExpressionsDemo({
                   Output: <code>7 7</code>
                 </span>
               </div>
-              <pre className="bt-prg">{FULL_PROG_2}</pre>
+              <ProgramCode code={FULL_PROG_2} />
             </div>
           ))}
 

@@ -249,22 +249,12 @@
 .dq-cost b {
   color: var(--grn);
 }
-.dq details,
-.dq .bt-prog {
+.dq details {
   overflow: auto;
   user-select: text;
 }
 .dq summary {
   cursor: pointer;
-}
-.dq .bt-prog {
-  background: #fff;
-  padding: 16px;
-  border-radius: 12px;
-  line-height: 1.5;
-}
-.dq .bt-prog-head code {
-  white-space: pre;
 }
 .dq .bt-exam-block:not(.in) {
   display: none;

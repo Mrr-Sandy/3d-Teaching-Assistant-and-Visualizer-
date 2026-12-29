@@ -1,0 +1,56 @@
+.bt-demo .bt-body:has(.program-frame) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 10px 3%;
+}
+
+.bt-body:has(.program-frame) > p {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.bt-body .program-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 15px;
+}
+
+.program-page .bt-prog-head,
+.bt-body .program-page .bt-prog-head h2 {
+  margin: 0;
+}
+
+.program-page .bt-prog-head {
+  gap: 4px 12px;
+}
+
+.bt-body .program-page .bt-prog-head code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.program-frame {
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--rule, #c4cecc);
+  border-radius: 12px;
+  user-select: text;
+}
+
+.program-frame pre {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 12px;
+  font: 500 16px/1.28 Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+  column-gap: 1.6em;
+  column-rule: 1px solid var(--rule, #c4cecc);
+  orphans: 1;
+  widows: 1;
+}

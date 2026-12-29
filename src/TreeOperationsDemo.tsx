@@ -1,5 +1,6 @@
 import { useNextTopic } from './nextTopic'
 import { boardNavigation } from './boardNavigation'
+import { ProgramCode } from './shared/lesson/ProgramCode'
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { DemoControlsShutter } from './DemoControlsShutter'
@@ -247,7 +248,7 @@ export function TreeOperationsDemo({
         )}
 
         {slide === 2 && (
-          <div>
+          <div className="program-page">
             <div className="bt-prog-head">
               <h2>Full program</h2>
               <button
@@ -266,7 +267,7 @@ export function TreeOperationsDemo({
                 Output: <code>1 5 1 4 2</code>
               </span>
             </div>
-            <pre className="bt-prg">{FULL_PROG}</pre>
+            <ProgramCode code={FULL_PROG} />
           </div>
         )}
 

@@ -3,6 +3,7 @@ import { LessonTabs } from '../../../../../shared/lesson/LessonTabs'
 import { parseStackOps, type StackOp } from '../operations'
 import { useNextTopic } from '../../../../../nextTopic'
 import { boardNavigation } from '../../../../../boardNavigation'
+import { ProgramCode } from '../../../../../shared/lesson/ProgramCode'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Copy, Pause, Play } from 'lucide-react'
 import { DemoControlsShutter, type DemoControlProps } from '../../../../../DemoControlsShutter'
@@ -1066,7 +1067,7 @@ export function StackArrayDemo({
           (showVideo ? (
             <StackProgramExplainerVideo />
           ) : (
-            <div className="bt-single">
+            <div className="program-page">
             <div className="bt-prog-head">
               <h2>Full program</h2>
               <button
@@ -1082,7 +1083,7 @@ export function StackArrayDemo({
               </button>
               <span className="bt-prog-out">Output: <code>Underflow -1 Overflow 40 30</code></span>
             </div>
-            <pre className="bt-prg">{FULL_PROGRAM}</pre>
+            <ProgramCode code={FULL_PROGRAM} />
           </div>
           ))}
 

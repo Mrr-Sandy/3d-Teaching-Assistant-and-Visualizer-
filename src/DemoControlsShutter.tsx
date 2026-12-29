@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import {
   BookOpen,
   ChevronDown,
@@ -35,6 +35,20 @@ export interface DemoControlProps {
 
 export const BoardActions = createContext<DemoControlProps>({})
 
+// Both classroom shutters must release BoardArrows when presentation mode changes.
+export function useBoardShutter(isFullscreen = false) {
+  const [controlsOpen, setControlsOpen] = useState(false)
+  const controlsTab = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    setControlsOpen(false)
+    const tab = controlsTab.current
+    if (tab?.parentElement?.contains(document.activeElement)) {
+      tab.focus({ preventScroll: true })
+    }
+  }, [isFullscreen])
+  return { controlsOpen, setControlsOpen, controlsTab }
+}
+
 /** Bottom shutter next to Blank board for zoom, fullscreen, grid, and board actions. */
 export function DemoControlsShutter({
   onSwitchToClassic,
@@ -61,13 +75,14 @@ export function DemoControlsShutter({
     onExport = defaults.onExport,
     onSettings = defaults.onSettings,
   } = actions
-  const [controlsOpen, setControlsOpen] = useState(false)
+  const { controlsOpen, setControlsOpen, controlsTab } = useBoardShutter(isFullscreen)
 
   return (
     <div className={'bt-bottom-shutter' + (controlsOpen ? '' : ' closed')}>
       <button
         type="button"
         className="bt-shutter-tab"
+        ref={controlsTab}
         aria-expanded={controlsOpen}
         onClick={() => setControlsOpen((o) => !o)}
         title={controlsOpen ? 'Hide controls' : 'Show controls, syllabus & Advanced DSA'}

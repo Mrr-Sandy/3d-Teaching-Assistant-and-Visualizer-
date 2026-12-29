@@ -5,12 +5,12 @@ Use this page for the current scope, progress and open work. Replace superseded 
 ## Scope
 
 - TMC 203 Data Structures runs under the course title **Advanced DSA**. All five units have lesson definitions. See [course registration](../src/tmcCourse.ts).
-- The latest classroom redesign reached **Unit 1, syllabus topic 1.13, Doubly linked list**. No lesson is in progress. Stop at the Unit 1 boundary unless the user authorizes further work.
+- The authorized video work covers **Unit 2, topics 2.8–2.14** through Dijkstra’s Algorithm. Each film starts automatically on entry and precedes its review question. See [the Unit 2 film notes](units/unit-02.md#classroom-films). Stop at the Unit 2 boundary.
 - The [syllabus](syllabus/original.md) defines academic scope. [AGENTS.md](../AGENTS.md) governs the workflow and [DESIGN.md](../DESIGN.md) governs the interface. Historical notes do not grant permission to run checks or start another unit.
 
 ## Source layout
 
-The [refactor plan](../docs/superpowers/specs/2026-12-29-slate-refactor-design.md) has reached the Unit 1 boundary after Phase 5. See the [architecture map](project/architecture.md) for the new paths. Phase 6 requires approval before work on Unit 2.
+The [refactor plan](../docs/superpowers/specs/2026-12-29-slate-refactor-design.md) reached Phase 5. See the [architecture map](project/architecture.md). The targeted Unit 2 films use [UnitTwoTopicDemo](../src/UnitTwoTopicDemo.tsx) and [the film registry](../src/course/tmc203/unit-2/TeachingVideo.tsx). The broader Phase 6 refactor remains separate.
 
 ## Find the right lesson
 

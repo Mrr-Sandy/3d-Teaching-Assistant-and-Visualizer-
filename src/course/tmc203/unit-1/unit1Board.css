@@ -278,19 +278,6 @@
   align-content: safe center;
   padding-block: 12px;
 }
-.dq .bt-stage:has(.bt-prog) {
-  align-content: safe start;
-}
-.dq .bt-prog {
-  columns: 42ch 3;
-  column-gap: 1.6em;
-  column-rule: 1px solid var(--line);
-  font:
-    500 clamp(14px, 1.03vw, 23px)/1.4 Consolas,
-    monospace;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
 .dq .bt-run-right {
   border-left: 2px solid var(--line);
   padding-left: 1em;
@@ -445,13 +432,6 @@
 
 .dq .bt-run-left .bt-svg {
   font-family: var(--writing);
-}
-.dq .bt-stage .bt-prog {
-  margin: 0;
-  padding: 6px;
-  font-size: clamp(13px, 1vw, 23px);
-  line-height: 1.3;
-  column-gap: 1.2em;
 }
 .dq .bt-stage .bt-prog-head h2 {
   font-size: 1.6em;

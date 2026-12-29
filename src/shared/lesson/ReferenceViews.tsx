@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { CodeBox } from '../code/CodeBox'
+import { ProgramCode } from './ProgramCode'
 
 export function TimeCodeView({
   code,
@@ -177,7 +178,7 @@ export function ProgramView({
   onCopy: () => void
 }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div className="program-page">
       <div className="bt-prog-head">
         <h2 style={{ margin: 0 }}>Full program</h2>
         <button type="button" className="bt-btn" onClick={onCopy}>
@@ -193,7 +194,7 @@ export function ProgramView({
           <b>Correction</b> · {correction}
         </div>
       )}
-      <pre className="bt-prog">{program}</pre>
+      <ProgramCode code={program} />
     </div>
   )
 }

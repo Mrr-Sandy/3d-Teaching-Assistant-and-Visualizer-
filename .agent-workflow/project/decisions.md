@@ -1,5 +1,15 @@
 # Decisions
 
+## Classroom arrow focus
+
+Keep keyboard navigation silent visually so the diagram stays unobstructed. The shared Unit 2 footer uses its existing Back and Next buttons without a redundant upcoming-section label.
+
+Handle horizontal arrows in capture phase on the active board. Closed topic selectors and the Controls shutter can retain focus after navigation, so release them for board commands. Keep input editing, open pickers, dialogs and video cue controls local. Select the active footer independently of screen geometry and exclude the underlying simulator while a classroom demo is active.
+
+## Unit 2 classroom films
+
+Use local, bounded teaching traces for [2.8–2.14](../units/unit-02.md#classroom-films). The HTML programs and generic simulator differ in data, direction and traversal conventions. Preserve the simulator independently. Restore the source functions with their original worked inputs in Program. A variation recomputes its own film only. Use one Video tab with two film steps on Next and Back, and the existing story player for cue navigation. The player starts when the film mounts, leaving Idea idle. Each film ends with its question after the final explanation, with replay and a named link to the following film when available. No runtime HTML scripts or new dependencies.
+
 ## Shared design guide
 
 Use [DESIGN.md](../../DESIGN.md) for shared design decisions. Fresh lessons use plain paper. Grid controls record an explicit paper choice so session restoration can distinguish it from older defaults. The separate blank board stays dotted.

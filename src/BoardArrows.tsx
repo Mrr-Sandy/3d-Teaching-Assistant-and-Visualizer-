@@ -1,69 +1,85 @@
-import { useEffect, useState } from 'react'
-import { FastForward, Rewind } from 'lucide-react'
+import { useEffect } from 'react'
 
-const editing = 'input, textarea, select, dialog, [contenteditable], [role=slider], [role=listbox], [role=menu], audio, video'
-const overlays = '[aria-modal=true], dialog[open], .bs-dlg-backdrop, .bt-shutter-tab[aria-expanded=true]'
+const editing = 'input, textarea, select, dialog, [contenteditable]:not([contenteditable=false]), [role=slider], [role=listbox], [role=menu], audio, video'
+const overlays = '[aria-modal=true], dialog[open], .bs-dlg-backdrop'
+
+function ownsArrows(target: Element | null) {
+  // A closed breadcrumb can still be Chrome's focused element after changing topics.
+  if (target?.matches?.('header .selector select')) {
+    return CSS.supports('selector(select:open)') && target.matches(':open')
+  }
+  return !!target?.closest?.(editing)
+}
 
 export function BoardArrows() {
-  const [cue, setCue] = useState<{ forward: boolean; fast: boolean }>()
   useEffect(() => {
-    const book = document.querySelector<HTMLIFrameElement>('iframe[data-board-book]')
+    const board = document.querySelector('main')
+    if (!board) return
+    const book = board.querySelector<HTMLIFrameElement>('iframe[data-board-book]')
+    const blocked = () => !!board.querySelector(overlays)
     let held = ''
     let repeat = 0
-    let hide = 0
 
     function stop() {
       held = ''
       clearTimeout(repeat)
-      clearTimeout(hide)
-      setCue(undefined)
     }
-    function down(e: KeyboardEvent) {
+    const down = (e: KeyboardEvent) => {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') {
         if (held) stop()
         return
       }
+      const target = e.target as Element | null
       if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey ||
-          (e.target as Element)?.closest?.(editing) || document.querySelector(overlays)) return
-
+          ownsArrows(target) || blocked()) return
       const forward = e.key === 'ArrowRight'
+      // Keep cue navigation inside the player until it reaches a boundary.
+      const player = target?.closest?.('.dv, .dq-video, .tw-film, .u2-play')
+      const cueButton = player?.querySelector<HTMLButtonElement>(
+        forward ? '[aria-label="Next cue"]' : '[aria-label="Previous cue"]',
+      )
+      if (cueButton && !cueButton.disabled) {
+        e.preventDefault()
+        e.stopPropagation()
+        cueButton.click()
+        return
+      }
+      if (player && !cueButton) return
       const page = book?.contentDocument
       const button = book
         ? page?.querySelector<HTMLButtonElement>(page.querySelector('#sim:not([hidden])')
           ? (forward ? '[data-sa=nx]' : '[data-sa=bk]')
           : (forward ? '#next' : '#prev'))
-        : document.querySelector<HTMLButtonElement>(
-          forward ? 'main [data-board-step="next"]' : 'main [data-board-step="back"]',
+        : board.querySelector<HTMLButtonElement>(
+          (board.classList.contains('has-bs-demo') ? ':not(.upper *)' : '') +
+          (forward ? '[data-board-step="next"]' : '[data-board-step="back"]'),
         )
-      if (!button || getComputedStyle(button).visibility === 'hidden' || !button.getClientRects().length) return
-      // The embedded book also has a standalone arrow handler.
-      if (book && e.currentTarget !== window) e.stopPropagation()
+      if (!button) return
+      // Handle a board command once, before focused widgets or browser scrolling.
+      e.stopPropagation()
       e.preventDefault()
       if (e.repeat) return
       stop()
+      board.querySelector<HTMLButtonElement>('.bt-shutter-tab[aria-expanded=true]')?.click()
+      if (target?.matches?.('header .selector select')) (target as HTMLElement).blur()
       if (button.disabled) return
       held = e.key
-      setCue({ forward, fast: false })
       button.click()
 
       function advance() {
-        if (!button?.isConnected || button.disabled || document.querySelector(overlays) ||
-            button.ownerDocument.activeElement?.closest(editing) || button.title === 'Next topic' ||
+        if (!button?.isConnected || button.disabled || blocked() ||
+            ownsArrows(button.ownerDocument.activeElement) || button.title === 'Next topic' ||
             button.textContent?.trim() === 'Next topic') {
           stop()
           return
         }
-        setCue({ forward, fast: true })
         button.click()
         repeat = window.setTimeout(advance, 145)
       }
       repeat = window.setTimeout(advance, 400)
     }
     function up(e: KeyboardEvent) {
-      if (held !== e.key) return
-      held = ''
-      clearTimeout(repeat)
-      hide = window.setTimeout(() => setCue(undefined), 240)
+      if (held === e.key) stop()
     }
     const controller = new AbortController()
     const options = { signal: controller.signal }
@@ -76,23 +92,16 @@ export function BoardArrows() {
     }
     book?.addEventListener('load', bindBook, options)
     if (book?.contentDocument?.readyState === 'complete') bindBook()
-    window.addEventListener('keydown', down, options)
-    window.addEventListener('keyup', up, options)
+    window.addEventListener('keydown', down, { ...options, capture: true })
+    window.addEventListener('keyup', up, { ...options, capture: true })
     window.addEventListener('blur', stop, options)
     window.addEventListener('pointerdown', stop, options)
     document.addEventListener('visibilitychange', stop, options)
     return () => {
       controller.abort()
       clearTimeout(repeat)
-      clearTimeout(hide)
     }
   }, [])
 
-  if (!cue) return null
-  return (
-    <div className={'board-arrow-cue ' + (cue.forward ? 'forward' : 'backward')} aria-hidden="true">
-      {cue.forward ? <FastForward /> : <Rewind />}
-      {cue.fast ? (cue.forward ? 'Fast forward' : 'Rewind') : (cue.forward ? 'Next' : 'Back')}
-    </div>
-  )
+  return null
 }

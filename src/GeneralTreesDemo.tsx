@@ -1,5 +1,6 @@
 import { useNextTopic } from './nextTopic'
 import { boardNavigation } from './boardNavigation'
+import { ProgramCode } from './shared/lesson/ProgramCode'
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { DemoControlsShutter, type DemoControlProps } from './DemoControlsShutter'
@@ -348,7 +349,7 @@ export function GeneralTreesDemo({
           (showVideo ? (
             <GeneralTreesProgramVideo />
           ) : (
-            <div>
+            <div className="program-page">
               <div className="bt-prog-head">
                 <h2>Full program</h2>
                 <button
@@ -367,7 +368,7 @@ export function GeneralTreesDemo({
                   Output: <code>A:3,0 B:2,1 C:0,1 D:1,1 E:0,2 F:0,2 G:0,2 height=2</code>
                 </span>
               </div>
-              <pre className="bt-prg">{GT_FULL_PROG}</pre>
+              <ProgramCode code={GT_FULL_PROG} />
             </div>
           ))}
 

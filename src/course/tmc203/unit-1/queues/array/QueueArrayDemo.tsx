@@ -2,6 +2,7 @@ import { CodeBox } from '../../../../../shared/code/CodeBox'
 import { parseQueueOperations, type QOp } from '../operations'
 import { useNextTopic } from '../../../../../nextTopic'
 import { boardNavigation } from '../../../../../boardNavigation'
+import { ProgramCode } from '../../../../../shared/lesson/ProgramCode'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
 import { DemoControlsShutter } from '../../../../../DemoControlsShutter'
@@ -903,7 +904,7 @@ export function QueueArrayDemo({
           (showVideo ? (
             <QueueProgramExplainerVideo />
           ) : (
-            <div>
+            <div className="program-page">
               <div className="bt-prog-head">
                 <h2>Full program</h2>
                 <button
@@ -922,7 +923,7 @@ export function QueueArrayDemo({
                   Output: <code>Underflow 10 20 Overflow 30</code>
                 </span>
               </div>
-              <pre className="bt-prg">{FULL_PROG}</pre>
+              <ProgramCode code={FULL_PROG} />
             </div>
           ))}
 

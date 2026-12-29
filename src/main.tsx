@@ -1009,7 +1009,7 @@ function App() {
                 .join(' ')}
               key={key}
             >
-              {!blankBoard && !modal && <BoardArrows />}
+              {!blankBoard && !modal && <BoardArrows key={cheatSheetMode ?? 'lesson'} />}
               {blankBoard && (
                 <div className="blank-board-surface dotted" aria-label="Blank dotted board" />
               )}

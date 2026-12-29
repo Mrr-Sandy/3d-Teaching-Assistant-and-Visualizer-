@@ -4,6 +4,8 @@ These observations belong to different revisions. A result, request or next step
 
 ## New entries
 
+2026-12-29 · Classroom arrows, working tree based on 369f2cc. In the in-app browser, focused Lesson topic consumed Right on localhost before the change and on the existing Vercel Unit 1 topic 7 deployment. After the local change, Right advanced and Left restored the initial step. Controls collapsed and navigation worked on the queue lesson at 960×640 and 1920×1080 and in Slate full screen. Topic 1 in each of Units 2–5 enabled Back or Previous step on Right and disabled it again on Left. No standalone Chrome profile, physical projector or production deployment was tested with the new code.
+
 Add a dated entry here only after a requested check. Include scope, revision, result, limits and follow-up. Do not treat earlier evidence as current authorization.
 
 ## Original repository audit

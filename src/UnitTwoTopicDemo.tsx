@@ -1,10 +1,13 @@
 import { useNextTopic } from './nextTopic'
 import { boardNavigation } from './boardNavigation'
+import { ProgramCode } from './shared/lesson/ProgramCode'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { DemoControlsShutter, type DemoControlProps } from './DemoControlsShutter'
 import topicsJson from './unitTwoTopicsData.json'
 import './basicTerminologyDemo.css'
+import { films, FirstDiagram, TeachingVideo } from './course/tmc203/unit-2/TeachingVideo'
+import programs from './course/tmc203/unit-2/programs.json'
 
 type TalkSlide = { kind: 'talk'; n: string; h: string; items: string[] }
 type TableSlide = { kind: 'table'; n: string; h: string; cols: string[]; rows: string[][]; end?: string }
@@ -12,16 +15,25 @@ type TimeSlide = { kind: 'time'; n: string; code: string; sum: string[]; rows: s
 type DeriveSlide = { kind: 'derive'; n: string; note: string }
 type MathSlide = { kind: 'math'; n: string; one: string; many: string; mean: string; space: string }
 type ProgSlide = { kind: 'prog'; n: string; code: string; out: string }
+type VideoSlide = {kind: 'video'; n: string}
 type ExamSlide = { kind: 'exam'; n: string; def: string; pts: string[]; qs: string[] }
 
-export type Unit2Slide = TalkSlide | TableSlide | TimeSlide | DeriveSlide | MathSlide | ProgSlide | ExamSlide
+export type Unit2Slide = TalkSlide | TableSlide | TimeSlide | DeriveSlide | MathSlide | ProgSlide | ExamSlide | VideoSlide
 
 export interface Unit2TopicData {
   title: string
   slides: Unit2Slide[]
 }
 
-export const UNIT2_TOPICS_DATA = topicsJson as Record<string, Unit2TopicData>
+export const UNIT2_TOPICS_DATA: Record<string, Unit2TopicData> = Object.fromEntries(
+  Object.entries(topicsJson as Record<string,Unit2TopicData>).map(([id, topic]) => {
+    if (!films[Number(id)]) return [id,topic]
+    const slides = topic.slides.map(s => s.kind === 'prog'
+      ? {...s, code:(programs as Record<string,string>)[id]} : s)
+    slides.splice(1,0,{kind:'video',n:'Video'})
+    return [id,{...topic,slides}]
+  })
+)
 
 function maxStepOf(sl: Unit2Slide): number {
   if (sl.kind === 'talk') return Math.max(0, sl.items.length - 1)
@@ -109,18 +121,24 @@ export function UnitTwoTopicDemo({
   if (!topic || !topic.slides.length) return null
 
   const curSlide = topic.slides[slide] ?? topic.slides[0]
-  const curMax = maxStepOf(curSlide)
+  const curMax = curSlide.kind === 'video' ? films[lessonId].length-1 : maxStepOf(curSlide)
   const step = Math.min(steps[slide] ?? 0, curMax)
 
   function goNext() {
     if (step < curMax) setSteps((p) => ({ ...p, [slide]: step + 1 }))
-    else if (slide < topic.slides.length - 1) setSlide(slide + 1)
+    else if (slide < topic.slides.length - 1) {
+      if (topic.slides[slide+1].kind === 'video') setSteps(p=>({...p,[slide+1]:0}))
+      setSlide(slide + 1)
+    }
     else nextTopic?.()
   }
 
   function goBack() {
     if (step > 0) setSteps((p) => ({ ...p, [slide]: step - 1 }))
-    else if (slide > 0) setSlide(slide - 1)
+    else if (slide > 0) {
+      if (topic.slides[slide-1].kind === 'video') setSteps(p=>({...p,[slide-1]:films[lessonId].length-1}))
+      setSlide(slide - 1)
+    }
   }
 
   return (
@@ -147,6 +165,8 @@ export function UnitTwoTopicDemo({
       </div>
 
       <div ref={boardNavigation} className="bt-body">
+        {curSlide.kind === 'video' && <TeachingVideo key={lessonId} id={lessonId} index={step}
+          select={i=>setSteps(p=>({...p,[slide]:i}))}/>}
         {curSlide.kind === 'talk' && (
           <div className="bt-grid">
             <div>
@@ -158,7 +178,8 @@ export function UnitTwoTopicDemo({
               ))}
             </div>
             <div className="bt-fig">
-              <TopicIllustration title={topic.title} slideName={curSlide.h} />
+              {films[lessonId] ? <FirstDiagram id={lessonId} slide={curSlide.n}/> :
+                <TopicIllustration title={topic.title} slideName={curSlide.h} />}
             </div>
           </div>
         )}
@@ -251,7 +272,7 @@ export function UnitTwoTopicDemo({
         )}
 
         {curSlide.kind === 'prog' && (
-          <div>
+          <div className="program-page">
             <div className="bt-prog-head">
               <h2>Full program</h2>
               <button
@@ -270,7 +291,7 @@ export function UnitTwoTopicDemo({
                 Output: <code>{curSlide.out}</code>
               </span>
             </div>
-            <pre className="bt-prg">{curSlide.code}</pre>
+            <ProgramCode code={curSlide.code} />
           </div>
         )}
 
@@ -301,13 +322,6 @@ export function UnitTwoTopicDemo({
       </div>
 
       <div className="bt-foot">
-        <div className="bt-hint" aria-live="polite">
-          {step < curMax
-            ? null
-            : slide < topic.slides.length - 1
-              ? `Next: ${topic.slides[slide + 1].n}`
-              : `End of ${topic.title}`}
-        </div>
         <div className="bt-nav">
           <button
             data-board-step="back"

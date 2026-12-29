@@ -1,6 +1,7 @@
 import { LessonTabs } from '../../../../shared/lesson/LessonTabs'
 import { useNextTopic } from '../../../../nextTopic'
 import { boardNavigation } from '../../../../boardNavigation'
+import { ProgramCode } from '../../../../shared/lesson/ProgramCode'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Copy, Pause, Play } from 'lucide-react'
 import { DemoControlsShutter, type DemoControlProps } from '../../../../DemoControlsShutter'
@@ -560,7 +561,7 @@ export function PointersDemo({
           (showVideo ? (
             <PointerProgramExplainerVideo />
           ) : (
-            <div className="bt-single">
+            <div className="program-page">
               <div className="bt-prog-head">
                 <h2>Full program</h2>
                 <button
@@ -576,7 +577,7 @@ export function PointersDemo({
                 </button>
                 <span className="bt-prog-out">Output: <code>10 20 10 20 20 10</code></span>
               </div>
-              <pre className="bt-prg">{FULL_PROGRAM}</pre>
+              <ProgramCode code={FULL_PROGRAM} />
             </div>
           ))}
 
