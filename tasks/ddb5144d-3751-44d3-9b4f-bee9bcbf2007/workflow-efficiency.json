@@ -1,0 +1,15 @@
+{
+  "developer": "ddb5144d-3751-44d3-9b4f-bee9bcbf2007",
+  "task": "workflow-efficiency",
+  "summary": "Reduce workflow overhead and protect recovery files",
+  "files": [
+    "scripts/workflow/index.mjs",
+    "scripts/workflow/activity.mjs",
+    "scripts/workflow/sync.mjs",
+    "AGENTS.md"
+  ],
+  "state": "active",
+  "branch": "main",
+  "base": "2d248871d5c4c708d3bb759d3641906179b1d377",
+  "updated": "2026-12-30T07:23:44.850Z"
+}
