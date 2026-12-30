@@ -4,4 +4,4 @@ Read [CURRENT.md](CURRENT.md) for the boundary and [Unit 2](units/unit-02.md#cla
 
 New topic entries use [the template](TOPIC-TEMPLATE.md). Earlier checks are in [verification history](history/verification.md) and [previous handovers](history/previous-handovers.md). Consult those archives only for a specific past question. See [artifact handling](ARTIFACTS.md) when verification is requested.
 
-Replace this summary at the next handoff. Keep current scope in CURRENT.md.
+Keep task-specific updates in [independent handovers](handovers/README.md). Refresh this summary only at a shared milestone. Keep current scope in CURRENT.md.

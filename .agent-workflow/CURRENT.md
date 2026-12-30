@@ -4,6 +4,8 @@ Use this page for the current scope, progress and open work. Replace superseded 
 
 ## Scope
 
+- For collective work, use the [team guide](TEAM.md) and [independent handovers](handovers/README.md). Shared status lives on the separate team-activity branch. Code publication requires an explicit request.
+
 - TMC 203 Data Structures runs under the course title **Advanced DSA**. All five units have lesson definitions. See [course registration](../src/tmcCourse.ts).
 - The authorized video work covers **Unit 2, topics 2.8–2.14** through Dijkstra’s Algorithm. Each film starts automatically on entry and precedes its review question. See [the Unit 2 film notes](units/unit-02.md#classroom-films). Stop at the Unit 2 boundary.
 - The [syllabus](syllabus/original.md) defines academic scope. [AGENTS.md](../AGENTS.md) governs the workflow and [DESIGN.md](../DESIGN.md) governs the interface. Historical notes do not grant permission to run checks or start another unit.

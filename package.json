@@ -7,6 +7,8 @@
   },
   "type": "module",
   "scripts": {
+    "team": "node scripts/workflow/index.mjs",
+    "test:workflow": "node --test tests/workflow/*.test.mjs",
     "dev": "vite",
     "test": "tsx --test tests/*.test.ts",
     "build": "tsc --noEmit && vite build",

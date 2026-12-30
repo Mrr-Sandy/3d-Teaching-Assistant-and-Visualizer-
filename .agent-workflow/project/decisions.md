@@ -71,3 +71,5 @@ D15 · 2026-12-27 · Use absolute progress for animation poses. The existing pla
 2026-12-29 - Use a timed hold for consistent classroom stepping across keyboard settings. Show direction on the board, stop repeating before Next topic and use the notebook's own navigation inside cheat sheets.
 
 2026-12-29 - Group Unit 1 by topic, keep short narration collections with their scenes and share only equivalent UI and operation handling. Keep clock ownership, drawing geometry, lesson IDs and compiled asset names stable. See the [source map](architecture.md#unit-1-source-map).
+
+2026-12-30 - Use an independent team-activity Git history for advisory task metadata. The team CLI uses an isolated bare repository for status pushes and private local refs for recovery. Code pushes require a separate explicit instruction. Keep the existing verification history and use per-task handovers. See the [runbook](../collaboration/README.md).

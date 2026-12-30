@@ -6,6 +6,8 @@ See the [design guide](DESIGN.md) for the classroom interface and [current proje
 
 ## Run locally
 
+For team setup, prompt-driven synchronization and publishing, see the [collaboration guide](.agent-workflow/TEAM.md).
+
 Use Node.js 24.x and npm. No account, API key, database, or environment file is needed.
 
 ```sh
