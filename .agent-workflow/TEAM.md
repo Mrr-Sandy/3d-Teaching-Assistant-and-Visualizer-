@@ -25,3 +25,9 @@ The assistant runs `node scripts/workflow/index.mjs setup` once per clone, then 
 Task records under `tasks/<id>/<slug>.json` on the separate team-activity branch are advisory. No developer checks out or merges this branch. Unpublished edits are invisible. A report older than 24 hours may need refreshing. A task marked done does not prove the work was pushed. If offline, the assistant should say which updates are pending and retry on the next session.
 
 See the [assistant runbook](collaboration/README.md) for commands, recovery and conflict policy. [Current state](CURRENT.md) remains the shared project map.
+
+## Keeping routine work small
+
+Use ordinary task prompts. Your assistant checks short summaries first and expands details when needed. Ask for a full check when desired. After a visible change, expect a short description, any checks run and a specific screen and action to try yourself. Shared component logic, conflicting edits and saved data still get focused technical checks.
+
+Task status is refreshed from the remote and knowledge is indexed locally. Run `npm run team -- maintenance` to preview eligible managed files. See [retention rules](ARTIFACTS.md) for protected work.

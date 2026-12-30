@@ -1,4 +1,5 @@
-import { test } from 'node:test'
+import { test as scenario } from 'node:test'
+import { completedFixture } from '../../scripts/workflow/maintenance.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync, execFile } from 'node:child_process'
 import { promisify } from 'node:util'
@@ -47,13 +48,23 @@ const save = (cwd, msg) => {
 }
 const push = (cwd) => git(cwd, 'push', 'origin', 'HEAD:refs/heads/main')
 const text = 'first\n2\n3\n4\n5\n6\n7\n8\n9\nlast\n'
+let currentFixture
+function test(name, exercise) {
+  scenario(name, async () => {
+    currentFixture = undefined
+    await exercise()
+    // Failure exits before cleanup, preserving the entire isolated repository.
+    if (currentFixture) completedFixture(currentFixture)
+  })
+}
 function fixture() {
   const dir = mkdtempSync(join(root, 'team-'))
+  currentFixture = dir
   const remote = join(dir, 'origin.git')
   git(dir, 'init', '--bare', '-b', 'main', remote)
   const clones = ['a', 'b', 'c'].map((id) => {
     const cwd = join(dir, id)
-    git(dir, 'clone', remote, cwd)
+    git(dir, 'clone', '--no-hardlinks', remote, cwd)
     git(cwd, 'config', 'user.name', 'Test ' + id)
     git(cwd, 'config', 'user.email', id + '@example.invalid')
     if (id === 'a') {
@@ -85,6 +96,12 @@ test('three simultaneous activity updates share only metadata and leave the inde
     ),
   )
   const team = agent(a, 'team', 'lesson.txt')
+  const short = agent(a, '--brief', 'team', 'lesson.txt')
+  assert.equal(short.active, 3)
+  assert.ok(short.tasks.every((t) => t.overlap.includes('lesson.txt')))
+  assert.ok(JSON.stringify(short).length < JSON.stringify(team).length)
+  console.log('team bytes', JSON.stringify(team, null, 2).length, JSON.stringify(short).length)
+  assert.deepEqual(agent(a, 'team', 'lesson.txt'), team)
   assert.equal(team.tasks.length, 3)
   assert.ok(team.tasks.every((t) => t.overlap.length === 1))
   assert.equal(git(remote, 'rev-parse', 'main'), base)
@@ -99,6 +116,12 @@ test('three simultaneous activity updates share only metadata and leave the inde
   assert.ok(agent(b, 'team').tasks.some((t) => t.state === 'paused'))
   agent(a, 'done', 'stack', 'Stack drawing')
   assert.equal(agent(b, 'team').tasks.length, 2)
+  assert.equal(agent(a, 'team').tasks.length, 2)
+  agent(a, 'active', 'stack', 'Resumed stack work', 'lesson.txt')
+  assert.equal(agent(b, 'team', 'lesson.txt').tasks.length, 3)
+  assert.equal(agent(b, 'team', 'other.txt').tasks.filter((t) => t.overlap.length).length, 0)
+  write(b, '.git/slate-team/activity.git/active-v1.json', 'truncated')
+  assert.equal(agent(b, 'team').tasks.length, 3)
 })
 
 test('sync preserves staged, unstaged, deleted and untracked edits, including same file', () => {
@@ -121,6 +144,10 @@ test('sync preserves staged, unstaged, deleted and untracked edits, including sa
   assert.equal(git(a, 'show', checkpoint + ':draft.txt'), 'unknown')
   assert.match(git(a, 'show', checkpoint + '^:lesson.txt'), /^first[\s\S]*staged$/)
   assert.equal(agent(a, 'sync').commits, '')
+  assert.deepEqual(agent(a, '--brief', 'sync'), { branch: 'main', current: true })
+  const prior = agent(a, 'checkpoints')
+  assert.equal(agent(a, '--brief', 'inspect').current, true)
+  assert.equal(agent(a, 'checkpoints'), prior)
 })
 
 test('divergence, rename, normal push rejection, sync and retry preserve all contributors', () => {

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, rmSync } from 'node:fs'
+import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'node:fs'
 import { isAbsolute, join, resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { branch, head, identity, local, origin, requireThat, run, safePath } from './git.mjs'
@@ -68,21 +68,84 @@ export function activity(command, args) {
       const parent = bare(['ls-remote', '--heads', remote, ref]).split('\t')[0]
       const rows = []
       if (parent) {
-        bare(['fetch', '--quiet', '--no-tags', '--no-write-fetch-head', remote, ref])
-        if (bare(['rev-parse', '--quiet', '--verify', parent + '^{commit}']) !== parent)
-          throw Error('Activity changed while reading. Refresh team status.')
-        const names = bare(['ls-tree', '-r', '--name-only', parent]).split('\n').filter(Boolean)
-        for (const name of names) {
-          requireThat(
-            /^tasks\/[a-f0-9-]{36}\/[a-z0-9-]+\.json$/.test(name),
-            'Unexpected content on team-activity. Do not publish to this branch.',
-          )
-          const row = validate(JSON.parse(bare(['show', parent + ':' + name])))
-          requireThat(
-            name === 'tasks/' + row.developer + '/' + row.task + '.json',
-            'Mismatched activity record.',
-          )
-          rows.push(row)
+        const cache = join(cwd, 'active-v1.json')
+        const tip = run(['rev-parse', '--verify', '--quiet', 'refs/slate/validated'], {
+          cwd,
+          env,
+          allow: [0, 1],
+        })
+          .toString()
+          .trim()
+        if (tip !== parent)
+          bare(['fetch', '--quiet', '--no-tags', '--no-write-fetch-head', remote, ref])
+        let previous
+        try {
+          previous = JSON.parse(readFileSync(cache, 'utf8'))
+        } catch {
+          /* Rebuild on cache miss. */
+        }
+        const validCache = !!tip && previous?.tip === tip && Array.isArray(previous.rows)
+        const keyOf = (row) => 'tasks/' + row.developer + '/' + row.task + '.json'
+        const active = new Map()
+        if (validCache) for (const row of previous.rows) active.set(keyOf(validate(row)), row)
+        // A cached tree has already been validated. Inspect only deltas, including
+        // deletions. Recompute overlaps and staleness even for unchanged tips.
+        if (!validCache || tip !== parent) {
+          const paths = validCache
+            ? bare(['diff', '--name-only', '--no-renames', tip, parent, '--'])
+                .split('\n')
+                .filter(Boolean)
+            : []
+          for (const path of paths) {
+            requireThat(/^tasks\/[a-f0-9-]{36}\/[a-z0-9-]+\.json$/.test(path), 'Unexpected task path.')
+            active.delete(path)
+          }
+          const names = []
+          // Bound command length on Windows. An empty diff needs no lookup.
+          for (let i = 0; i < paths.length || (!validCache && i === 0); i += 64) {
+            names.push(
+              ...bare(['ls-tree', '-r', parent, '--', ...paths.slice(i, i + 64)])
+                .split('\n')
+                .filter(Boolean),
+            )
+          }
+          const entries = names.map((line) => {
+            const match = line.match(
+              /^100644 blob ([a-f0-9]+)\t(tasks\/[a-f0-9-]{36}\/[a-z0-9-]+\.json)$/,
+            )
+            requireThat(match, 'Unexpected content on team-activity. Do not publish to this branch.')
+            return { id: match[1], name: match[2] }
+          })
+          if (entries.length) {
+            const data = run(['cat-file', '--batch'], {
+              cwd,
+              env,
+              input: entries.map((e) => e.id + '\n').join(''),
+            })
+            let pos = 0
+            for (const { id, name } of entries) {
+              const end = data.indexOf(10, pos)
+              const [oid, type, size] = data.toString('utf8', pos, end).split(' ')
+              requireThat(
+                oid === id && type === 'blob' && Number(size) <= 32768,
+                'Unexpected task object.',
+              )
+              pos = end + 1
+              const row = validate(JSON.parse(data.toString('utf8', pos, pos + Number(size))))
+              pos += Number(size) + 1
+              requireThat(name === keyOf(row), 'Mismatched activity record.')
+              if (row.state !== 'done') active.set(name, row)
+            }
+          }
+          writeFileSync(cache, JSON.stringify({ tip: parent, rows: [...active.values()] }))
+          bare(['update-ref', 'refs/slate/validated', parent])
+        }
+        rows.push(...active.values())
+        if (update && !active.has(keyOf(proposed))) {
+          // A completed task may be reopened. Keep the newer-update guard.
+          const path = keyOf(proposed)
+          if (bare(['ls-tree', parent, '--', path]))
+            rows.push(validate(JSON.parse(bare(['show', parent + ':' + path]))))
         }
       }
       const tasks = rows

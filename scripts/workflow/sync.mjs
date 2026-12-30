@@ -177,10 +177,11 @@ export function sync(command, review = []) {
     'Interrupted sync. Inspect ' + journal + ' and compare the recorded trees first.',
   )
   const name = branch(),
-    base = head(),
-    staged = git('write-tree')
-  const work = workTree(staged)
-  if (command === 'checkpoint') return { checkpoint: checkpoint(base, staged, work) }
+    base = head()
+  if (command === 'checkpoint') {
+    const staged = git('write-tree')
+    return { checkpoint: checkpoint(base, staged, workTree(staged)) }
+  }
   const upstream = run([
     'for-each-ref',
     '--format=%(upstream:remotename) %(upstream:remoteref)',
@@ -199,6 +200,8 @@ export function sync(command, review = []) {
     )
     return { branch: name, unpublished: true, base }
   }
+  if (advertised.split('\t')[0] === base)
+    return { branch: name, base, incoming: base, changes: '', commits: '' }
   git('fetch', '--no-tags', '--no-recurse-submodules', 'origin', target)
   const incoming = git('rev-parse', 'FETCH_HEAD')
   const changes = git('diff', '--name-status', base + '...' + incoming, '--')
@@ -210,6 +213,8 @@ export function sync(command, review = []) {
     commits: git('log', '--oneline', base + '..' + incoming),
   }
   if (!result.commits || command === 'inspect') return result
+  const staged = git('write-tree'),
+    work = workTree(staged)
   const ref = checkpoint(base, staged, work)
   try {
     const common = git('merge-base', base, incoming)
