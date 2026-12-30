@@ -1,0 +1,14 @@
+{
+  "developer": "ddb5144d-3751-44d3-9b4f-bee9bcbf2007",
+  "task": "unit-two-player",
+  "summary": "Align Unit 2 film controls and stage with Basic Terminology",
+  "files": [
+    "src/course/tmc203/unit-2/TeachingVideo.tsx",
+    "src/course/tmc203/unit-2/teachingVideo.css",
+    "DESIGN.md"
+  ],
+  "state": "active",
+  "branch": "main",
+  "base": "cce9011ba9b5f7f9790af609e7f74bb44d93f1b1",
+  "updated": "2026-12-30T08:00:30.866Z"
+}
