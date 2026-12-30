@@ -1,14 +1,14 @@
 {
   "developer": "ddb5144d-3751-44d3-9b4f-bee9bcbf2007",
   "task": "team-workflow",
-  "summary": "Team workflow rollout",
+  "summary": "Local workflow ready pending code publication",
   "files": [
     "AGENTS.md",
     "scripts/workflow/index.mjs",
     "tests/workflow/collaboration.test.mjs"
   ],
-  "state": "active",
+  "state": "done",
   "branch": "main",
   "base": "6b3ee95ceb9e2ce76388eeb683b12c529afa6850",
-  "updated": "2026-12-30T06:52:00.936Z"
+  "updated": "2026-12-30T06:52:40.436Z"
 }
