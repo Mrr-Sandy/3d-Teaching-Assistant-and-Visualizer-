@@ -1,0 +1,14 @@
+{
+  "developer": "ddb5144d-3751-44d3-9b4f-bee9bcbf2007",
+  "task": "publish-workflow",
+  "summary": "Verify and publish collaboration tools",
+  "files": [
+    "AGENTS.md",
+    "scripts/workflow/index.mjs",
+    "tests/workflow/collaboration.test.mjs"
+  ],
+  "state": "active",
+  "branch": "main",
+  "base": "6b3ee95ceb9e2ce76388eeb683b12c529afa6850",
+  "updated": "2026-12-30T06:56:34.773Z"
+}
