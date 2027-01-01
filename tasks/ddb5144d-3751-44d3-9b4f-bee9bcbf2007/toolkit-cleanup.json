@@ -1,0 +1,14 @@
+{
+  "developer": "ddb5144d-3751-44d3-9b4f-bee9bcbf2007",
+  "task": "toolkit-cleanup",
+  "summary": "Consolidate Slate teaching and animation skills",
+  "files": [
+    "slate-toolkit",
+    "slate-toolkit.zip",
+    "AGENTS.md"
+  ],
+  "state": "active",
+  "branch": "main",
+  "base": "235157e3fa7724fa477fde0ea86b34ed4af5cee8",
+  "updated": "2027-01-01T15:47:51.363Z"
+}
