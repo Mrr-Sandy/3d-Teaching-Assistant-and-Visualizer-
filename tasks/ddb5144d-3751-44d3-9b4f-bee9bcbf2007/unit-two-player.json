@@ -1,15 +1,13 @@
 {
   "developer": "ddb5144d-3751-44d3-9b4f-bee9bcbf2007",
   "task": "unit-two-player",
-  "summary": "Compact video controls and responsive board taps",
+  "summary": "Stack video chapter controls below timeline",
   "files": [
-    "src/course/tmc203/unit-2/TeachingVideo.tsx",
-    "src/course/tmc203/unit-2/teachingVideo.css",
-    "src/boardNavigation.ts",
-    "DESIGN.md"
+    "DESIGN.md",
+    "src/course/tmc203/unit-2/teachingVideo.css"
   ],
-  "state": "done",
+  "state": "active",
   "branch": "main",
-  "base": "cce9011ba9b5f7f9790af609e7f74bb44d93f1b1",
-  "updated": "2026-12-30T08:12:11.352Z"
+  "base": "235157e3fa7724fa477fde0ea86b34ed4af5cee8",
+  "updated": "2027-01-01T14:15:35.334Z"
 }
