@@ -1,12 +1,12 @@
 {
   "developer": "ddb5144d-3751-44d3-9b4f-bee9bcbf2007",
   "task": "binary-tree-film",
-  "summary": "Binary Trees standalone explainer",
+  "summary": "Binary Trees narrative revision",
   "files": [
     "remotion_video"
   ],
-  "state": "paused",
+  "state": "active",
   "branch": "main",
   "base": "235157e3fa7724fa477fde0ea86b34ed4af5cee8",
-  "updated": "2027-01-01T14:58:03.561Z"
+  "updated": "2027-01-01T14:58:20.417Z"
 }
