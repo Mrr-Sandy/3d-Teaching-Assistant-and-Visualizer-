@@ -1,6 +1,6 @@
 ---
 name: slate-voiceover
-description: Prepare Slate lesson narration, reuse the approved Basic Terminology voice, and pack or update numbered WAV or MP3 cues in Aditya-compatible Unit 1 lesson JSON. Use for voiceovers, narration changes and audio imports.
+description: Prepare Slate lesson narration, reuse the approved Basic Terminology voice, and pack or update numbered WAV or MP3 cues in Aditya-compatible Unit 1 or Unit 2 lesson JSON. Use for voiceovers, narration changes and audio imports.
 ---
 
 # Slate voiceover
@@ -25,6 +25,8 @@ The voice ID belongs to Sound VoiceCaster. When Sound is available, follow its s
 
 ## Package audio
 
+Unit 1 is the default. For General Trees use --unit 2 before the command, for example `node .agents/skills/slate-voiceover/scripts/voice.mjs --unit 2 sample 1 1 1`. Video numbers follow Idea, Words, Level, Store, Time and Program. Use the same flag for pack and update. Keep the approved voice reference in Unit 1.
+
 Use FFmpeg with MP3 encoding on PATH or set FFMPEG to the executable path. It handles WAV and MP3 conversion and measures decoded duration without a runtime dependency. Put one clean clip per step in an ignored folder, numbered from 1 with no gaps. Use the highest quality source available. Example for a new topic 1 video 2 with three cues:
 
     node .agents/skills/slate-voiceover/scripts/voice.mjs pack 1 2 .agent-workflow/artifacts/voice/1/2/clips 3
@@ -33,7 +35,7 @@ For a changed sentence, render only that cue and replace it in place with the la
 
     node .agents/skills/slate-voiceover/scripts/voice.mjs update 1 2 .agent-workflow/artifacts/voice/1/2/clips/3.wav 3
 
-Serialize edits to the same topic. Pack refuses existing videos. Each public/unit1-voice/TOPIC.json holds video numbers mapping to cue numbers mapping to [seconds, base64 MP3]. Never print the entire JSON into chat. Keep the approved reference cue intact unless replacing the reference is requested.
+Serialize edits to the same topic. Pack refuses existing videos. Each public/unitN-voice/TOPIC.json holds video numbers mapping to cue numbers mapping to [seconds, base64 MP3]. Never print the entire JSON into chat. Keep the approved reference cue intact unless replacing the reference is requested.
 
 ## Connect playback
 

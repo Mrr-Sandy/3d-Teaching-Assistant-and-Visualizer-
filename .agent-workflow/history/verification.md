@@ -332,3 +332,7 @@ Run 20261230-122546-944 against base 6b3ee95 on Windows with Node 24.22.3. All s
 ## 2026-12-30 — Workflow efficiency and managed retention
 
 Run 20261230-125318-159 based on 2d24887. Node 24.22.3, Windows. All 11 tests passed in a disconnected clone with local-only fixture remotes before copying 12 files and comparing hashes. Covered concurrent status and code updates, local layers, recovery and reviewed conflict handling, cache invalidation, knowledge refresh, adaptive check choice, retention windows, protected content, and junctions. The first sandboxed junction setup was denied. The isolated rerun with Windows junction permission passed. The test lab was removed after comparison. Three-task output measured 1,268 bytes full versus 439 compact. This measures tool output only. Checked 16 local workflow links, whitespace, live compact lookup, remote inspection and metadata completion. No legacy cleanup or application changes. No application build or browser run for this workflow-only task.
+
+### 2027-01-02 General Trees voice playback, working tree on 6fcc03c
+
+Removed extra JSX closing braces from all six video components. TypeScript passed. Playwright with local headless Chrome on Vite opened the Unit 2 topic 1 playground silently on Idea. All six video tabs played their expected first clip with one active audio element and paused and resumed. All 40 MP3 cues decoded with durations within 1 ms of metadata and counts matching timelines. Mute, unmute and 2x speed passed on Video 1. No full real-time playthrough or physical speaker check.

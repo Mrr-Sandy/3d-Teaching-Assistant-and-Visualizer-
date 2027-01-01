@@ -4,12 +4,15 @@ import { execFileSync } from 'node:child_process'
 import { stripTypeScriptTypes } from 'node:module'
 import { randomUUID } from 'node:crypto'
 
-const [action, topic, video, source, item] = process.argv.slice(2)
+const args = process.argv.slice(2)
+const unit = args[0] === '--unit' ? args.splice(0, 2)[1] : '1'
+if (!['1', '2'].includes(unit)) throw Error('Expected --unit 1 or --unit 2')
+const [action, topic, video, source, item] = args
 const positive = s => /^[1-9]\d*$/.test(s)
 if (!positive(topic) || !positive(video)) throw Error('Use COMMAND TOPIC VIDEO [SOURCE] [CUE]')
-const file = 'public/unit1-voice/' + topic + '.json'
+const file = `public/unit${unit}-voice/${topic}.json`
 const lesson = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}
-const work = '.agent-workflow/artifacts/voice/' + topic + '/' + video
+const work = `.agent-workflow/artifacts/voice/${unit === '1' ? '' : 'unit2/'}${topic}/${video}`
 fs.mkdirSync(work, { recursive: true })
 const profile = JSON.parse(fs.readFileSync(new URL('../voice-profile.json', import.meta.url)))
 const ffmpeg = args => execFileSync(process.env.FFMPEG || 'ffmpeg',

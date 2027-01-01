@@ -36,13 +36,13 @@ src/tmcCourse.ts registers the lesson definitions. Module names below are relati
 
 | ID | Topic | Module | New behavior |
 |---|---|---|---|
-| U2-1 | General Trees | unitTwo.ts | Each non-root node has one parent. Read each row as a parent and its ordered children. |
-| U2-2 | Operations | unitTwo.ts | Attach a child or remove a leaf. Removing a parent requires handling its descendants first. |
-| U2-3 | Trees traversals | unitTwo.ts | Predict when the parent is visited relative to its children or its depth. |
-| U2-4 | Binary Trees | unitTwo.ts | Each parent has a left and a right slot. Children in this input fill the left slot first. |
-| U2-5 | Operations on binary trees | unitTwo.ts | Insert children, remove leaves and inspect the resulting traversal. |
-| U2-6 | Conversion of a general tree to binary | unitTwo.ts | Encode the first child as a left link and the next sibling as a right link. |
-| U2-7 | Huffman’s algorithm | unitTwo.ts | Combine the two least frequent subtrees. Reading a root-to-leaf path yields a symbol code. |
+| U2-1 | General Trees | GeneralTreesDemo.tsx + UnitTwoBoard.tsx + videos/* | Fresh Aditya `01-general-trees.html` AST board (13 slides) plus 6 Unit-1-style 3D explanatory videos inserted after `Idea`, `Words`, `Level`, `Store it`, `Time: math`, and `Program`. Recorded narration for all six videos (40 cues) in `public/unit2-voice/1.json`. |
+| U2-2 | Operations | UnitTwoTopicDemo.tsx + UnitTwoBoard.tsx | Aditya `02-operations-on-trees.html` AST board, See it/Try it, Search/Insert/Delete/Count/Height C dry runs, Play sandbox, Time: code, Derive, Time: math, Program, Exam. All ten Operations videos have recorded narration with 62 cues in `public/unit2-voice/2.json`. |
+| U2-3 | Trees traversals | UnitTwoTopicDemo.tsx + UnitTwoBoard.tsx | Aditya `03-tree-traversals.html` AST board, See it/Try it, Preorder/Postorder/Level order C dry runs, Compare table, Play sandbox, Time, Program, Exam. |
+| U2-4 | Binary Trees | UnitTwoTopicDemo.tsx + UnitTwoBoard.tsx | Aditya `04-binary-trees.html` AST board, Types/Formulas/2i+1, See it/Try it, Array/Go up/Linked C dry runs, Compare table, Play sandbox, Time, Program, Exam. |
+| U2-5 | Operations on binary trees | UnitTwoTopicDemo.tsx + UnitTwoBoard.tsx | Aditya `05-operations-on-binary-trees.html` AST board, See it/Try it, Preorder/Inorder/Postorder/Insert/Delete/Height/Build C dry runs, Play sandbox, Time, Program, Exam. |
+| U2-6 | Conversion of a general tree to binary | UnitTwoTopicDemo.tsx + UnitTwoBoard.tsx | Aditya `06-general-tree-to-binary-tree.html` AST board, See it/Try it, Convert C dry run, Check table, Play sandbox, Time, Program, Exam. |
+| U2-7 | Huffman’s algorithm | UnitTwoTopicDemo.tsx + UnitTwoBoard.tsx | Aditya `07-huffman-algorithm.html` AST board, See it/Try it, Build/Codes C dry runs, Bits saved table, Play sandbox, Time, Program, Exam. |
 | U2-8 | Applications of trees | unitTwo.ts + [films](../src/course/tmc203/unit-2/trees.ts) | Model a directory hierarchy. Preorder lists a folder before its contents; postorder visits contents before the folder. Video · Search path / Expression tree. |
 | U2-9 | Graphs- BFS, DFS | unitTwo.ts + [films](../src/course/tmc203/unit-2/traversal.ts) | Explore undirected neighbors using a queue for BFS or a stack for DFS. Video · Queue / Recursive calls. |
 | U2-10 | Minimum Spanning tree | unitTwo.ts + [films](../src/course/tmc203/unit-2/spanning.ts) | Connect all vertices of an undirected graph with minimum total weight. Compare two greedy choices. Video · Road budget / All three trees. |

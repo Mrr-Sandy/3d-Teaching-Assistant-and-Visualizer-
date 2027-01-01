@@ -77,3 +77,11 @@ D15 · 2026-12-27 · Use absolute progress for animation poses. The existing pla
 2026-12-30 - Default to compact collaboration summaries, task-specific checks and locally indexed knowledge. Expand evidence for conflicts and unclear changes. Apply [managed retention](../ARTIFACTS.md#managed-retention) only to explicitly disposable outputs. Unregistered runs and recovery refs stay protected.
 
 2027-01-01 - Reuse the Aditya per-topic JSON format for recorded Unit 1 story cues. Keep source recordings local and use [Slate Voiceover](../../.agents/skills/slate-voiceover/SKILL.md) to replace individual cues.
+
+2027-01-02 - Compile Unit 2 topics 2.1–2.7 (`01-general-trees.html` through `07-huffman-algorithm.html` from `Aditya/data-structure-unit-2-topics.zip`) at build time into allowlisted React AST JSON (`src/course/tmc203/unit-2/board-data/01.json`–`07.json` + `circles.json`) paired with pure TypeScript C dry-run runners (`UnitTwoBoard.tsx`, `runners/part1.ts`–`part2.ts`). Topic 2.1 (`GeneralTreesDemo.tsx`, `lessonId` 200) opens on Aditya's `Idea` slide and pairs `Idea`, `Words`, `Level`, `Store it`, `Time: math`, and `Program` with Unit-1-style 3D explanatory videos (`GeneralTreesIdeaVideo.tsx` and `videos/*` via shared `TreeVideoShell` and `Tree3DPrimitives`), while preserving topics 2.8–2.14 (`UnitTwoTopicDemo.tsx` `LegacyUnitTwoTopicDemo`, `TeachingVideo.tsx`, `programs.json`, `unitTwoTopicsData.json`) with zero runtime HTML script execution or new npm dependencies.
+
+2027-01-02 - Cache lesson recordings by unit and topic URL so General Trees and Basic Terminology can both use topic 1. The voice CLI defaults to Unit 1 and accepts --unit 2.
+
+2027-01-02 - Operations uses flat-faced memory tiles, indexed pointer slots and stacked call frames on the existing board. Keep transport shared with General Trees. Review the first two films before extending the style.
+
+2027-01-02 - The eight Operations videos after Recursion each use a distinct SVG teaching scene in OperationScenes.tsx. Keep the approved Idea and Recursion films and existing narration.

@@ -8,6 +8,8 @@ import topicsJson from './unitTwoTopicsData.json'
 import './basicTerminologyDemo.css'
 import { films, FirstDiagram, TeachingVideo } from './course/tmc203/unit-2/TeachingVideo'
 import programs from './course/tmc203/unit-2/programs.json'
+import { UnitTwoBoard } from './course/tmc203/unit-2/UnitTwoBoard'
+import { UNIT2_BOARDS } from './course/tmc203/unit-2/runners'
 
 type TalkSlide = { kind: 'talk'; n: string; h: string; items: string[] }
 type TableSlide = { kind: 'table'; n: string; h: string; cols: string[]; rows: string[][]; end?: string }
@@ -98,6 +100,34 @@ function TopicIllustration({ title, slideName }: { title: string; slideName: str
 }
 
 export function UnitTwoTopicDemo({
+  lessonId,
+  isFullscreen,
+  onToggleFullscreen,
+  ...controlProps
+}: {
+  lessonId: number
+} & DemoControlProps) {
+  if (UNIT2_BOARDS[lessonId]) {
+    return (
+      <UnitTwoBoard
+        lessonId={lessonId}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={onToggleFullscreen}
+        {...controlProps}
+      />
+    )
+  }
+  return (
+    <LegacyUnitTwoTopicDemo
+      lessonId={lessonId}
+      isFullscreen={isFullscreen}
+      onToggleFullscreen={onToggleFullscreen}
+      {...controlProps}
+    />
+  )
+}
+
+function LegacyUnitTwoTopicDemo({
   lessonId,
   isFullscreen,
   onToggleFullscreen,

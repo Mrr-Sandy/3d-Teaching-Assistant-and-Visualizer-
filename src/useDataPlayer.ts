@@ -15,7 +15,7 @@ export function useStoryPlayer<T extends { view: string; text: string }>(
   beats: readonly T[],
   getDuration: (beat: T) => number,
   startActive = true,
-  recording?: typeof dataRecording,
+  recording?: { unit?: number; lesson: number; video: number },
 ) {
   const [step, setStep] = useState(0)
   const [playing, setPlaying] = useState(startActive)
@@ -97,7 +97,7 @@ export function useStoryPlayer<T extends { view: string; text: string }>(
       setUnavailable(false)
       if (recording) {
         fallback = window.setTimeout(() => finish(true), 8000 + (2 * end) / speed)
-        loadLessonVoice(recording.lesson).then((lesson) => {
+        loadLessonVoice(recording.lesson, recording.unit).then((lesson) => {
           if (!active || done) return
           const cue = lesson?.[recording.video]?.[step + 1]
           if (!cue) return finish(true)
