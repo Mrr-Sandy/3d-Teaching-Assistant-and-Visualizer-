@@ -1,9 +1,6 @@
 import { DemoHeader, useClassSlides } from '../../ClassSlides'
-import { ClassFilm } from '../../ClassFilm'
-import { UnitBoard, lessonFrames, sections, traceHint } from '../../UnitBoard'
+import { UnitBoard, sections, traceHint, type SourceLesson } from '../../UnitBoard'
 import source from '../../board-data/13.json'
-import { lessonSequence, VIDEO, EXPLORE } from '../../../../../lessonSequence'
-import { TraceWorkshop, type Case } from '../../../../../TraceWorkshop'
 import { boardNavigation } from '../../../../../boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
 import {
@@ -15,21 +12,18 @@ import {
   addN,
   adrL,
   buildL,
-  cloneLState,
-  lineNo,
-  parseOps,
   simulateLMachine,
   slotL,
   tidyL,
   valsL,
   type EmitFn,
-  type LFrame,
   type LState,
   type OpSpec,
 } from '../../../../../lessonPrimitives'
 
-const SLIDES = sections(source)
-const sequence = lessonSequence(SLIDES)
+const lessonSource = source as unknown as SourceLesson
+const SLIDES = sections(lessonSource)
+const sequence = SLIDES.map((s, id) => ({ ...s, id }))
 
 const DLL_CODE = {
   decl: `struct node {
@@ -89,24 +83,6 @@ struct node *head = NULL;`,
   }
 }`,
 }
-
-const FULL_PROG = `#include <stdio.h>
-#include <stdlib.h>
-${DLL_CODE.decl}
-${DLL_CODE.insertBegin}
-${DLL_CODE.insertAfter}
-${DLL_CODE.deleteValue}
-${DLL_CODE.display}
-int main() {
-  insertBegin(30); insertBegin(10);
-  insertAfter(10, 20);
-  display();
-  deleteValue(20);
-  deleteValue(10);
-  deleteValue(99);
-  display();
-  return 0;
-}`
 
 const V = (s: LState, t: string) => s.n[t].v
 
@@ -315,112 +291,43 @@ const dllOps: Record<string, (s: LState, args: (number | string)[], emit: EmitFn
   },
 }
 
-const SLIDE_RUN_CONFIG: Record<
-  number,
-  { title: string; startMsg: string; spec: OpSpec; initial: number[]; defInput: string; help: string }
-> = {
-  1: {
-    title: 'Insert:',
-    startMsg: 'head = NULL, the list is empty.',
-    spec: { begin: ['num'], after: ['num', 'num'] },
-    initial: [],
-    defInput: 'begin 30, begin 10, after 10 20',
-    help: 'Allowed: begin num, after key num. "after 10 20" puts 20 after 10.',
-  },
-  2: {
-    title: 'Delete:',
-    startMsg: 'We start with 10, 20, 30.',
-    spec: { value: ['num'], show: [] },
-    initial: [10, 20, 30],
-    defInput: 'value 20, value 10, value 99',
-    help: 'Allowed: value num, show. The list starts as 10 20 30.',
-  },
-  3: {
-    title: 'Print forward, then backward:',
-    startMsg: 't goes ahead with next. e comes back with prev.',
-    spec: { value: ['num'], show: [] },
-    initial: [10, 20, 30],
-    defInput: 'show',
-    help: 'Allowed: show, value num.',
-  },
-}
-
-const PLAY_SPEC: OpSpec = {
+const DLL_SPEC: OpSpec = {
   begin: ['num'],
   after: ['num', 'num'],
   value: ['num'],
   show: [],
 }
 
-const workshopCases: Case[] = [
-  {
-    label: 'Repair both ways',
-    input: 'after 10 15',
-    question: 'After inserting 15, where must 20.prev lead?',
-    options: [
-      ['10', 'That would skip 15 on the way back.'],
-      ['15', 'Exactly. Now 15.next and 20.prev agree.'],
-      ['30', 'That follows the forward direction.'],
-    ],
-    correct: 1,
-    teach: 'Pause before the successor changes. Ask a pair to trace 10 → 15 → 20 and back.',
-    exit: 'What if we changed only the forward links?',
-    reason: 'Forward traversal would look correct but backward traversal would skip 15.',
-  },
-  {
-    label: 'Remove 20',
-    input: 'value 20',
-    question: 'Which nodes must become neighbors?',
-    options: [
-      ['10 and 30', 'Yes. Both links must bypass 20 before it is freed.'],
-      ['10 and 20', 'Keeping 20 reachable would leave a dangling reference.'],
-    ],
-    correct: 0,
-    teach: 'Trace each direction separately. Check the neighbor links before free.',
-    exit: 'Does removing by value always take constant time?',
-    reason: 'No. The search can take linear time. Rewiring known neighbors is constant time.',
-  },
-  {
-    label: 'Remove head',
-    input: 'value 10',
-    question: 'What should the new head store in prev?',
-    options: [
-      ['NULL', 'Yes. A linear list has no predecessor before head.'],
-      ['10', 'That would point to the removed node.'],
-    ],
-    correct: 0,
-    teach: 'Compare this boundary with the circular header in Topic 13.',
-    exit: 'What happens if only the head exists?',
-    reason: 'Head becomes NULL. There is no successor to update.',
-  },
-  {
-    label: 'Remove tail',
-    input: 'value 30',
-    question: '30 is last. After we remove it, what must 20.next store?',
-    options: [
-      ['The address of 10', 'That would take us back to the start. This list is linear.'],
-      ['NULL', 'Yes. 20 becomes the last node. Its prev still leads to 10.'],
-      ['The address of 30', 'After free, that address would lead to a removed node.'],
-    ],
-    correct: 1,
-    teach: 'Stop at the second if. Is there a node after 30 whose prev we can change?',
-    exit: 'Now insert 15 after 20. Which link of 15 remains NULL?',
-    reason: '15 is now last. Its next is NULL and its prev holds the address of 20.',
-  },
-  {
-    label: 'Walk back',
-    input: 'show',
-    question: 'Which link takes us from 30 back to 20?',
-    options: [
-      ['30.next', 'At the tail, next is NULL.'],
-      ['30.prev', 'Yes. The backward walk starts from the last visited node.'],
-    ],
-    correct: 1,
-    teach: 'Have two groups read the outputs for each direction.',
-    exit: 'Why is 30 printed twice?',
-    reason: 'It ends the first walk and starts the second. The data is stored once.',
-  },
-]
+function parseNums(text: string): number[] {
+  if (/^empty$/i.test(text.trim())) return []
+  const parts = text.trim().split(/[\s,]+/).filter(Boolean)
+  const nums = parts.map((p) => {
+    if (!/^-?\d+$/.test(p)) throw new Error(`Invalid number "${p}".`)
+    return Number(p)
+  })
+  if (nums.length > 5) throw new Error('Use up to 5 values.')
+  return nums
+}
+
+function parseDllQuestion(
+  slideName: string,
+  raw: string,
+): { initial: number[]; input: string; defaultFn: string } {
+  const trimmed = raw.trim()
+  const [left, right] = trimmed.split('|').map((x) => x.trim())
+  if (slideName === 'Insert') {
+    if (right === undefined) throw new Error('Use "values | key newVal" (e.g. 10 30 | 10 20).')
+    const initial = parseNums(left || 'empty')
+    const pair = parseNums(right)
+    if (pair.length !== 2) throw new Error('Give the key and new value (e.g. 10 20).')
+    return { initial, input: `after ${pair[0]} ${pair[1]}`, defaultFn: 'insertAfter' }
+  }
+  if (right === undefined) throw new Error('Use "values | deletions" (e.g. 10 20 30 | 20 10 99).')
+  const initial = parseNums(left || 'empty')
+  const dels = parseNums(right)
+  if (!dels.length) throw new Error('Give at least one value to delete.')
+  return { initial, input: dels.map((v) => `value ${v}`).join(', '), defaultFn: 'deleteValue' }
+}
 
 export function DoublyLinkedDemo({
   isFullscreen,
@@ -432,48 +339,39 @@ export function DoublyLinkedDemo({
 }) {
   const [page, setPage] = useState(0)
   const slide = sequence[page].id
+  const section = lessonSource.slides[slide]
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [autoPlay, setAutoPlay] = useState(false)
   const [copied, setCopied] = useState(false)
 
-  const [numStrs, setNumStrs] = useState<Record<number, string>>({
-    1: SLIDE_RUN_CONFIG[1].defInput,
-    2: SLIDE_RUN_CONFIG[2].defInput,
-    3: SLIDE_RUN_CONFIG[3].defInput,
-  })
+  const [customInputs, setCustomInputs] = useState<Record<number, string>>({})
   const [askOpen, setAskOpen] = useState(false)
   const [askInput, setAskInput] = useState('')
   const [askErr, setAskErr] = useState('')
 
-  const [playVal, setPlayVal] = useState('25')
-  const [playState, setPlayState] = useState<LState>(() => buildL('d', [10, 20, 30]))
-  const [playQueue, setPlayQueue] = useState<LFrame[]>([])
-  const [playCur, setPlayCur] = useState<LFrame | null>(null)
-
-  const runCfg = SLIDE_RUN_CONFIG[slide]
-  const numSim = useMemo(() => {
-    const cfg = SLIDE_RUN_CONFIG[slide]
-    if (!cfg) return null
+  const customInput = customInputs[slide]
+  const simInfo = useMemo(() => {
+    if (!customInput || !section?.ask) return null
+    const parsed = parseDllQuestion(section.name, customInput)
     const sim = simulateLMachine({
       code: DLL_CODE,
-      spec: cfg.spec,
-      init: () => buildL('d', cfg.initial),
+      spec: DLL_SPEC,
+      init: () => buildL('d', parsed.initial),
       ops: dllOps,
       row: (s, op, res) => {
         const list = valsL(s, s.ptr.head)
         return [`${op.raw}${res ? ` (${res})` : ''}`, list.length ? list.join(' ') : 'empty']
       },
-      input: numStrs[slide],
+      input: parsed.input,
     })
-    return { ...sim, frames: lessonFrames(source.slides[slide], numStrs[slide], sim.frames) }
-  }, [slide, numStrs])
+    return { ...sim, defaultFn: parsed.defaultFn }
+  }, [customInput, section])
 
-  const isRunSlide = slide >= 1 && slide <= 3
-  const curMax = isRunSlide && numSim ? numSim.frames.length : (SLIDES[slide]?.max ?? 0)
+  const curMax = simInfo ? simInfo.frames.length : (SLIDES[slide]?.max ?? 0)
   const step = Math.min(steps[slide] ?? 0, curMax)
 
   useEffect(() => {
-    if (!autoPlay || !isRunSlide) return
+    if (!autoPlay || !simInfo) return
     if (step >= curMax) {
       setAutoPlay(false)
       return
@@ -482,18 +380,7 @@ export function DoublyLinkedDemo({
       setSteps((p) => ({ ...p, [slide]: Math.min(curMax, (p[slide] ?? 0) + 1) }))
     }, 1800)
     return () => clearTimeout(id)
-  }, [autoPlay, isRunSlide, slide, step, curMax])
-
-  useEffect(() => {
-    if (!playQueue.length) return
-    const id = setTimeout(() => {
-      const [nextFr, ...rest] = playQueue
-      setPlayCur(nextFr)
-      setPlayState(nextFr.state)
-      setPlayQueue(rest)
-    }, 950)
-    return () => clearTimeout(id)
-  }, [playQueue])
+  }, [autoPlay, simInfo, slide, step, curMax])
 
   const controls = useClassSlides(
     sequence,
@@ -507,51 +394,21 @@ export function DoublyLinkedDemo({
   )
   const { goNext, goBack } = controls
 
-  const triggerPlayOp = (cmd: string) => {
-    if (playQueue.length) return
-    const st = cloneLState(playState)
-    tidyL(st)
-    const parsed = parseOps(PLAY_SPEC, cmd)[0]
-    const out: LFrame[] = []
-    dllOps[parsed.k](st, parsed.args, (fn, hot, note, say, calc = '', c = '') => {
-      const hotArr = (Array.isArray(hot) ? hot : [hot]).map((h) => lineNo(DLL_CODE, fn, h))
-      const noteMap: Record<number, string> = {}
-      for (const [k, v] of Object.entries(note)) noteMap[lineNo(DLL_CODE, fn, k)] = String(v)
-      out.push({
-        fn,
-        hot: hotArr,
-        note: noteMap,
-        say,
-        calc,
-        c,
-        log: 0,
-        opIdx: 0,
-        hint: '',
-        state: cloneLState(st),
-      })
-    })
-    if (!out.length) return
-    const [first, ...rest] = out
-    setPlayCur(first)
-    setPlayState(first.state)
-    setPlayQueue(rest)
-  }
-
-  const runNumFrame = isRunSlide && numSim && step > 0 ? numSim.frames[step - 1] : null
-  const defaultFn = slide === 1 ? 'insertBegin' : slide === 2 ? 'deleteValue' : 'display'
+  const runNumFrame = simInfo && step > 0 ? simInfo.frames[step - 1] : null
+  const defaultFn = simInfo?.defaultFn ?? 'insertAfter'
   const runSeen = useMemo(() => {
     const set = new Set<number>()
-    if (!isRunSlide || !numSim) return set
+    if (!simInfo) return set
     const fn = runNumFrame?.fn ?? defaultFn
-    numSim.frames.slice(0, step).forEach((fr) => {
+    simInfo.frames.slice(0, step).forEach((fr) => {
       if (fr.fn === fn) fr.hot.forEach((l) => set.add(l))
     })
     return set
-  }, [isRunSlide, numSim, step, runNumFrame, defaultFn])
+  }, [simInfo, step, runNumFrame, defaultFn])
 
   const hintText =
     step < curMax
-      ? traceHint(source, slide, step, numSim)
+      ? traceHint(lessonSource, slide, step, simInfo)
       : page < sequence.length - 1
         ? `Next: ${sequence[page + 1].n}`
         : 'End of Doubly linked list'
@@ -571,207 +428,137 @@ export function DoublyLinkedDemo({
         onToggleFullscreen={onToggleFullscreen}
       />
 
-      {controls.showVideo ? (
-        <div className="bt-body">
-          <ClassFilm
-            source={source}
+      <div key={slide} ref={boardNavigation} className="bt-body bt-stage">
+        {!simInfo && (
+          <UnitBoard
+            source={lessonSource}
             slide={slide}
-            topic={13}
-            machine={{
-              code: DLL_CODE,
-              init: () => buildL('d', []),
-              spec: PLAY_SPEC,
-              ops: dllOps,
-              row: () => [],
+            step={step}
+            lessonNo={13}
+            onAsk={
+              section?.ask
+                ? () => {
+                    setAutoPlay(false)
+                    setAskInput(customInput ?? section.ask?.value ?? section.defaultVal ?? '')
+                    setAskErr('')
+                    setAskOpen(true)
+                  }
+                : undefined
+            }
+          />
+        )}
+
+        {simInfo && (
+          <div className="bt-run-grid">
+            <div className="bt-run-left">
+              <div className="bt-qbar">
+                <b>{section.name}:</b>
+                <div className="bt-ops-bar">
+                  {simInfo.parsed.map((op, i) => (
+                    <span key={i} className={`bt-op ${runNumFrame?.opIdx === i ? 'on' : ''}`}>
+                      {op.raw}
+                    </span>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="bt-btn"
+                  style={{ marginLeft: 'auto', padding: '5px 10px', fontSize: 13 }}
+                  onClick={() => {
+                    setAutoPlay(false)
+                    setAskInput(customInput ?? section.ask?.value ?? '')
+                    setAskErr('')
+                    setAskOpen(true)
+                  }}
+                >
+                  Change question
+                </button>
+                <button
+                  type="button"
+                  className="bt-btn"
+                  style={{ padding: '5px 10px', fontSize: 13 }}
+                  onClick={() => {
+                    setAutoPlay(false)
+                    setCustomInputs((p) => {
+                      const next = { ...p }
+                      delete next[slide]
+                      return next
+                    })
+                    setSteps((p) => ({ ...p, [slide]: 0 }))
+                  }}
+                >
+                  Reset
+                </button>
+              </div>
+              <div className={`bt-say ${runNumFrame?.c || ''}`}>
+                {runNumFrame ? runNumFrame.say : 'Step through to trace the C code.'}
+              </div>
+              <div className="bt-calc">{runNumFrame ? runNumFrame.calc || '\u00a0' : '\u00a0'}</div>
+              <div className="bt-fl2">
+                <div style={{ flex: '1 1 360px', display: 'flex', justifyContent: 'center' }}>
+                  <FigLView
+                    state={runNumFrame ? runNumFrame.state : simInfo.before}
+                    head={(runNumFrame ? runNumFrame.state : simInfo.before).ptr.head}
+                  />
+                </div>
+                <div className="bt-log">
+                  <table className="bt-table">
+                    <thead>
+                      <tr>
+                        <th>Step</th>
+                        <th>List</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {simInfo.rows.slice(0, runNumFrame?.log ?? 0).map((row, idx, arr) => (
+                        <tr key={idx} className={idx === arr.length - 1 ? 'hot' : ''}>
+                          {row.map((cell, ci) => (
+                            <td key={ci}>{cell}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div className="bt-run-right">
+              <span className="bt-tag">C code, written as it runs</span>
+              <CodeBox
+                code={DLL_CODE[(runNumFrame?.fn ?? defaultFn) as keyof typeof DLL_CODE]}
+                seen={runSeen}
+                hot={runNumFrame?.hot ?? []}
+                note={runNumFrame?.note ?? {}}
+                fin={step === curMax}
+              />
+            </div>
+          </div>
+        )}
+
+        {section?.program !== undefined && (
+          <ProgramView
+            correction="Check malloc before writing to the new node. If allocation fails, the program stops with EXIT_FAILURE."
+            program={section.program}
+            output={section.output ?? ''}
+            copied={copied}
+            onCopy={() => {
+              navigator.clipboard?.writeText(section.program ?? '').then(
+                () => {
+                  setCopied(true)
+                  setTimeout(() => setCopied(false), 1800)
+                },
+                () => {},
+              )
             }}
           />
-        </div>
-      ) : (
-        <div key={slide < 0 ? 'workshop' : slide} ref={boardNavigation} className="bt-body bt-stage">
-          {slide < 0 && (
-            <TraceWorkshop
-              video={slide === VIDEO}
-              onExplore={() => setPage(sequence.findIndex((s) => s.id === EXPLORE))}
-              machine={{
-                code: DLL_CODE,
-                spec: PLAY_SPEC,
-                init: () => buildL('d', [10, 20, 30]),
-                ops: dllOps,
-                row: (s) => [valsL(s, s.ptr.head).join(' ')],
-              }}
-              cases={workshopCases}
-            />
-          )}
-          <UnitBoard source={source} slide={slide} step={step} />
-
-          {isRunSlide && numSim && runCfg && (
-            <div className="bt-run-grid">
-              <div className="bt-run-left">
-                <div className="bt-qbar">
-                  <b>{runCfg.title}</b>
-                  <div className="bt-ops-bar">
-                    {numSim.parsed.map((op, i) => (
-                      <span key={i} className={`bt-op ${runNumFrame?.opIdx === i ? 'on' : ''}`}>
-                        {op.raw}
-                      </span>
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    className="bt-btn"
-                    style={{ marginLeft: 'auto', padding: '5px 10px', fontSize: 13 }}
-                    onClick={() => {
-                      setAutoPlay(false)
-                      setAskInput(numStrs[slide])
-                      setAskErr('')
-                      setAskOpen(true)
-                    }}
-                  >
-                    Change question
-                  </button>
-                </div>
-                <div className={`bt-say ${runNumFrame?.c || ''}`}>
-                  {runNumFrame ? runNumFrame.say : runCfg.startMsg}
-                </div>
-                <div className="bt-calc">{runNumFrame ? runNumFrame.calc || '\u00a0' : '\u00a0'}</div>
-                <div className="bt-fl2">
-                  <div style={{ flex: '1 1 360px', display: 'flex', justifyContent: 'center' }}>
-                    <FigLView
-                      state={runNumFrame ? runNumFrame.state : numSim.before}
-                      head={(runNumFrame ? runNumFrame.state : numSim.before).ptr.head}
-                    />
-                  </div>
-                  <div className="bt-log">
-                    <table className="bt-table">
-                      <thead>
-                        <tr>
-                          <th>Step</th>
-                          <th>List</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {numSim.rows.slice(0, runNumFrame?.log ?? 0).map((row, idx, arr) => (
-                          <tr key={idx} className={idx === arr.length - 1 ? 'hot' : ''}>
-                            {row.map((cell, ci) => (
-                              <td key={ci}>{cell}</td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-              <div className="bt-run-right">
-                <span className="bt-tag">C code, written as it runs</span>
-                <CodeBox
-                  code={DLL_CODE[(runNumFrame?.fn ?? defaultFn) as keyof typeof DLL_CODE]}
-                  seen={runSeen}
-                  hot={runNumFrame?.hot ?? []}
-                  note={runNumFrame?.note ?? {}}
-                  fin={step === curMax}
-                />
-              </div>
-            </div>
-          )}
-
-          {slide === 4 && (
-            <div className="bt-run-grid">
-              <div className="bt-run-left">
-                <fieldset
-                  disabled={playQueue.length > 0}
-                  className="bt-play-bar"
-                  style={{ marginBottom: 12 }}
-                >
-                  <label>
-                    Value{' '}
-                    <input
-                      type="text"
-                      inputMode="text"
-                      aria-invalid={!/^-?\d{1,3}$/.test(playVal.trim())}
-                      value={playVal}
-                      onChange={(e) => setPlayVal(e.target.value)}
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    className="bt-btn"
-                    onClick={() => {
-                      const v = playVal.trim()
-                      if (!/^-?\d{1,3}$/.test(v)) return
-                      triggerPlayOp(`begin ${v}`)
-                      setPlayVal(String(10 + Math.floor(Math.random() * 89)))
-                    }}
-                  >
-                    Add first
-                  </button>
-                  <button type="button" className="bt-btn" onClick={() => triggerPlayOp('value 20')}>
-                    Delete 20
-                  </button>
-                  <button type="button" className="bt-btn" onClick={() => triggerPlayOp('show')}>
-                    Show both ways
-                  </button>
-                  <button
-                    type="button"
-                    className="bt-btn"
-                    onClick={() => {
-                      const picks = ['begin #', 'value 20', 'show']
-                      const pick = picks[Math.floor(Math.random() * picks.length)]
-                      triggerPlayOp(pick.replace('#', String(10 + Math.floor(Math.random() * 89))))
-                    }}
-                  >
-                    Random
-                  </button>
-                  {!/^-?\d{1,3}$/.test(playVal.trim()) && (
-                    <span role="alert">Enter a whole number from -999 to 999.</span>
-                  )}
-                </fieldset>
-                <div className={`bt-say ${playCur?.c || ''}`}>
-                  {playCur ? playCur.say : 'Press a button and watch the code run.'}
-                </div>
-                <div className="bt-calc">{playCur ? playCur.calc || '\u00a0' : '\u00a0'}</div>
-                <div style={{ display: 'flex', justifyContent: 'center', marginTop: 8 }}>
-                  <FigLView state={playState} head={playState.ptr.head} />
-                </div>
-              </div>
-              <div className="bt-run-right">
-                <span className="bt-tag">C code, running</span>
-                <CodeBox
-                  code={DLL_CODE[(playCur?.fn ?? 'insertBegin') as keyof typeof DLL_CODE]}
-                  seen={new Set()}
-                  hot={playCur?.hot ?? []}
-                  note={playCur?.note ?? {}}
-                  all
-                />
-              </div>
-            </div>
-          )}
-
-          {slide === 8 && (
-            <ProgramView
-              correction="Check malloc before writing to the new node. If allocation fails, the program stops with EXIT_FAILURE."
-              program={FULL_PROG}
-              output="10 20 30 30 20 10 Not found 30 30"
-              copied={copied}
-              onCopy={() => {
-                navigator.clipboard?.writeText(FULL_PROG).then(
-                  () => {
-                    setCopied(true)
-                    setTimeout(() => setCopied(false), 1800)
-                  },
-                  () => {},
-                )
-              }}
-            />
-          )}
-        </div>
-      )}
+        )}
+      </div>
 
       <DemoFooter
         hint={controls.hint ?? hintText}
-        canBack={controls.showVideo || !(page === 0 && step === 0)}
-        canNext={!(slide === SLIDES.length - 1 && step >= curMax)}
-        showAuto={isRunSlide}
+        canBack={!(page === 0 && step === 0)}
+        canNext={!(page === sequence.length - 1 && step >= curMax)}
+        showAuto={!!simInfo}
         autoPlay={autoPlay}
         onToggleAuto={() => {
           if (autoPlay) setAutoPlay(false)
@@ -794,25 +581,36 @@ export function DoublyLinkedDemo({
         open={askOpen}
         value={askInput}
         err={askErr}
-        helpText={runCfg?.help ?? ''}
+        helpText={section?.ask?.help ?? ''}
         onChange={(v) => {
           setAskInput(v)
           setAskErr('')
         }}
         onClose={() => setAskOpen(false)}
         onSubmit={() => {
-          if (!runCfg) return
+          if (!section?.ask) return
           const v = askInput.trim()
+          if (!v || v === section.ask.value) {
+            setCustomInputs((p) => {
+              const next = { ...p }
+              delete next[slide]
+              return next
+            })
+            setSteps((p) => ({ ...p, [slide]: 0 }))
+            setAskOpen(false)
+            return
+          }
           try {
+            const parsed = parseDllQuestion(section.name, v)
             simulateLMachine({
               code: DLL_CODE,
-              spec: runCfg.spec,
-              init: () => buildL('d', runCfg.initial),
+              spec: DLL_SPEC,
+              init: () => buildL('d', parsed.initial),
               ops: dllOps,
               row: () => [],
-              input: v,
+              input: parsed.input,
             })
-            setNumStrs((p) => ({ ...p, [slide]: v }))
+            setCustomInputs((p) => ({ ...p, [slide]: v }))
             setSteps((p) => ({ ...p, [slide]: 0 }))
             setAskOpen(false)
           } catch (err) {

@@ -1,9 +1,6 @@
 import { DemoHeader, useClassSlides } from '../../ClassSlides'
-import { ClassFilm } from '../../ClassFilm'
-import { UnitBoard, sections, traceHint } from '../../UnitBoard'
+import { UnitBoard, sections, traceHint, type SourceLesson } from '../../UnitBoard'
 import source from '../../board-data/10.json'
-import { lessonSequence, VIDEO, EXPLORE } from '../../../../../lessonSequence'
-import { TraceWorkshop, type Case } from '../../../../../TraceWorkshop'
 import { boardNavigation } from '../../../../../boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
 import {
@@ -16,21 +13,18 @@ import {
   adrL,
   buildL,
   chainL,
-  cloneLState,
-  lineNo,
-  parseOps,
   simulateLMachine,
   slotL,
   tidyL,
   valsL,
   type EmitFn,
-  type LFrame,
   type LState,
   type OpSpec,
 } from '../../../../../lessonPrimitives'
 
-const SLIDES = sections(source)
-const sequence = lessonSequence(SLIDES)
+const lessonSource = source as unknown as SourceLesson
+const SLIDES = sections(lessonSource)
+const sequence = SLIDES.map((s, id) => ({ ...s, id }))
 
 const SLL_CODE = {
   decl: `struct node {
@@ -127,29 +121,6 @@ struct node *head = NULL;`,
   head = prev;
 }`,
 }
-
-const FULL_PROG = `#include <stdio.h>
-#include <stdlib.h>
-${SLL_CODE.decl}
-${SLL_CODE.insertBegin}
-${SLL_CODE.insertEnd}
-${SLL_CODE.insertAfter}
-${SLL_CODE.deleteFirst}
-${SLL_CODE.deleteValue}
-${SLL_CODE.search}
-${SLL_CODE.display}
-${SLL_CODE.reverse}
-int main() {
-  insertBegin(20); insertBegin(10);
-  insertEnd(40); insertAfter(20, 30);
-  display();
-  printf("[%d] ", search(30));
-  reverse(); display();
-  deleteFirst(); deleteValue(20);
-  deleteValue(99);
-  display();
-  return 0;
-}`
 
 const V = (s: LState, t: string) => s.n[t].v
 
@@ -582,47 +553,10 @@ const sllOps: Record<string, (s: LState, args: (number | string)[], emit: EmitFn
   },
 }
 
-const SLIDE_RUN_CONFIG: Record<
-  number,
-  { title: string; startMsg: string; spec: OpSpec; initial: number[]; defInput: string; help: string }
-> = {
-  1: {
-    title: 'Insert:',
-    startMsg: 'head = NULL, the list is empty.',
-    spec: { begin: ['num'], end: ['num'], after: ['num', 'num'] },
-    initial: [],
-    defInput: 'begin 20, begin 10, end 40, after 20 30',
-    help: 'Allowed: begin num, end num, after key num. "after 20 30" puts 30 after 20.',
-  },
-  2: {
-    title: 'Delete:',
-    startMsg: 'We start with 10, 20, 30, 40.',
-    spec: { first: [], value: ['num'] },
-    initial: [10, 20, 30, 40],
-    defInput: 'first, value 30, value 99',
-    help: 'Allowed: first, value num (max 12 steps).',
-  },
-  3: {
-    title: 'Traverse and search:',
-    startMsg: 'To see any node, we must start from head.',
-    spec: { show: [], find: ['num'] },
-    initial: [10, 20, 30, 40],
-    defInput: 'show, find 30',
-    help: 'Allowed: show, find num (max 12 steps).',
-  },
-  4: {
-    title: 'Turn the list around:',
-    startMsg: 'We reverse the list without making a new list.',
-    spec: { reverse: [] },
-    initial: [10, 20, 30, 40],
-    defInput: 'reverse',
-    help: 'Allowed: reverse.',
-  },
-}
-
-const PLAY_SPEC: OpSpec = {
+const SLL_SPEC: OpSpec = {
   begin: ['num'],
   end: ['num'],
+  after: ['num', 'num'],
   first: [],
   value: ['num'],
   find: ['num'],
@@ -630,63 +564,48 @@ const PLAY_SPEC: OpSpec = {
   reverse: [],
 }
 
-const workshopCases: Case[] = [
-  {
-    label: 'Reverse',
-    input: 'reverse',
-    question: 'Before reversing the first arrow, what must we save?',
-    options: [
-      ['10', 'The current value cannot lead us to the remaining nodes.'],
-      ['Address of 20', 'Yes. nxt keeps the rest reachable after 10 points to NULL.'],
-      ['NULL', 'NULL marks the new end, but cannot recover the rest.'],
-    ],
-    correct: 1,
-    teach:
-      'Stop when 10 points to NULL. Start at head. Can you reach 20? Now start at nxt and follow the remaining links.',
-    exit: 'Which address becomes head?',
-    reason:
-      'Read prev when cur becomes NULL. It holds the address of 30. Only the links and head changed.',
-  },
-  {
-    label: 'New head',
-    input: 'begin 5',
-    question: 'What should the new node point to?',
-    options: [
-      ['Old head', 'Yes. The link keeps all three original nodes reachable.'],
-      ['NULL', 'That would disconnect the old list.'],
-    ],
-    correct: 0,
-    teach: 'Cover the code. Ask which assignment must happen first.',
-    exit: 'What if the old head were NULL?',
-    reason: 'The same two assignments create a one-node list.',
-  },
-  {
-    label: 'Bypass',
-    input: 'value 20',
-    question: 'Which link must change to remove 20?',
-    options: [
-      ['10.next', 'Correct. Redirect it to 30 before freeing 20.'],
-      ['30.next', 'That link describes what comes after 30.'],
-    ],
-    correct: 0,
-    teach: 'Have a student point to the incoming arrow.',
-    exit: 'What changes for deletion of 10?',
-    reason: 'The incoming reference is head itself.',
-  },
-  {
-    label: 'Missing key',
-    input: 'find 99',
-    question: 'When can the search safely report failure?',
-    options: [
-      ['At 30', 'Check its next link first.'],
-      ['At NULL', 'Correct. Every reachable item has been checked.'],
-    ],
-    correct: 1,
-    teach: 'Count comparisons separately from pointer moves.',
-    exit: 'Could the address of 30 be computed from head alone?',
-    reason: 'No. The addresses need not be consecutive. Follow next.',
-  },
-]
+function parseNums(text: string): number[] {
+  if (/^empty$/i.test(text.trim())) return []
+  const parts = text.trim().split(/[\s,]+/).filter(Boolean)
+  const nums = parts.map((p) => {
+    if (!/^-?\d+$/.test(p)) throw new Error(`Invalid number "${p}".`)
+    return Number(p)
+  })
+  if (nums.length > 4) throw new Error('Use up to 4 values.')
+  return nums
+}
+
+function parseSllQuestion(
+  slideName: string,
+  raw: string,
+): { initial: number[]; input: string; defaultFn: string } {
+  const trimmed = raw.trim()
+  if (slideName === 'Memory and search') {
+    const [left, right] = trimmed.split('|').map((x) => x.trim())
+    if (right === undefined) throw new Error('Use "values | target" (e.g. 10 20 30 | 30).')
+    const initial = parseNums(left || 'empty')
+    const target = parseNums(right)
+    if (target.length !== 1) throw new Error('Give one value to search for.')
+    return { initial, input: `find ${target[0]}`, defaultFn: 'search' }
+  }
+  if (slideName === 'Insert') {
+    const mapped = trimmed
+      .replace(/\binsertBegin\b/g, 'begin')
+      .replace(/\binsertEnd\b/g, 'end')
+      .replace(/\binsertAfter\b/g, 'after')
+    return { initial: [], input: mapped, defaultFn: 'insertBegin' }
+  }
+  if (slideName === 'Delete') {
+    const [left, right] = trimmed.split('|').map((x) => x.trim())
+    if (right === undefined) throw new Error('Use "values | deletions" (e.g. 10 20 30 | 10 30).')
+    const initial = parseNums(left || 'empty')
+    const dels = parseNums(right)
+    if (!dels.length || dels.length > 5) throw new Error('Use 1 to 5 values to delete.')
+    return { initial, input: dels.map((v) => `value ${v}`).join(', '), defaultFn: 'deleteValue' }
+  }
+  const initial = parseNums(trimmed || 'empty')
+  return { initial, input: 'reverse', defaultFn: 'reverse' }
+}
 
 export function SinglyLinkedDemo({
   isFullscreen,
@@ -698,48 +617,39 @@ export function SinglyLinkedDemo({
 }) {
   const [page, setPage] = useState(0)
   const slide = sequence[page].id
+  const section = lessonSource.slides[slide]
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [autoPlay, setAutoPlay] = useState(false)
   const [copied, setCopied] = useState(false)
 
-  const [numStrs, setNumStrs] = useState<Record<number, string>>({
-    1: SLIDE_RUN_CONFIG[1].defInput,
-    2: SLIDE_RUN_CONFIG[2].defInput,
-    3: SLIDE_RUN_CONFIG[3].defInput,
-    4: SLIDE_RUN_CONFIG[4].defInput,
-  })
+  const [customInputs, setCustomInputs] = useState<Record<number, string>>({})
   const [askOpen, setAskOpen] = useState(false)
   const [askInput, setAskInput] = useState('')
   const [askErr, setAskErr] = useState('')
 
-  const [playVal, setPlayVal] = useState('25')
-  const [playState, setPlayState] = useState<LState>(() => buildL('s', [10, 20, 30]))
-  const [playQueue, setPlayQueue] = useState<LFrame[]>([])
-  const [playCur, setPlayCur] = useState<LFrame | null>(null)
-
-  const runCfg = SLIDE_RUN_CONFIG[slide]
-  const numSim = useMemo(() => {
-    const cfg = SLIDE_RUN_CONFIG[slide]
-    if (!cfg) return null
-    return simulateLMachine({
+  const customInput = customInputs[slide]
+  const simInfo = useMemo(() => {
+    if (!customInput || !section?.ask) return null
+    const parsed = parseSllQuestion(section.name, customInput)
+    const sim = simulateLMachine({
       code: SLL_CODE,
-      spec: cfg.spec,
-      init: () => buildL('s', cfg.initial),
+      spec: SLL_SPEC,
+      init: () => buildL('s', parsed.initial),
       ops: sllOps,
       row: (s, op, res) => {
         const list = valsL(s, s.ptr.head)
         return [`${op.raw}${res ? ` (${res})` : ''}`, list.length ? list.join(' ') : 'empty']
       },
-      input: numStrs[slide],
+      input: parsed.input,
     })
-  }, [slide, numStrs])
+    return { ...sim, defaultFn: parsed.defaultFn }
+  }, [customInput, section])
 
-  const isRunSlide = slide >= 1 && slide <= 4
-  const curMax = isRunSlide && numSim ? numSim.frames.length : (SLIDES[slide]?.max ?? 0)
+  const curMax = simInfo ? simInfo.frames.length : (SLIDES[slide]?.max ?? 0)
   const step = Math.min(steps[slide] ?? 0, curMax)
 
   useEffect(() => {
-    if (!autoPlay || !isRunSlide) return
+    if (!autoPlay || !simInfo) return
     if (step >= curMax) {
       setAutoPlay(false)
       return
@@ -748,18 +658,7 @@ export function SinglyLinkedDemo({
       setSteps((p) => ({ ...p, [slide]: Math.min(curMax, (p[slide] ?? 0) + 1) }))
     }, 1800)
     return () => clearTimeout(id)
-  }, [autoPlay, isRunSlide, slide, step, curMax])
-
-  useEffect(() => {
-    if (!playQueue.length) return
-    const id = setTimeout(() => {
-      const [nextFr, ...rest] = playQueue
-      setPlayCur(nextFr)
-      setPlayState(nextFr.state)
-      setPlayQueue(rest)
-    }, 950)
-    return () => clearTimeout(id)
-  }, [playQueue])
+  }, [autoPlay, simInfo, slide, step, curMax])
 
   const controls = useClassSlides(
     sequence,
@@ -773,52 +672,21 @@ export function SinglyLinkedDemo({
   )
   const { goNext, goBack } = controls
 
-  const triggerPlayOp = (cmd: string) => {
-    if (playQueue.length) return
-    const st = cloneLState(playState)
-    tidyL(st)
-    const parsed = parseOps(PLAY_SPEC, cmd)[0]
-    const out: LFrame[] = []
-    sllOps[parsed.k](st, parsed.args, (fn, hot, note, say, calc = '', c = '') => {
-      const hotArr = (Array.isArray(hot) ? hot : [hot]).map((h) => lineNo(SLL_CODE, fn, h))
-      const noteMap: Record<number, string> = {}
-      for (const [k, v] of Object.entries(note)) noteMap[lineNo(SLL_CODE, fn, k)] = String(v)
-      out.push({
-        fn,
-        hot: hotArr,
-        note: noteMap,
-        say,
-        calc,
-        c,
-        log: 0,
-        opIdx: 0,
-        hint: '',
-        state: cloneLState(st),
-      })
-    })
-    if (!out.length) return
-    const [first, ...rest] = out
-    setPlayCur(first)
-    setPlayState(first.state)
-    setPlayQueue(rest)
-  }
-
-  const runNumFrame = isRunSlide && numSim && step > 0 ? numSim.frames[step - 1] : null
-  const defaultFn =
-    slide === 1 ? 'insertBegin' : slide === 2 ? 'deleteFirst' : slide === 3 ? 'display' : 'reverse'
+  const runNumFrame = simInfo && step > 0 ? simInfo.frames[step - 1] : null
+  const defaultFn = simInfo?.defaultFn ?? 'insertBegin'
   const runSeen = useMemo(() => {
     const set = new Set<number>()
-    if (!isRunSlide || !numSim) return set
+    if (!simInfo) return set
     const fn = runNumFrame?.fn ?? defaultFn
-    numSim.frames.slice(0, step).forEach((fr) => {
+    simInfo.frames.slice(0, step).forEach((fr) => {
       if (fr.fn === fn) fr.hot.forEach((l) => set.add(l))
     })
     return set
-  }, [isRunSlide, numSim, step, runNumFrame, defaultFn])
+  }, [simInfo, step, runNumFrame, defaultFn])
 
   const hintText =
     step < curMax
-      ? traceHint(source, slide, step, numSim)
+      ? traceHint(lessonSource, slide, step, simInfo)
       : page < sequence.length - 1
         ? `Next: ${sequence[page + 1].n}`
         : 'End of Singly linked list'
@@ -838,230 +706,137 @@ export function SinglyLinkedDemo({
         onToggleFullscreen={onToggleFullscreen}
       />
 
-      {controls.showVideo ? (
-        <div className="bt-body">
-          <ClassFilm
-            source={source}
+      <div key={slide} ref={boardNavigation} className="bt-body bt-stage">
+        {!simInfo && (
+          <UnitBoard
+            source={lessonSource}
             slide={slide}
-            topic={10}
-            machine={{
-              code: SLL_CODE,
-              init: () => buildL('s', []),
-              spec: { ...PLAY_SPEC, after: ['num', 'num'] },
-              ops: sllOps,
-              row: () => [],
+            step={step}
+            lessonNo={10}
+            onAsk={
+              section?.ask
+                ? () => {
+                    setAutoPlay(false)
+                    setAskInput(customInput ?? section.ask?.value ?? section.defaultVal ?? '')
+                    setAskErr('')
+                    setAskOpen(true)
+                  }
+                : undefined
+            }
+          />
+        )}
+
+        {simInfo && (
+          <div className="bt-run-grid">
+            <div className="bt-run-left">
+              <div className="bt-qbar">
+                <b>{section.name}:</b>
+                <div className="bt-ops-bar">
+                  {simInfo.parsed.map((op, i) => (
+                    <span key={i} className={`bt-op ${runNumFrame?.opIdx === i ? 'on' : ''}`}>
+                      {op.raw}
+                    </span>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="bt-btn"
+                  style={{ marginLeft: 'auto', padding: '5px 10px', fontSize: 13 }}
+                  onClick={() => {
+                    setAutoPlay(false)
+                    setAskInput(customInput ?? section.ask?.value ?? '')
+                    setAskErr('')
+                    setAskOpen(true)
+                  }}
+                >
+                  Change question
+                </button>
+                <button
+                  type="button"
+                  className="bt-btn"
+                  style={{ padding: '5px 10px', fontSize: 13 }}
+                  onClick={() => {
+                    setAutoPlay(false)
+                    setCustomInputs((p) => {
+                      const next = { ...p }
+                      delete next[slide]
+                      return next
+                    })
+                    setSteps((p) => ({ ...p, [slide]: 0 }))
+                  }}
+                >
+                  Reset
+                </button>
+              </div>
+              <div className={`bt-say ${runNumFrame?.c || ''}`}>
+                {runNumFrame ? runNumFrame.say : 'Step through to trace the C code.'}
+              </div>
+              <div className="bt-calc">{runNumFrame ? runNumFrame.calc || '\u00a0' : '\u00a0'}</div>
+              <div className="bt-fl2">
+                <div style={{ flex: '1 1 360px', display: 'flex', justifyContent: 'center' }}>
+                  <FigLView
+                    state={runNumFrame ? runNumFrame.state : simInfo.before}
+                    head={(runNumFrame ? runNumFrame.state : simInfo.before).ptr.head}
+                  />
+                </div>
+                <div className="bt-log">
+                  <table className="bt-table">
+                    <thead>
+                      <tr>
+                        <th>Step</th>
+                        <th>List</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {simInfo.rows.slice(0, runNumFrame?.log ?? 0).map((row, idx, arr) => (
+                        <tr key={idx} className={idx === arr.length - 1 ? 'hot' : ''}>
+                          {row.map((cell, ci) => (
+                            <td key={ci}>{cell}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div className="bt-run-right">
+              <span className="bt-tag">C code, written as it runs</span>
+              <CodeBox
+                code={SLL_CODE[(runNumFrame?.fn ?? defaultFn) as keyof typeof SLL_CODE]}
+                seen={runSeen}
+                hot={runNumFrame?.hot ?? []}
+                note={runNumFrame?.note ?? {}}
+                fin={step === curMax}
+              />
+            </div>
+          </div>
+        )}
+
+        {section?.program !== undefined && (
+          <ProgramView
+            correction="Check malloc before writing to the new node. If allocation fails, the program stops with EXIT_FAILURE."
+            program={section.program}
+            output={section.output ?? ''}
+            copied={copied}
+            onCopy={() => {
+              navigator.clipboard?.writeText(section.program ?? '').then(
+                () => {
+                  setCopied(true)
+                  setTimeout(() => setCopied(false), 1800)
+                },
+                () => {},
+              )
             }}
           />
-        </div>
-      ) : (
-        <div key={slide < 0 ? 'workshop' : slide} ref={boardNavigation} className="bt-body bt-stage">
-          {slide < 0 && (
-            <TraceWorkshop
-              video={slide === VIDEO}
-              onExplore={() => setPage(sequence.findIndex((s) => s.id === EXPLORE))}
-              machine={{
-                code: SLL_CODE,
-                spec: PLAY_SPEC,
-                init: () => {
-                  // Use the three addresses on the Idea memory board throughout this example.
-                  const list = buildL('s', [10, 20, 30])
-                  chainL(list, list.ptr.head).forEach((id, i) => {
-                    list.n[id].ad = [4050, 2000, 3120][i]
-                  })
-                  list.c = 4 // @4050 is already in use
-                  return list
-                },
-                ops: sllOps,
-                row: (s) => [valsL(s, s.ptr.head).join(' ')],
-              }}
-              cases={workshopCases}
-            />
-          )}
-          <UnitBoard source={source} slide={slide} step={step} />
-
-          {isRunSlide && numSim && runCfg && (
-            <div className="bt-run-grid">
-              <div className="bt-run-left">
-                <div className="bt-qbar">
-                  <b>{runCfg.title}</b>
-                  <div className="bt-ops-bar">
-                    {numSim.parsed.map((op, i) => (
-                      <span key={i} className={`bt-op ${runNumFrame?.opIdx === i ? 'on' : ''}`}>
-                        {op.raw}
-                      </span>
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    className="bt-btn"
-                    style={{ marginLeft: 'auto', padding: '5px 10px', fontSize: 13 }}
-                    onClick={() => {
-                      setAutoPlay(false)
-                      setAskInput(numStrs[slide])
-                      setAskErr('')
-                      setAskOpen(true)
-                    }}
-                  >
-                    Change question
-                  </button>
-                </div>
-                <div className={`bt-say ${runNumFrame?.c || ''}`}>
-                  {runNumFrame ? runNumFrame.say : runCfg.startMsg}
-                </div>
-                <div className="bt-calc">{runNumFrame ? runNumFrame.calc || '\u00a0' : '\u00a0'}</div>
-                <div className="bt-fl2">
-                  <div style={{ flex: '1 1 360px', display: 'flex', justifyContent: 'center' }}>
-                    <FigLView
-                      state={runNumFrame ? runNumFrame.state : numSim.before}
-                      head={(runNumFrame ? runNumFrame.state : numSim.before).ptr.head}
-                    />
-                  </div>
-                  <div className="bt-log">
-                    <table className="bt-table">
-                      <thead>
-                        <tr>
-                          <th>Step</th>
-                          <th>List</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {numSim.rows.slice(0, runNumFrame?.log ?? 0).map((row, idx, arr) => (
-                          <tr key={idx} className={idx === arr.length - 1 ? 'hot' : ''}>
-                            {row.map((cell, ci) => (
-                              <td key={ci}>{cell}</td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-              <div className="bt-run-right">
-                <span className="bt-tag">C code, written as it runs</span>
-                <CodeBox
-                  code={SLL_CODE[(runNumFrame?.fn ?? defaultFn) as keyof typeof SLL_CODE]}
-                  seen={runSeen}
-                  hot={runNumFrame?.hot ?? []}
-                  note={runNumFrame?.note ?? {}}
-                  fin={step === curMax}
-                />
-              </div>
-            </div>
-          )}
-
-          {slide === 5 && (
-            <div className="bt-run-grid">
-              <div className="bt-run-left">
-                <fieldset
-                  disabled={playQueue.length > 0}
-                  className="bt-play-bar"
-                  style={{ marginBottom: 12 }}
-                >
-                  <label>
-                    Value{' '}
-                    <input
-                      type="text"
-                      inputMode="text"
-                      aria-invalid={!/^-?\d{1,3}$/.test(playVal.trim())}
-                      value={playVal}
-                      onChange={(e) => setPlayVal(e.target.value)}
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    className="bt-btn"
-                    onClick={() => {
-                      const v = playVal.trim()
-                      if (!/^-?\d{1,3}$/.test(v)) return
-                      triggerPlayOp(`begin ${v}`)
-                      setPlayVal(String(10 + Math.floor(Math.random() * 89)))
-                    }}
-                  >
-                    Add first
-                  </button>
-                  <button
-                    type="button"
-                    className="bt-btn"
-                    onClick={() => {
-                      const v = playVal.trim()
-                      if (!/^-?\d{1,3}$/.test(v)) return
-                      triggerPlayOp(`end ${v}`)
-                      setPlayVal(String(10 + Math.floor(Math.random() * 89)))
-                    }}
-                  >
-                    Add last
-                  </button>
-                  <button type="button" className="bt-btn" onClick={() => triggerPlayOp('first')}>
-                    Delete first
-                  </button>
-                  <button type="button" className="bt-btn" onClick={() => triggerPlayOp('show')}>
-                    Show
-                  </button>
-                  <button type="button" className="bt-btn" onClick={() => triggerPlayOp('reverse')}>
-                    Reverse
-                  </button>
-                  <button
-                    type="button"
-                    className="bt-btn"
-                    onClick={() => {
-                      const picks = ['begin #', 'end #', 'first', 'show', 'reverse']
-                      const pick = picks[Math.floor(Math.random() * picks.length)]
-                      triggerPlayOp(pick.replace('#', String(10 + Math.floor(Math.random() * 89))))
-                    }}
-                  >
-                    Random
-                  </button>
-                  {!/^-?\d{1,3}$/.test(playVal.trim()) && (
-                    <span role="alert">Enter a whole number from -999 to 999.</span>
-                  )}
-                </fieldset>
-                <div className={`bt-say ${playCur?.c || ''}`}>
-                  {playCur ? playCur.say : 'Press a button and watch the code run.'}
-                </div>
-                <div className="bt-calc">{playCur ? playCur.calc || '\u00a0' : '\u00a0'}</div>
-                <div style={{ display: 'flex', justifyContent: 'center', marginTop: 8 }}>
-                  <FigLView state={playState} head={playState.ptr.head} />
-                </div>
-              </div>
-              <div className="bt-run-right">
-                <span className="bt-tag">C code, running</span>
-                <CodeBox
-                  code={SLL_CODE[(playCur?.fn ?? 'insertBegin') as keyof typeof SLL_CODE]}
-                  seen={new Set()}
-                  hot={playCur?.hot ?? []}
-                  note={playCur?.note ?? {}}
-                  all
-                />
-              </div>
-            </div>
-          )}
-
-          {slide === 9 && (
-            <ProgramView
-              correction="Check malloc before writing to the new node. If allocation fails, the program stops with EXIT_FAILURE."
-              program={FULL_PROG}
-              output="10 20 30 40 [3] 40 30 20 10 Not found 30 10"
-              copied={copied}
-              onCopy={() => {
-                navigator.clipboard?.writeText(FULL_PROG).then(
-                  () => {
-                    setCopied(true)
-                    setTimeout(() => setCopied(false), 1800)
-                  },
-                  () => {},
-                )
-              }}
-            />
-          )}
-        </div>
-      )}
+        )}
+      </div>
 
       <DemoFooter
         hint={controls.hint ?? hintText}
-        canBack={controls.showVideo || !(page === 0 && step === 0)}
-        canNext={!(slide === SLIDES.length - 1 && step >= curMax)}
-        showAuto={isRunSlide}
+        canBack={!(page === 0 && step === 0)}
+        canNext={!(page === sequence.length - 1 && step >= curMax)}
+        showAuto={!!simInfo}
         autoPlay={autoPlay}
         onToggleAuto={() => {
           if (autoPlay) setAutoPlay(false)
@@ -1084,25 +859,36 @@ export function SinglyLinkedDemo({
         open={askOpen}
         value={askInput}
         err={askErr}
-        helpText={runCfg?.help ?? ''}
+        helpText={section?.ask?.help ?? ''}
         onChange={(v) => {
           setAskInput(v)
           setAskErr('')
         }}
         onClose={() => setAskOpen(false)}
         onSubmit={() => {
-          if (!runCfg) return
+          if (!section?.ask) return
           const v = askInput.trim()
+          if (!v || v === section.ask.value) {
+            setCustomInputs((p) => {
+              const next = { ...p }
+              delete next[slide]
+              return next
+            })
+            setSteps((p) => ({ ...p, [slide]: 0 }))
+            setAskOpen(false)
+            return
+          }
           try {
+            const parsed = parseSllQuestion(section.name, v)
             simulateLMachine({
               code: SLL_CODE,
-              spec: runCfg.spec,
-              init: () => buildL('s', runCfg.initial),
+              spec: SLL_SPEC,
+              init: () => buildL('s', parsed.initial),
               ops: sllOps,
               row: () => [],
-              input: v,
+              input: parsed.input,
             })
-            setNumStrs((p) => ({ ...p, [slide]: v }))
+            setCustomInputs((p) => ({ ...p, [slide]: v }))
             setSteps((p) => ({ ...p, [slide]: 0 }))
             setAskOpen(false)
           } catch (err) {

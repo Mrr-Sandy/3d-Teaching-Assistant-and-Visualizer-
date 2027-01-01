@@ -1,9 +1,6 @@
 import { DemoHeader, useClassSlides } from '../../ClassSlides'
-import { ClassFilm } from '../../ClassFilm'
-import { UnitBoard, lessonFrames, sections, traceHint } from '../../UnitBoard'
+import { UnitBoard, sections, traceHint, type SourceLesson } from '../../UnitBoard'
 import source from '../../board-data/9.json'
-import { lessonSequence, VIDEO, EXPLORE } from '../../../../../lessonSequence'
-import { TraceWorkshop, type Case } from '../../../../../TraceWorkshop'
 import { boardNavigation } from '../../../../../boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
 import {
@@ -15,20 +12,18 @@ import {
   addN,
   adrL,
   chainL,
-  cloneLState,
   lineNo,
   newL,
-  parseOps,
   simulateLMachine,
   tidyL,
   type EmitFn,
-  type LFrame,
   type LState,
   type OpSpec,
 } from '../../../../../lessonPrimitives'
 
-const SLIDES = sections(source)
-const sequence = lessonSequence(SLIDES)
+const lessonSource = source as unknown as SourceLesson
+const SLIDES = sections(lessonSource)
+const sequence = SLIDES.map((s, id) => ({ ...s, id }))
 
 const PQ_CODE = {
   decl: `struct node {
@@ -65,21 +60,6 @@ struct node *front = NULL;`,
   return x;
 }`,
 }
-
-const FULL_PROG = `#include <stdio.h>
-#include <stdlib.h>
-${PQ_CODE.decl}
-${PQ_CODE.insert}
-${PQ_CODE.del}
-int main() {
-  insert('A', 3); insert('B', 1);
-  insert('C', 2); insert('D', 2);
-  printf("%c ", del());
-  printf("%c ", del());
-  printf("%c ", del());
-  printf("%c", del());
-  return 0;
-}`
 
 const PQ_SPEC: OpSpec = {
   insert: ['letter', 'num'],
@@ -251,62 +231,24 @@ const pqMachineCfg = {
   },
 }
 
-const workshopCases: Case[] = [
-  {
-    label: 'Equal ranks',
-    input: 'insert A 3, insert B 1, insert C 2, insert D 2',
-    question: 'C came first. D also has rank 2. Where will D go?',
-    options: [
-      ['Before B', 'Rank 1 outranks rank 2 here.'],
-      ['Before C', 'C arrived earlier. Check the equality in the loop.'],
-      ['After C', 'Yes. The loop passes C on equality and stops before A.'],
-    ],
-    correct: 2,
-    teach:
-      'Cover the letters and read the ranks. Now uncover C and D. Which part of <= lets C keep its place?',
-    exit: 'What if the loop used < instead?',
-    reason: 'D would go before C in this example. Ties would lose their arrival order.',
-  },
-  {
-    label: 'Urgent arrival',
-    input: 'insert A 3, insert B 2, insert C 1',
-    question: 'Which job becomes front?',
-    options: [
-      ['A', 'A arrived first but has rank 3.'],
-      ['C', 'Correct. Rank 1 wins before the scan begins.'],
-    ],
-    correct: 1,
-    teach: 'Contrast arrival order with service order.',
-    exit: 'Could a rank 3 job wait indefinitely?',
-    reason: 'Yes, if higher-ranked jobs keep arriving before each removal.',
-  },
-  {
-    label: 'Serve one',
-    input: 'insert B 1, insert C 2, insert D 2, delete',
-    question: 'After serving B, which job is next?',
-    options: [
-      ['D', 'D joined after C.'],
-      ['C', 'Yes. Only front moves. The list was already ordered.'],
-    ],
-    correct: 1,
-    teach: 'Ask students to count comparisons during deletion.',
-    exit: 'Where is the linear work?',
-    reason: 'An insert may scan the entire list. Removing front takes constant time.',
-  },
-  {
-    label: 'Empty queue',
-    input: 'delete',
-    question: 'What can we read when front is NULL?',
-    options: [
-      ['Nothing', 'Correct. Stop before dereferencing front.'],
-      ['The last job', 'A removed node is no longer available.'],
-    ],
-    correct: 0,
-    teach: 'Ask which check prevents an invalid read.',
-    exit: 'Could rank zero be valid?',
-    reason: 'Yes. Emptiness is tested with front, independently of rank.',
-  },
-]
+function parsePriorityQuestion(raw: string, isDelete: boolean): string {
+  const trimmed = raw.trim()
+  if (/^empty$/i.test(trimmed)) return isDelete ? 'delete' : ''
+  if (/^(insert|delete)\b/i.test(trimmed)) return trimmed
+  const tokens = trimmed.split(/[\s,]+/).filter(Boolean)
+  if (!tokens.length || tokens.length > 4) {
+    throw new Error('Enter up to four items like A3 B1 C2 D2, or type empty.')
+  }
+  const cmds = tokens.map((tok) => {
+    const m = /^([A-Za-z])(\d+)$/.exec(tok)
+    if (!m) throw new Error(`Invalid item "${tok}". Use a letter followed by priority (e.g. A3).`)
+    return `insert ${m[1].toUpperCase()} ${m[2]}`
+  })
+  if (isDelete) {
+    for (let i = 0; i <= tokens.length; i++) cmds.push('delete')
+  }
+  return cmds.join(', ')
+}
 
 export function PriorityQueueDemo({
   isFullscreen,
@@ -318,62 +260,38 @@ export function PriorityQueueDemo({
 }) {
   const [page, setPage] = useState(0)
   const slide = sequence[page].id
+  const section = lessonSource.slides[slide]
   const [steps, setSteps] = useState<Record<number, number>>({})
   const [autoPlay, setAutoPlay] = useState(false)
   const [copied, setCopied] = useState(false)
 
-  const [numStr, setNumStr] = useState('insert A 3, insert B 1, insert C 2, insert D 2, delete, delete')
+  const [customInputs, setCustomInputs] = useState<Record<number, string>>({})
   const [askOpen, setAskOpen] = useState(false)
   const [askInput, setAskInput] = useState('')
   const [askErr, setAskErr] = useState('')
 
-  const [playState, setPlayState] = useState<LState>(() => {
-    const sim = simulateLMachine({ ...pqMachineCfg, input: 'insert A 3, insert B 1' })
-    const last = cloneLState(sim.frames[sim.frames.length - 1].state)
-    tidyL(last)
-    return last
-  })
-  const [playQueue, setPlayQueue] = useState<LFrame[]>([])
-  const [playCur, setPlayCur] = useState<LFrame | null>(null)
-
+  const customInput = customInputs[slide]
   const numSim = useMemo(() => {
-    const sim = simulateLMachine({ ...pqMachineCfg, input: numStr })
-    return {
-      ...sim,
-      frames: lessonFrames(
-        source.slides[2],
-        numStr,
-        sim.frames,
-        (frame, previous) =>
-          frame.fn === 'del' && previous.hot.includes(lineNo(PQ_CODE, 'del', 'front = front->next')),
-      ),
-    }
-  }, [numStr])
-  const curMax = slide === 2 ? numSim.frames.length : (SLIDES[slide]?.max ?? 0)
+    if (!customInput) return null
+    const opsStr = parsePriorityQuestion(customInput, section?.name === 'Delete')
+    if (!opsStr) return null
+    return simulateLMachine({ ...pqMachineCfg, input: opsStr })
+  }, [customInput, section?.name])
+
+  const curMax = numSim ? numSim.frames.length : (SLIDES[slide]?.max ?? 0)
   const step = Math.min(steps[slide] ?? 0, curMax)
 
   useEffect(() => {
-    if (!autoPlay || slide !== 2) return
+    if (!autoPlay || !numSim) return
     if (step >= curMax) {
       setAutoPlay(false)
       return
     }
     const id = setTimeout(() => {
-      setSteps((p) => ({ ...p, [2]: Math.min(curMax, (p[2] ?? 0) + 1) }))
+      setSteps((p) => ({ ...p, [slide]: Math.min(curMax, (p[slide] ?? 0) + 1) }))
     }, 1800)
     return () => clearTimeout(id)
-  }, [autoPlay, slide, step, curMax])
-
-  useEffect(() => {
-    if (!playQueue.length) return
-    const id = setTimeout(() => {
-      const [nextFr, ...rest] = playQueue
-      setPlayCur(nextFr)
-      setPlayState(nextFr.state)
-      setPlayQueue(rest)
-    }, 950)
-    return () => clearTimeout(id)
-  }, [playQueue])
+  }, [autoPlay, numSim, slide, step, curMax])
 
   const controls = useClassSlides(
     sequence,
@@ -387,50 +305,20 @@ export function PriorityQueueDemo({
   )
   const { goNext, goBack } = controls
 
-  const triggerPlayOp = (cmd: string) => {
-    if (playQueue.length) return
-    const st = cloneLState(playState)
-    tidyL(st)
-    const parsed = parseOps(PQ_SPEC, cmd)[0]
-    const out: LFrame[] = []
-    pqOps[parsed.k](st, parsed.args, (fn, hot, note, say, calc = '', c = '') => {
-      const hotArr = (Array.isArray(hot) ? hot : [hot]).map((h) => lineNo(PQ_CODE, fn, h))
-      const noteMap: Record<number, string> = {}
-      for (const [k, v] of Object.entries(note)) noteMap[lineNo(PQ_CODE, fn, k)] = String(v)
-      out.push({
-        fn,
-        hot: hotArr,
-        note: noteMap,
-        say,
-        calc,
-        c,
-        log: 0,
-        opIdx: 0,
-        hint: '',
-        state: cloneLState(st),
-      })
-    })
-    if (!out.length) return
-    const [first, ...rest] = out
-    setPlayCur(first)
-    setPlayState(first.state)
-    setPlayQueue(rest)
-  }
-
-  const runNumFrame = slide === 2 && step > 0 ? numSim.frames[step - 1] : null
+  const runNumFrame = numSim && step > 0 ? numSim.frames[step - 1] : null
   const runSeen = useMemo(() => {
     const set = new Set<number>()
-    if (slide !== 2) return set
+    if (!numSim) return set
     const fn = runNumFrame?.fn ?? 'insert'
     numSim.frames.slice(0, step).forEach((fr) => {
       if (fr.fn === fn) fr.hot.forEach((l) => set.add(l))
     })
     return set
-  }, [slide, step, numSim, runNumFrame])
+  }, [numSim, step, runNumFrame])
 
   const hintText =
     step < curMax
-      ? traceHint(source, slide, step, numSim)
+      ? traceHint(lessonSource, slide, step, numSim)
       : page < sequence.length - 1
         ? `Next: ${sequence[page + 1].n}`
         : 'End of Priority queue'
@@ -450,175 +338,142 @@ export function PriorityQueueDemo({
         onToggleFullscreen={onToggleFullscreen}
       />
 
-      {controls.showVideo ? (
-        <div className="bt-body">
-          <ClassFilm source={source} slide={slide} topic={9} machine={pqMachineCfg} />
-        </div>
-      ) : (
-        <div key={slide < 0 ? 'workshop' : slide} ref={boardNavigation} className="bt-body bt-stage">
-          {slide < 0 && (
-            <TraceWorkshop
-              video={slide === VIDEO}
-              onExplore={() => setPage(sequence.findIndex((s) => s.id === EXPLORE))}
-              machine={pqMachineCfg}
-              cases={workshopCases}
-            />
-          )}
-          <UnitBoard source={source} slide={slide} step={step} />
+      <div key={slide} ref={boardNavigation} className="bt-body bt-stage">
+        {!numSim && (
+          <UnitBoard
+            source={lessonSource}
+            slide={slide}
+            step={step}
+            lessonNo={9}
+            onAsk={
+              section?.ask
+                ? () => {
+                    setAutoPlay(false)
+                    setAskInput(customInput ?? section.ask?.value ?? section.defaultVal ?? '')
+                    setAskErr('')
+                    setAskOpen(true)
+                  }
+                : undefined
+            }
+          />
+        )}
 
-          {slide === 2 && (
-            <div className="bt-run-grid">
-              <div className="bt-run-left">
-                <div className="bt-qbar">
-                  <b>Do these:</b>
-                  <div className="bt-ops-bar">
-                    {numSim.parsed.map((op, i) => (
-                      <span key={i} className={`bt-op ${runNumFrame?.opIdx === i ? 'on' : ''}`}>
-                        {op.raw}
-                      </span>
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    className="bt-btn"
-                    style={{ marginLeft: 'auto', padding: '5px 10px', fontSize: 13 }}
-                    onClick={() => {
-                      setAutoPlay(false)
-                      setAskInput(numStr)
-                      setAskErr('')
-                      setAskOpen(true)
-                    }}
-                  >
-                    Change question
-                  </button>
+        {numSim && (
+          <div className="bt-run-grid">
+            <div className="bt-run-left">
+              <div className="bt-qbar">
+                <b>Do these:</b>
+                <div className="bt-ops-bar">
+                  {numSim.parsed.map((op, i) => (
+                    <span key={i} className={`bt-op ${runNumFrame?.opIdx === i ? 'on' : ''}`}>
+                      {op.raw}
+                    </span>
+                  ))}
                 </div>
-                <div className={`bt-say ${runNumFrame?.c || ''}`}>
-                  {runNumFrame ? runNumFrame.say : 'Write: insert letter priority.'}
-                </div>
-                <div className="bt-calc">{runNumFrame ? runNumFrame.calc || '\u00a0' : '\u00a0'}</div>
-                <div className="bt-fl2">
-                  <div style={{ flex: '1 1 360px', display: 'flex', justifyContent: 'center' }}>
-                    <FigLView
-                      state={runNumFrame ? runNumFrame.state : numSim.before}
-                      head={(runNumFrame ? runNumFrame.state : numSim.before).ptr.front}
-                    />
-                  </div>
-                  <div className="bt-log">
-                    <table className="bt-table">
-                      <thead>
-                        <tr>
-                          <th>Step</th>
-                          <th>Queue, front first</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {numSim.rows.slice(0, runNumFrame?.log ?? 0).map((row, idx, arr) => (
-                          <tr key={idx} className={idx === arr.length - 1 ? 'hot' : ''}>
-                            {row.map((cell, ci) => (
-                              <td key={ci}>{cell}</td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-              <div className="bt-run-right">
-                <span className="bt-tag">C code, written as it runs</span>
-                <CodeBox
-                  code={PQ_CODE[runNumFrame?.fn as keyof typeof PQ_CODE] ?? PQ_CODE.insert}
-                  seen={runSeen}
-                  hot={runNumFrame?.hot ?? []}
-                  note={runNumFrame?.note ?? {}}
-                  fin={step === curMax}
-                />
-              </div>
-            </div>
-          )}
-
-          {slide === 3 && (
-            <div className="bt-run-grid">
-              <div className="bt-run-left">
-                <fieldset
-                  disabled={playQueue.length > 0}
-                  className="bt-play-bar"
-                  style={{ marginBottom: 12 }}
+                <button
+                  type="button"
+                  className="bt-btn"
+                  style={{ marginLeft: 'auto', padding: '5px 10px', fontSize: 13 }}
+                  onClick={() => {
+                    setAutoPlay(false)
+                    setAskInput(customInput ?? section?.ask?.value ?? '')
+                    setAskErr('')
+                    setAskOpen(true)
+                  }}
                 >
-                  <button type="button" className="bt-btn" onClick={() => triggerPlayOp('insert X 1')}>
-                    Insert, priority 1
-                  </button>
-                  <button type="button" className="bt-btn" onClick={() => triggerPlayOp('insert Y 2')}>
-                    Priority 2
-                  </button>
-                  <button type="button" className="bt-btn" onClick={() => triggerPlayOp('insert Z 3')}>
-                    Priority 3
-                  </button>
-                  <button type="button" className="bt-btn" onClick={() => triggerPlayOp('delete')}>
-                    Delete
-                  </button>
-                  <button
-                    type="button"
-                    className="bt-btn"
-                    onClick={() => {
-                      const picks = ['insert X 1', 'insert Y 2', 'insert Z 3', 'delete']
-                      triggerPlayOp(picks[Math.floor(Math.random() * picks.length)])
-                    }}
-                  >
-                    Random
-                  </button>
-                </fieldset>
-                <div className={`bt-say ${playCur?.c || ''}`}>
-                  {playCur ? playCur.say : 'Press a button and watch the code run.'}
-                </div>
-                <div className="bt-calc">{playCur ? playCur.calc || '\u00a0' : '\u00a0'}</div>
-                <div style={{ display: 'flex', justifyContent: 'center', marginTop: 8 }}>
-                  <FigLView state={playState} head={playState.ptr.front} />
-                </div>
+                  Change question
+                </button>
+                <button
+                  type="button"
+                  className="bt-btn"
+                  style={{ padding: '5px 10px', fontSize: 13 }}
+                  onClick={() => {
+                    setAutoPlay(false)
+                    setCustomInputs((p) => {
+                      const next = { ...p }
+                      delete next[slide]
+                      return next
+                    })
+                    setSteps((p) => ({ ...p, [slide]: 0 }))
+                  }}
+                >
+                  Reset
+                </button>
               </div>
-              <div className="bt-run-right">
-                <span className="bt-tag">C code, running</span>
-                <CodeBox
-                  code={PQ_CODE[playCur?.fn as keyof typeof PQ_CODE] ?? PQ_CODE.insert}
-                  seen={new Set()}
-                  hot={playCur?.hot ?? []}
-                  note={playCur?.note ?? {}}
-                  all
-                />
+              <div className={`bt-say ${runNumFrame?.c || ''}`}>
+                {runNumFrame ? runNumFrame.say : 'Write: insert letter priority.'}
+              </div>
+              <div className="bt-calc">{runNumFrame ? runNumFrame.calc || '\u00a0' : '\u00a0'}</div>
+              <div className="bt-fl2">
+                <div style={{ flex: '1 1 360px', display: 'flex', justifyContent: 'center' }}>
+                  <FigLView
+                    state={runNumFrame ? runNumFrame.state : numSim.before}
+                    head={(runNumFrame ? runNumFrame.state : numSim.before).ptr.front}
+                  />
+                </div>
+                <div className="bt-log">
+                  <table className="bt-table">
+                    <thead>
+                      <tr>
+                        <th>Step</th>
+                        <th>Queue, front first</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {numSim.rows.slice(0, runNumFrame?.log ?? 0).map((row, idx, arr) => (
+                        <tr key={idx} className={idx === arr.length - 1 ? 'hot' : ''}>
+                          {row.map((cell, ci) => (
+                            <td key={ci}>{cell}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
-          )}
+            <div className="bt-run-right">
+              <span className="bt-tag">C code, written as it runs</span>
+              <CodeBox
+                code={PQ_CODE[runNumFrame?.fn as keyof typeof PQ_CODE] ?? PQ_CODE.insert}
+                seen={runSeen}
+                hot={runNumFrame?.hot ?? []}
+                note={runNumFrame?.note ?? {}}
+                fin={step === curMax}
+              />
+            </div>
+          </div>
+        )}
 
-          {slide === 6 && (
-            <ProgramView
-              correction="Check malloc before writing to the new node. If allocation fails, insert returns without changing the queue."
-              program={FULL_PROG}
-              output="B C D A"
-              copied={copied}
-              onCopy={() => {
-                navigator.clipboard?.writeText(FULL_PROG).then(
-                  () => {
-                    setCopied(true)
-                    setTimeout(() => setCopied(false), 1800)
-                  },
-                  () => {},
-                )
-              }}
-            />
-          )}
-        </div>
-      )}
+        {section?.program !== undefined && (
+          <ProgramView
+            correction="Check malloc before writing to the new node. If allocation fails, insert returns without changing the queue."
+            program={section.program}
+            output={section.output ?? ''}
+            copied={copied}
+            onCopy={() => {
+              navigator.clipboard?.writeText(section.program ?? '').then(
+                () => {
+                  setCopied(true)
+                  setTimeout(() => setCopied(false), 1800)
+                },
+                () => {},
+              )
+            }}
+          />
+        )}
+      </div>
 
       <DemoFooter
         hint={controls.hint ?? hintText}
-        canBack={controls.showVideo || !(page === 0 && step === 0)}
-        canNext={!(slide === SLIDES.length - 1 && step >= curMax)}
-        showAuto={slide === 2}
+        canBack={!(page === 0 && step === 0)}
+        canNext={!(page === sequence.length - 1 && step >= curMax)}
+        showAuto={!!numSim}
         autoPlay={autoPlay}
         onToggleAuto={() => {
           if (autoPlay) setAutoPlay(false)
           else {
-            if (step >= curMax) setSteps((p) => ({ ...p, [2]: 0 }))
+            if (step >= curMax) setSteps((p) => ({ ...p, [slide]: 0 }))
             setAutoPlay(true)
           }
         }}
@@ -636,7 +491,7 @@ export function PriorityQueueDemo({
         open={askOpen}
         value={askInput}
         err={askErr}
-        helpText="Allowed: insert letter num, delete (max 12 steps)."
+        helpText={section?.ask?.help ?? 'Allowed: A3 B1 C2 D2, or insert letter num, delete.'}
         onChange={(v) => {
           setAskInput(v)
           setAskErr('')
@@ -644,10 +499,21 @@ export function PriorityQueueDemo({
         onClose={() => setAskOpen(false)}
         onSubmit={() => {
           const v = askInput.trim()
+          if (!v || v === section?.ask?.value) {
+            setCustomInputs((p) => {
+              const next = { ...p }
+              delete next[slide]
+              return next
+            })
+            setSteps((p) => ({ ...p, [slide]: 0 }))
+            setAskOpen(false)
+            return
+          }
           try {
-            simulateLMachine({ ...pqMachineCfg, input: v })
-            setNumStr(v)
-            setSteps((p) => ({ ...p, [2]: 0 }))
+            const opsStr = parsePriorityQuestion(v, section?.name === 'Delete')
+            if (opsStr) simulateLMachine({ ...pqMachineCfg, input: opsStr })
+            setCustomInputs((p) => ({ ...p, [slide]: v }))
+            setSteps((p) => ({ ...p, [slide]: 0 }))
             setAskOpen(false)
           } catch (err) {
             setAskErr(err instanceof Error ? err.message : 'Invalid input.')

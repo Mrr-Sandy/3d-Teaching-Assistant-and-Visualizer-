@@ -11,12 +11,12 @@ Match the syllabus ID to the title using [CURRENT.md](../CURRENT.md). Implementa
 | 1 | 1.5 | Infix, Prefix and Postfix Expressions | notation, precedence, grouping, conversion | Translate notation, precedence, grouping, conversion | Interactive trace | Implemented |
 | 1 | 1.6 | Array and linked representation and of queues | front, rear, enqueue, dequeue in both representations | Compare front, rear, enqueue, dequeue in both representations | Interactive trace | Implemented |
 | 1 | 1.7 | Circular queue | wraparound, empty and full | Trace wraparound, empty and full | Interactive trace | Implemented |
-| 1 | 1.8 | D-queue | both ends, restrictions, wrap, boundaries, costs | Predict the affected slot, order and return value | HTML lesson, board video, predictions, editable C trace and lab | Revision implemented |
-| 1 | 1.9 | Priority Queue | priority order and FIFO ties | Predict priority order and FIFO ties | HTML lesson, board video, Explore and C practice | Revised |
-| 1 | 1.10 | Representation of Singly Linked Lists | head, next, NULL | Trace head, next, NULL | HTML lesson, board video, Explore and C practice | Revised |
-| 1 | 1.11 | Two-way Header List | linear header and circular sentinel | Compare linear header and circular sentinel | HTML lesson, board video, Explore and C practice | Revised |
-| 1 | 1.12 | circular linked list | return to head and empty ring | Trace return to head and empty ring | HTML lesson, board video, Explore and C practice | Revised |
-| 1 | 1.13 | Doubly linked list | prev, next and reverse traversal | Trace prev, next and reverse traversal | HTML lesson, board video, Explore and C practice | Revised |
+| 1 | 1.8 | D-queue | both ends, restrictions, wrap, boundaries, costs | Predict the affected slot, order and return value | HTML lesson, voiced board videos (`Video 1–4`), dry-run paper tables (`Change question`), Time & Program | Revised (Aditya 10 -> 8) |
+| 1 | 1.9 | Priority Queue | priority order and FIFO ties | Predict priority order and FIFO ties | HTML lesson, voiced board videos (`Video 1–5`), dry-run paper tables (`Change question`), Time & Program | Revised (Aditya 11 -> 9) |
+| 1 | 1.10 | Representation of Singly Linked Lists | head, next, NULL | Trace head, next, NULL | HTML lesson, voiced board videos (`Video 1–6`), dry-run paper tables (`Change question`), Time & Program | Revised (Aditya 12 -> 10) |
+| 1 | 1.11 | Two-way Header List | linear header and circular sentinel | Compare linear header and circular sentinel | HTML lesson, voiced board videos (`Video 1–4`), dry-run paper tables (`Change question`), Time & Program | Revised (Aditya 15 -> 11) |
+| 1 | 1.12 | circular linked list | return to head and empty ring | Trace return to head and empty ring | HTML lesson, voiced board videos (`Video 1–4`), dry-run paper tables (`Change question`), Time & Program | Revised (Aditya 13 -> 12) |
+| 1 | 1.13 | Doubly linked list | prev, next and reverse traversal | Trace prev, next and reverse traversal | HTML lesson, voiced board videos (`Video 1–4`), dry-run paper tables (`Change question`), Time & Program | Revised (Aditya 14 -> 13) |
 | 2 | 2.1 | General Trees | Preorder | Each non-root node has one parent. Read each row as a parent and its ordered children. | Editable execution trace | Implemented |
 | 2 | 2.2 | Operations | Preorder | Attach a child or remove a leaf. Removing a parent requires handling its descendants first. | Editable execution trace | Implemented |
 | 2 | 2.3 | Trees traversals | Preorder / Postorder / Level order | Predict when the parent is visited relative to its children or its depth. | Editable execution trace | Implemented |
