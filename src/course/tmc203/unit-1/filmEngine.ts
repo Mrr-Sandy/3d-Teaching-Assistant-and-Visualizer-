@@ -11,7 +11,7 @@ export type FilmEl = {
   v?: string | number
   z?: number
   c?: string
-  a?: 'start' | 'middle' | 'end'
+  a?: 'start' | 'middle' | 'end' | number
   i?: string | number
   s?: number
   rx?: number

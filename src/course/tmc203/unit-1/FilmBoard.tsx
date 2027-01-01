@@ -68,7 +68,7 @@ function renderArt(e: FilmEl, seed: number): ReactNode {
         y={0}
         fontSize={e.z || 30}
         className={`b ${c}`}
-        textAnchor={e.a || 'start'}
+        textAnchor={typeof e.a === 'string' ? e.a : 'start'}
       >
         {String(e.v ?? '')}
       </text>
@@ -85,7 +85,7 @@ function renderArt(e: FilmEl, seed: number): ReactNode {
           y={0}
           fontSize={z}
           className="mo"
-          textAnchor={e.a || 'start'}
+          textAnchor={typeof e.a === 'string' ? e.a : 'start'}
         >
           {String(e.v ?? '')}
         </text>
@@ -209,7 +209,7 @@ function renderFilmFrame(frame: FilmFrame, vb: [number, number, number, number],
           }
           const isText = e.k === 't' || e.k === 'code'
           const w = isText ? fW(e) + 30 : (e.w || (e.rx ? e.rx * 2 : 70)) + 20
-          const an = e.a || 'start'
+          const an = typeof e.a === 'string' ? e.a : 'start'
           const x = isText ? (an === 'middle' ? -w / 2 : an === 'end' ? -w : -12) : -w / 2
           return (
             <clipPath key={`cp-${id}`} id={`fq-${uid}-${id}`}>
@@ -259,7 +259,7 @@ function renderFilmFrame(frame: FilmFrame, vb: [number, number, number, number],
             </g>
           )
         } else if (e.k === 'ptr') {
-          const a = fAng(e.a ?? 0) + ((e.off || 0) * Math.PI) / 180
+          const a = fAng(typeof e.a === 'number' ? e.a : 0) + ((e.off || 0) * Math.PI) / 180
           const cos = Math.cos(a)
           const sin = Math.sin(a)
           const pt = (r: number): [number, number] => [FR.x + r * cos, FR.y + r * sin]
