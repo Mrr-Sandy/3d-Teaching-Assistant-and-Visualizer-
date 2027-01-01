@@ -1,13 +1,13 @@
 {
   "developer": "edc91c33-58c0-42be-a48a-b313ae694d93",
   "task": "trees-voice",
-  "summary": "General Trees voice verification",
+  "summary": "General Trees playback verified",
   "files": [
     "src/course/tmc203/unit-2",
     "public/unit2-voice"
   ],
-  "state": "active",
+  "state": "done",
   "branch": "main",
   "base": "6fcc03cde260d8efb3ef6d1977285042f8ea9903",
-  "updated": "2027-01-01T19:42:09.097Z"
+  "updated": "2027-01-01T19:44:08.171Z"
 }
