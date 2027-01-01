@@ -12,6 +12,8 @@ import { VideoStage } from '../../../../../../VideoStage'
 import { ChoiceCheck, phase } from '../../../../../../motion'
 import '../../../../../../dataVideo.css'
 
+const recording = { lesson: 7, video: 3 }
+
 /** 4-slot 3D Ring Carousel */
 function RingCarousel({
   slots,
@@ -204,7 +206,7 @@ function renderScene(beat: CircularProgramBeat, t: number, playing: boolean, tog
 }
 
 export function CircularProgramExplainerVideo() {
-  const p = useStoryPlayer(circularProgramStory, circularProgramDuration)
+  const p = useStoryPlayer(circularProgramStory, circularProgramDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false)
   const next = () => go(step + 1, false)

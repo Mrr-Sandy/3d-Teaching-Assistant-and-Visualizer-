@@ -12,6 +12,8 @@ import { VideoStage } from '../../../../../../VideoStage'
 import { ChoiceCheck, phase } from '../../../../../../motion'
 import '../../../../../../dataVideo.css'
 
+const recording = { lesson: 6, video: 1 }
+
 function QBlock3D({
   x,
   y,
@@ -368,7 +370,7 @@ function renderScene(beat: QueueArrayBeat, t: number, playing: boolean, toggle: 
 }
 
 export function QueueArrayExplainerVideo() {
-  const p = useStoryPlayer(queueArrayStory, queueArrayDuration)
+  const p = useStoryPlayer(queueArrayStory, queueArrayDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false)
   const next = () => go(step + 1, false)

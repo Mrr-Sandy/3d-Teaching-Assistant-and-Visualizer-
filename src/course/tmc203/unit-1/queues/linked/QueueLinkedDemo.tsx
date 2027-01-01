@@ -1084,6 +1084,8 @@ export function QueueLinkedDemo({
   )
 }
 
+const recording = { lesson: 6, video: 5 }
+
 function QueueFilm() {
   const [story] = useState(() => {
     const { frames, ops } = simulateQL('insert 10, insert 20, delete, delete')
@@ -1099,5 +1101,5 @@ function QueueFilm() {
       </>,
     }))
   })
-  return <StoryVideo story={story} name="Linked queue" />
+  return <StoryVideo recording={recording} story={story} name="Linked queue" />
 }

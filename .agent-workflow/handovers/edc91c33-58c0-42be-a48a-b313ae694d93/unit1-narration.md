@@ -1,0 +1,3 @@
+# Unit 1 narration through Circular queue
+
+Completed locally on 12f370d. See the [unit report](../../units/unit-01.md) and [voice skill](../../../.agents/skills/slate-voiceover/SKILL.md). Keep Basic Terminology video 1 intact. Added 35 videos across public/unit1-voice/1.json through 7.json. Dynamic memory uses 2/7 and Linked queue uses 6/5 via ClassFilm. Both begin playback on video entry. Remaining scenes use the existing story player. Source takes and cue boundaries remain local in ignored artifacts/unit1-narration. No browser or build checks requested. No code published. Stop before D-queue.

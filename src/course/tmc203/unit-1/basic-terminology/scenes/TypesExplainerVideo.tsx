@@ -16,6 +16,8 @@ import { useStoryPlayer } from '../../../../../useDataPlayer'
 import { ChoiceCheck, Connector, NetworkMotion, phase } from '../../../../../motion'
 import '../../../../../dataVideo.css'
 
+const recording = { lesson: 1, video: 3 }
+
 type Pose = { beat: TypesBeat; t: number }
 
 function PrimitiveSplitScene({ beat, t }: Pose) {
@@ -273,7 +275,7 @@ function TypesQuiz({ stop }: { stop: () => void }) {
 }
 
 export function TypesExplainerVideo() {
-  const p = useStoryPlayer(typesStory, typesDuration)
+  const p = useStoryPlayer(typesStory, typesDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false),
     next = () => go(step + 1, false)

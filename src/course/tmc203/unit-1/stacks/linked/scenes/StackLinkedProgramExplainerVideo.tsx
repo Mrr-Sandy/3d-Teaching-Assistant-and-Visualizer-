@@ -13,6 +13,8 @@ import { VideoStage } from '../../../../../../VideoStage'
 import { ChoiceCheck, Connector, phase } from '../../../../../../motion'
 import '../../../../../../dataVideo.css'
 
+const recording = { lesson: 4, video: 5 }
+
 function LinkedProgramScene({ beat, t }: { beat: StackLinkedProgramBeat; t: number }) {
   const anim = phase(t, 240, 560)
   const nodes =
@@ -151,7 +153,7 @@ function renderScene(beat: StackLinkedProgramBeat, t: number, playing: boolean, 
 }
 
 export function StackLinkedProgramExplainerVideo() {
-  const p = useStoryPlayer(stackLinkedProgramStory, stackLinkedProgramDuration)
+  const p = useStoryPlayer(stackLinkedProgramStory, stackLinkedProgramDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false)
   const next = () => go(step + 1, false)

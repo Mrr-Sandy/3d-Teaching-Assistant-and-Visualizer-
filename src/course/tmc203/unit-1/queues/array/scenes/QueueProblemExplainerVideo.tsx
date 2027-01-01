@@ -12,6 +12,8 @@ import { VideoStage } from '../../../../../../VideoStage'
 import { ChoiceCheck, phase } from '../../../../../../motion'
 import '../../../../../../dataVideo.css'
 
+const recording = { lesson: 6, video: 2 }
+
 function ProbCube3D({
   x,
   y,
@@ -266,7 +268,7 @@ function renderScene(beat: QueueProblemBeat, t: number, playing: boolean, toggle
 }
 
 export function QueueProblemExplainerVideo() {
-  const p = useStoryPlayer(queueProblemStory, queueProblemDuration)
+  const p = useStoryPlayer(queueProblemStory, queueProblemDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false)
   const next = () => go(step + 1, false)

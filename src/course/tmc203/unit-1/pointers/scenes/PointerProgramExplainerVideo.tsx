@@ -12,6 +12,8 @@ import { VideoStage } from '../../../../../VideoStage'
 import { ChoiceCheck, Connector, phase } from '../../../../../motion'
 import '../../../../../dataVideo.css'
 
+const recording = { lesson: 2, video: 6 }
+
 function ConsoleStrip({ output }: { output: string }) {
   return (
     <div
@@ -313,7 +315,7 @@ function renderScene(beat: PointerProgramBeat, t: number, playing: boolean, togg
 }
 
 export function PointerProgramExplainerVideo() {
-  const p = useStoryPlayer(pointerProgramStory, pointerProgramDuration)
+  const p = useStoryPlayer(pointerProgramStory, pointerProgramDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false)
   const next = () => go(step + 1, false)

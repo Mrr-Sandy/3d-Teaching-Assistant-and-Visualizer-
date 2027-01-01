@@ -12,6 +12,8 @@ import { VideoStage } from '../../../../../../VideoStage'
 import { ChoiceCheck, phase } from '../../../../../../motion'
 import '../../../../../../dataVideo.css'
 
+const recording = { lesson: 3, video: 3 }
+
 function PushConstantScene({ t }: { t: number }) {
   const pulse = phase(t, 280, 560)
   return (
@@ -269,7 +271,7 @@ function renderScene(beat: StackTimeCodeBeat, t: number, playing: boolean, toggl
 }
 
 export function StackTimeCodeExplainerVideo() {
-  const p = useStoryPlayer(stackTimeCodeStory, stackTimeCodeDuration)
+  const p = useStoryPlayer(stackTimeCodeStory, stackTimeCodeDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false)
   const next = () => go(step + 1, false)

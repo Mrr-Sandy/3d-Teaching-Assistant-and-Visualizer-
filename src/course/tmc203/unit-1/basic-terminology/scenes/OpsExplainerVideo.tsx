@@ -19,6 +19,8 @@ import { useStoryPlayer } from '../../../../../useDataPlayer'
 import { ChoiceCheck, MemoryRow, phase } from '../../../../../motion'
 import '../../../../../dataVideo.css'
 
+const recording = { lesson: 1, video: 4 }
+
 type Pose = { beat: OpsBeat; t: number }
 
 function TraverseOrSearchScene({ beat, t }: Pose) {
@@ -161,7 +163,7 @@ function OpsQuiz({ stop }: { stop: () => void }) {
 }
 
 export function OpsExplainerVideo() {
-  const p = useStoryPlayer(opsStory, opsDuration)
+  const p = useStoryPlayer(opsStory, opsDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false),
     next = () => go(step + 1, false)

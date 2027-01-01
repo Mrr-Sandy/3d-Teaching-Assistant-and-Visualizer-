@@ -12,6 +12,8 @@ import { VideoStage } from '../../../../../VideoStage'
 import { ChoiceCheck, Connector, phase } from '../../../../../motion'
 import '../../../../../dataVideo.css'
 
+const recording = { lesson: 2, video: 4 }
+
 /** Custom 3D two-compartment structure box: [ data | next ] */
 function StructBlock3D({
   x,
@@ -368,7 +370,7 @@ function renderScene(beat: PointerStructBeat, t: number, playing: boolean, toggl
 }
 
 export function PointerStructExplainerVideo() {
-  const p = useStoryPlayer(pointerStructStory, pointerStructDuration)
+  const p = useStoryPlayer(pointerStructStory, pointerStructDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false)
   const next = () => go(step + 1, false)

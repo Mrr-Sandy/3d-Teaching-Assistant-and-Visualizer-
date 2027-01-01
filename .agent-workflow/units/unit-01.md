@@ -69,7 +69,7 @@ The video has 27 cues in five chapters. Idea, Numerical, Play and Going back sha
 
 ## 1.1 Basic Terminology
 
-Video 1 uses the approved voice in public/unit1-voice/1.json.
+All seven videos use the approved voice in public/unit1-voice/1.json.
 
 The Data slide shows an interactive register after three Next actions. Select a student, swap twice and check the index, ID and mark. Exercise state is local to the mounted example. The Data video now uses shared primitives and the same reduced-motion preference.
 
@@ -114,13 +114,13 @@ Unit 1.13 · **Doubly linked list** HTML 14. A forward walk can hide a missing p
 
 | Observed reference | What the opening lets the class do |
 | --- | --- |
-| 1.1 Basic Terminology | See names and marks separately before relating them as records. |
-| 1.2 Pointers | Read a value inside a box and its address below. Separate memory allocation from pointer syntax. |
-| 1.3 Array stack | Begin with familiar marks in adjacent slots before introducing top. |
-| 1.4 Linked stack | Use scattered free blocks to motivate a node and link. |
-| 1.5 Expressions | Locate the coloured operator relative to the same two operands before conversion. |
-| 1.6 Queue | Relate a ticket line to the two named ends, then compare storage choices. |
-| 1.7 Circular queue | Show the wasted slot problem before wrapping the index. |
+| 1.1 Basic Terminology | See names and marks separately before relating them as records. Recorded narration for 7 videos in `public/unit1-voice/1.json`. |
+| 1.2 Pointers | Read a value inside a box and its address below. Separate memory allocation from pointer syntax. Recorded narration for 7 videos in `public/unit1-voice/2.json`. |
+| 1.3 Array stack | Begin with familiar marks in adjacent slots before introducing top. Recorded narration for 4 videos in `public/unit1-voice/3.json`. |
+| 1.4 Linked stack | Use scattered free blocks to motivate a node and link. Recorded narration for 5 videos in `public/unit1-voice/4.json`. |
+| 1.5 Expressions | Locate the coloured operator relative to the same two operands before conversion. Recorded narration for 5 videos in `public/unit1-voice/5.json`. |
+| 1.6 Queue | Relate a ticket line to the two named ends, then compare storage choices. Recorded narration for 6 videos in `public/unit1-voice/6.json`. |
+| 1.7 Circular queue | Show the wasted slot problem before wrapping the index. Recorded narration for 3 videos in `public/unit1-voice/7.json`. |
 | 2.1 General Trees | Contrast the familiar linear chain with branching relationships. |
 
 Established across the references are a familiar starting example, a legible diagram beside the explanation, selective ink and teacher-paced navigation. The amount revealed at entry varies. The earlier array and pointer openings hold back detail while the queue explains several rules together. The interpretation guiding this pass was to preserve each source reveal, then animate the change most likely to confuse the class. A ring is specific to wrap or return, and a value alone cannot identify a node. The visible Video tab follows the workspace instruction even where older references embed the film within a slide.

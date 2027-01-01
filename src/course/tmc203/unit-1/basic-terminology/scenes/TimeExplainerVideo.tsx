@@ -14,6 +14,8 @@ import { useStoryPlayer } from '../../../../../useDataPlayer'
 import { ChoiceCheck, Stroke, phase } from '../../../../../motion'
 import '../../../../../dataVideo.css'
 
+const recording = { lesson: 1, video: 7 }
+
 type Pose = { beat: TimeBeat; t: number }
 
 function GrowthCompareScene({ beat, t }: Pose) {
@@ -272,7 +274,7 @@ function TimeQuiz({ stop }: { stop: () => void }) {
 }
 
 export function TimeExplainerVideo() {
-  const p = useStoryPlayer(timeStory, timeDuration)
+  const p = useStoryPlayer(timeStory, timeDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false),
     next = () => go(step + 1, false)

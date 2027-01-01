@@ -13,6 +13,8 @@ import { VideoStage } from '../../../../../../VideoStage'
 import { ChoiceCheck, phase } from '../../../../../../motion'
 import '../../../../../../dataVideo.css'
 
+const recording = { lesson: 3, video: 4 }
+
 function ProgramScene({ beat, t }: { beat: StackProgramBeat; t: number }) {
   const fillStep = beat.view === 'fill' ? phase(t, 120, 1200) : 1
   const popAnim = beat.view === 'poppeek' ? phase(t, 300, 620) : 0
@@ -178,7 +180,7 @@ function renderScene(beat: StackProgramBeat, t: number, playing: boolean, toggle
 }
 
 export function StackProgramExplainerVideo() {
-  const p = useStoryPlayer(stackProgramStory, stackProgramDuration)
+  const p = useStoryPlayer(stackProgramStory, stackProgramDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false)
   const next = () => go(step + 1, false)

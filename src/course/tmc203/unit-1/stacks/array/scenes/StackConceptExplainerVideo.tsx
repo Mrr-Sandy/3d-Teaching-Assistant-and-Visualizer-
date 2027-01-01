@@ -12,6 +12,8 @@ import { VideoStage } from '../../../../../../VideoStage'
 import { ChoiceCheck, phase } from '../../../../../../motion'
 import '../../../../../../dataVideo.css'
 
+const recording = { lesson: 3, video: 2 }
+
 function PlatesScene({ t, isLifo }: { t: number; isLifo: boolean }) {
   const drop = phase(t, 280, 620)
   const lift = isLifo ? phase(t, 720, 640) : 0
@@ -351,7 +353,7 @@ function renderScene(beat: StackConceptBeat, t: number, playing: boolean, toggle
 }
 
 export function StackConceptExplainerVideo() {
-  const p = useStoryPlayer(stackConceptStory, stackConceptDuration)
+  const p = useStoryPlayer(stackConceptStory, stackConceptDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false)
   const next = () => go(step + 1, false)

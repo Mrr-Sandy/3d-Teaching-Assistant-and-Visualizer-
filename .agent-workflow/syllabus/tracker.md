@@ -4,13 +4,13 @@ Match the syllabus ID to the title using [CURRENT.md](../CURRENT.md). Implementa
 
 | Unit | Topic ID | Exact topic name | Subtopics | Learning objective | Teaching format | Implementation |
 |---|---|---|---|---|---|---|
-| 1 | 1.1 | Basic Terminology | data item, field, record, key, structure and operation | Distinguish data item, field, record, key, structure and operation | Worked record and English Data explainer | Implemented Video 1 uses the approved voice in public/unit1-voice/1.json. |
-| 1 | 1.2 | Pointer and dynamic memory allocation | allocation, dereference, free, allocation failure | Trace allocation, dereference, free, allocation failure | Interactive trace | Implemented |
-| 1 | 1.3 | Array Representation of stack | contiguous slots, top, push, pop | Trace contiguous slots, top, push, pop | Interactive trace | Implemented |
-| 1 | 1.4 | Linked Representation of Stack | top, next, push, pop | Trace top, next, push, pop | Interactive trace | Implemented |
-| 1 | 1.5 | Infix, Prefix and Postfix Expressions | notation, precedence, grouping, conversion | Translate notation, precedence, grouping, conversion | Interactive trace | Implemented |
-| 1 | 1.6 | Array and linked representation and of queues | front, rear, enqueue, dequeue in both representations | Compare front, rear, enqueue, dequeue in both representations | Interactive trace | Implemented |
-| 1 | 1.7 | Circular queue | wraparound, empty and full | Trace wraparound, empty and full | Interactive trace | Implemented |
+| 1 | 1.1 | Basic Terminology | data item, field, record, key, structure and operation | Distinguish data item, field, record, key, structure and operation | Worked record and English Data explainer | Implemented All seven videos use the approved voice in public/unit1-voice/1.json. |
+| 1 | 1.2 | Pointer and dynamic memory allocation | allocation, dereference, free, allocation failure | Trace allocation, dereference, free, allocation failure | Interactive trace | Implemented Recorded narration for 7 videos in `public/unit1-voice/2.json`. |
+| 1 | 1.3 | Array Representation of stack | contiguous slots, top, push, pop | Trace contiguous slots, top, push, pop | Interactive trace | Implemented Recorded narration for 4 videos in `public/unit1-voice/3.json`. |
+| 1 | 1.4 | Linked Representation of Stack | top, next, push, pop | Trace top, next, push, pop | Interactive trace | Implemented Recorded narration for 5 videos in `public/unit1-voice/4.json`. |
+| 1 | 1.5 | Infix, Prefix and Postfix Expressions | notation, precedence, grouping, conversion | Translate notation, precedence, grouping, conversion | Interactive trace | Implemented Recorded narration for 5 videos in `public/unit1-voice/5.json`. |
+| 1 | 1.6 | Array and linked representation and of queues | front, rear, enqueue, dequeue in both representations | Compare front, rear, enqueue, dequeue in both representations | Interactive trace | Implemented Recorded narration for 6 videos in `public/unit1-voice/6.json`. |
+| 1 | 1.7 | Circular queue | wraparound, empty and full | Trace wraparound, empty and full | Interactive trace | Implemented Recorded narration for 3 videos in `public/unit1-voice/7.json`. |
 | 1 | 1.8 | D-queue | both ends, restrictions, wrap, boundaries, costs | Predict the affected slot, order and return value | HTML lesson, voiced board videos (`Video 1–4`), dry-run paper tables (`Change question`), Time & Program | Revised (Aditya 10 -> 8) |
 | 1 | 1.9 | Priority Queue | priority order and FIFO ties | Predict priority order and FIFO ties | HTML lesson, voiced board videos (`Video 1–5`), dry-run paper tables (`Change question`), Time & Program | Revised (Aditya 11 -> 9) |
 | 1 | 1.10 | Representation of Singly Linked Lists | head, next, NULL | Trace head, next, NULL | HTML lesson, voiced board videos (`Video 1–6`), dry-run paper tables (`Change question`), Time & Program | Revised (Aditya 12 -> 10) |

@@ -12,6 +12,8 @@ import { VideoStage } from '../../../../../../VideoStage'
 import { ChoiceCheck, phase } from '../../../../../../motion'
 import '../../../../../../dataVideo.css'
 
+const recording = { lesson: 6, video: 4 }
+
 /** Scene 1: Empty open-ended tray + Underflow alert */
 function UnderflowScene({ t }: { t: number }) {
   const p = phase(t, 200, 2200)
@@ -315,7 +317,7 @@ function renderScene(beat: QueueProgramBeat, t: number, playing: boolean, toggle
 }
 
 export function QueueProgramExplainerVideo() {
-  const p = useStoryPlayer(queueProgramStory, queueProgramDuration)
+  const p = useStoryPlayer(queueProgramStory, queueProgramDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false)
   const next = () => go(step + 1, false)

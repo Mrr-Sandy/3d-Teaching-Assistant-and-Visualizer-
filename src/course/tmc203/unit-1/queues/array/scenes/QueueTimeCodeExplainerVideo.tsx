@@ -12,6 +12,8 @@ import { VideoStage } from '../../../../../../VideoStage'
 import { ChoiceCheck, phase } from '../../../../../../motion'
 import '../../../../../../dataVideo.css'
 
+const recording = { lesson: 6, video: 3 }
+
 function TCube3D({
   x,
   y,
@@ -216,7 +218,7 @@ function renderScene(beat: QueueTimeCodeBeat, t: number, playing: boolean, toggl
 }
 
 export function QueueTimeCodeExplainerVideo() {
-  const p = useStoryPlayer(queueTimeCodeStory, queueTimeCodeDuration)
+  const p = useStoryPlayer(queueTimeCodeStory, queueTimeCodeDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false)
   const next = () => go(step + 1, false)

@@ -818,8 +818,10 @@ export function DynamicMemoryDemo({
   )
 }
 
+const recording = { lesson: 2, video: 7 }
+
 function MemoryFilm() {
-  return <StoryVideo name="Dynamic memory" story={[
+  return <StoryVideo recording={recording} name="Dynamic memory" story={[
     { chapter: 'Capacity', question: 'How many boxes will we use?', view: 'lesson',
       text: 'We reserved eight integers. Three values arrived, leaving five boxes unused.',
       draw: t => <ArrFig values={[4, 9, 2, '', '', '', '', ''].map((v,i) => t > i * 450 ? v : '')} cls={t > 1500 ? {3:'r',4:'r',5:'r',6:'r',7:'r'} : {}} /> },

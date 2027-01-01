@@ -12,6 +12,8 @@ import { VideoStage } from '../../../../../VideoStage'
 import { ChoiceCheck, Connector, phase } from '../../../../../motion'
 import '../../../../../dataVideo.css'
 
+const recording = { lesson: 2, video: 5 }
+
 function KeyPoint({ text, color, bg, show }: { text: string; color: string; bg: string; show: number }) {
   return (
     <div style={{ textAlign: 'center', opacity: show }}>
@@ -375,7 +377,7 @@ function renderScene(beat: PointerKindsBeat, t: number, playing: boolean, toggle
 }
 
 export function PointerKindsExplainerVideo() {
-  const p = useStoryPlayer(pointerKindsStory, pointerKindsDuration)
+  const p = useStoryPlayer(pointerKindsStory, pointerKindsDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false)
   const next = () => go(step + 1, false)

@@ -12,6 +12,8 @@ import { VideoStage } from '../../../../../VideoStage'
 import { ChoiceCheck, phase } from '../../../../../motion'
 import '../../../../../dataVideo.css'
 
+const recording = { lesson: 5, video: 2 }
+
 /** 3D Isometric Pedestal Step */
 function Step3D({
   x,
@@ -212,7 +214,7 @@ function renderScene(beat: ExprPriorityBeat, t: number, playing: boolean, toggle
 }
 
 export function ExprPriorityExplainerVideo() {
-  const p = useStoryPlayer(exprPriorityStory, exprPriorityDuration)
+  const p = useStoryPlayer(exprPriorityStory, exprPriorityDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false)
   const next = () => go(step + 1, false)

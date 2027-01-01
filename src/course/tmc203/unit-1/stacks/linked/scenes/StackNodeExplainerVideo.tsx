@@ -12,6 +12,8 @@ import { VideoStage } from '../../../../../../VideoStage'
 import { ChoiceCheck, Connector, phase } from '../../../../../../motion'
 import '../../../../../../dataVideo.css'
 
+const recording = { lesson: 4, video: 2 }
+
 function PartsScene({ t }: { t: number }) {
   const leftHi = phase(t, 200, 480)
   const rightHi = phase(t, 840, 480)
@@ -233,7 +235,7 @@ function renderScene(beat: StackNodeBeat, t: number, playing: boolean, toggle: (
 }
 
 export function StackNodeExplainerVideo() {
-  const p = useStoryPlayer(stackNodeStory, stackNodeDuration)
+  const p = useStoryPlayer(stackNodeStory, stackNodeDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false)
   const next = () => go(step + 1, false)

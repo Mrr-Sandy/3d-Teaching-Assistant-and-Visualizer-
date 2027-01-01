@@ -13,6 +13,8 @@ import { useStoryPlayer } from '../../../../../useDataPlayer'
 import { ChoiceCheck, Connector, phase } from '../../../../../motion'
 import '../../../../../dataVideo.css'
 
+const recording = { lesson: 1, video: 6 }
+
 type Pose = { beat: AdtBeat; t: number }
 
 function AtmOrMeaningScene({ beat, t }: Pose) {
@@ -211,7 +213,7 @@ function AdtQuiz({ stop }: { stop: () => void }) {
 }
 
 export function AdtExplainerVideo() {
-  const p = useStoryPlayer(adtStory, adtDuration)
+  const p = useStoryPlayer(adtStory, adtDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false),
     next = () => go(step + 1, false)

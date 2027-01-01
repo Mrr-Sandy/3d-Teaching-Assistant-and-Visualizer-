@@ -367,12 +367,21 @@ export function ClassFilm({
   return <StoryVideo story={story} name={name} />
 }
 
-export function StoryVideo({ story, name }: { story: Beat[]; name: string }) {
+export function StoryVideo({ story, name, recording }: {
+  story: Beat[]
+  name: string
+  recording?: { lesson: number; video: number }
+}) {
   const panel = useRef<HTMLDivElement>(null)
   useEffect(() => {
     panel.current?.focus({ preventScroll: true })
   }, [])
-  const p = useStoryPlayer(story, (b) => Math.max(5600, b.text.split(' ').length * 385), false)
+  const p = useStoryPlayer(
+    story,
+    (b) => Math.max(5600, b.text.split(' ').length * 385),
+    Boolean(recording),
+    recording,
+  )
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false)
   const next = () => go(step + 1, false)

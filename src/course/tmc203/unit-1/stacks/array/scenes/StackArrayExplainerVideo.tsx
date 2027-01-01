@@ -13,6 +13,8 @@ import { VideoStage } from '../../../../../../VideoStage'
 import { ChoiceCheck, phase } from '../../../../../../motion'
 import '../../../../../../dataVideo.css'
 
+const recording = { lesson: 3, video: 1 }
+
 const MARKS = [72, 45, 91, 30, 64]
 const ADDRS = [1000, 1004, 1008, 1012, 1016]
 
@@ -210,7 +212,7 @@ function renderScene(beat: StackArrayBeat, t: number, playing: boolean, toggle: 
 }
 
 export function StackArrayExplainerVideo() {
-  const p = useStoryPlayer(stackArrayStory, stackArrayDuration)
+  const p = useStoryPlayer(stackArrayStory, stackArrayDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false)
   const next = () => go(step + 1, false)

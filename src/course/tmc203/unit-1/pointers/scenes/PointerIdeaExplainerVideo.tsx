@@ -12,6 +12,8 @@ import { VideoStage } from '../../../../../VideoStage'
 import { ChoiceCheck, Connector, phase } from '../../../../../motion'
 import '../../../../../dataVideo.css'
 
+const recording = { lesson: 2, video: 1 }
+
 const MEMORY_ADDRESSES = [2000, 2004, 2008, 2012]
 
 function IsoBlock({
@@ -568,7 +570,7 @@ function renderScene(beat: PointerIdeaBeat, t: number, playing: boolean, toggle:
 }
 
 export function PointerIdeaExplainerVideo() {
-  const p = useStoryPlayer(pointerIdeaStory, pointerIdeaDuration)
+  const p = useStoryPlayer(pointerIdeaStory, pointerIdeaDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false)
   const next = () => go(step + 1, false)

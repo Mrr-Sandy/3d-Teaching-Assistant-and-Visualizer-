@@ -14,6 +14,8 @@ import { useStoryPlayer } from '../../../../../useDataPlayer'
 import { ChoiceCheck, Connector, MemoryRow, phase } from '../../../../../motion'
 import '../../../../../dataVideo.css'
 
+const recording = { lesson: 1, video: 5 }
+
 type Pose = { beat: AlgoBeat; t: number }
 
 function PipelineScene({ beat, t }: Pose) {
@@ -212,7 +214,7 @@ function AlgoQuiz({ stop }: { stop: () => void }) {
 }
 
 export function AlgoExplainerVideo() {
-  const p = useStoryPlayer(algoStory, algoDuration)
+  const p = useStoryPlayer(algoStory, algoDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false),
     next = () => go(step + 1, false)

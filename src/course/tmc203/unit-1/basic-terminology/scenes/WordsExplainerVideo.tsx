@@ -15,6 +15,8 @@ import { useStoryPlayer } from '../../../../../useDataPlayer'
 import { ChoiceCheck, Connector, InkRing, Pulse, phase } from '../../../../../motion'
 import '../../../../../dataVideo.css'
 
+const recording = { lesson: 1, video: 2 }
+
 type Pose = { beat: WordsBeat; t: number }
 
 function WordsTableScene({ beat, t }: Pose) {
@@ -242,7 +244,7 @@ function WordsQuiz({ stop }: { stop: () => void }) {
 }
 
 export function WordsExplainerVideo() {
-  const p = useStoryPlayer(wordsStory, wordsDuration)
+  const p = useStoryPlayer(wordsStory, wordsDuration, true, recording)
   const { beat, step, time: t, playing, go } = p
   const previous = () => go(step - 1, false),
     next = () => go(step + 1, false)
