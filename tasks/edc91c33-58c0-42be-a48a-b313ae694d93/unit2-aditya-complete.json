@@ -1,0 +1,14 @@
+{
+  "developer": "edc91c33-58c0-42be-a48a-b313ae694d93",
+  "task": "unit2-aditya-complete",
+  "summary": "Complete all 14 Unit 2 lessons from Aditya HTML specs",
+  "files": [
+    "src/GeneralTreesDemo.tsx",
+    "src/UnitTwoTopicDemo.tsx",
+    "src/course/tmc203/unit-2"
+  ],
+  "state": "active",
+  "branch": "main",
+  "base": "235157e3fa7724fa477fde0ea86b34ed4af5cee8",
+  "updated": "2027-01-01T05:52:41.111Z"
+}
