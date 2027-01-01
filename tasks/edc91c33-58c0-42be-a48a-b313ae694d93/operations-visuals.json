@@ -1,12 +1,12 @@
 {
   "developer": "edc91c33-58c0-42be-a48a-b313ae694d93",
   "task": "operations-visuals",
-  "summary": "Operations video redesign",
+  "summary": "Operations video visual redesign",
   "files": [
     "src/course/tmc203/unit-2/videos"
   ],
-  "state": "active",
+  "state": "done",
   "branch": "main",
   "base": "6fcc03cde260d8efb3ef6d1977285042f8ea9903",
-  "updated": "2027-01-01T20:33:35.046Z"
+  "updated": "2027-01-01T20:36:03.084Z"
 }
