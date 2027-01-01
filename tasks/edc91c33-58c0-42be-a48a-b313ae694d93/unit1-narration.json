@@ -1,0 +1,13 @@
+{
+  "developer": "edc91c33-58c0-42be-a48a-b313ae694d93",
+  "task": "unit1-narration",
+  "summary": "Unit one narration through circular queue",
+  "files": [
+    "src/course/tmc203/unit-1",
+    "public/unit1-voice"
+  ],
+  "state": "active",
+  "branch": "main",
+  "base": "12f370d64acfdbaf52c15dcf179e2e71b042b371",
+  "updated": "2027-01-01T18:04:54.249Z"
+}
