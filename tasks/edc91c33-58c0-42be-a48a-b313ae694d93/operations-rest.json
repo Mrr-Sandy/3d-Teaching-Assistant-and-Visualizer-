@@ -1,0 +1,13 @@
+{
+  "developer": "edc91c33-58c0-42be-a48a-b313ae694d93",
+  "task": "operations-rest",
+  "summary": "Operations remaining videos",
+  "files": [
+    "src/course/tmc203/unit-2",
+    "public/unit2-voice"
+  ],
+  "state": "active",
+  "branch": "main",
+  "base": "6fcc03cde260d8efb3ef6d1977285042f8ea9903",
+  "updated": "2027-01-01T20:18:14.637Z"
+}
