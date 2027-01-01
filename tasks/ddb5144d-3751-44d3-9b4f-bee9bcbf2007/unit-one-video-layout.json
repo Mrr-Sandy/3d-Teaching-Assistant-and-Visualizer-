@@ -1,0 +1,17 @@
+{
+  "developer": "ddb5144d-3751-44d3-9b4f-bee9bcbf2007",
+  "task": "unit-one-video-layout",
+  "summary": "Align Unit 1 classroom videos with Unit 2 layout",
+  "files": [
+    "src/course/tmc203/unit-1",
+    "src/dataVideo.css",
+    "src/TraceWorkshop.tsx",
+    "src/VideoStage.tsx",
+    "DESIGN.md",
+    "src/course/tmc203/unit-2/teachingVideo.css"
+  ],
+  "state": "active",
+  "branch": "main",
+  "base": "235157e3fa7724fa477fde0ea86b34ed4af5cee8",
+  "updated": "2027-01-01T14:45:05.672Z"
+}
