@@ -75,3 +75,5 @@ D15 · 2026-12-27 · Use absolute progress for animation poses. The existing pla
 2026-12-30 - Use an independent team-activity Git history for advisory task metadata. The team CLI uses an isolated bare repository for status pushes and private local refs for recovery. Code pushes require a separate explicit instruction. Keep the existing verification history and use per-task handovers. See the [runbook](../collaboration/README.md).
 
 2026-12-30 - Default to compact collaboration summaries, task-specific checks and locally indexed knowledge. Expand evidence for conflicts and unclear changes. Apply [managed retention](../ARTIFACTS.md#managed-retention) only to explicitly disposable outputs. Unregistered runs and recovery refs stay protected.
+
+2027-01-01 - Reuse the Aditya per-topic JSON format for recorded Unit 1 story cues. Keep source recordings local and use [Slate Voiceover](../../.agents/skills/slate-voiceover/SKILL.md) to replace individual cues.

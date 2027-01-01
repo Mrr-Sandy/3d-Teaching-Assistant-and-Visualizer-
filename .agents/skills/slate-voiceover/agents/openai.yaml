@@ -1,0 +1,4 @@
+interface:
+  display_name: "Slate Voiceover"
+  short_description: "Prepare narration and embed audio cues in Slate lessons"
+  default_prompt: "Use $slate-voiceover to prepare the requested lesson audio with the approved voice profile."

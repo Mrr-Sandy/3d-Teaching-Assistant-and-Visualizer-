@@ -69,6 +69,8 @@ The video has 27 cues in five chapters. Idea, Numerical, Play and Going back sha
 
 ## 1.1 Basic Terminology
 
+Video 1 uses the approved voice in public/unit1-voice/1.json.
+
 The Data slide shows an interactive register after three Next actions. Select a student, swap twice and check the index, ID and mark. Exercise state is local to the mounted example. The Data video now uses shared primitives and the same reduced-motion preference.
 
 Basic terminology uses a worked collection of student records to make field, key, index and operation observable. The remaining lessons execute input-driven memory, expression, slot or linked-node operations. Frames show instruction, outcome and current storage. The linear and circular header variants include an explicit H node in empty and populated states.

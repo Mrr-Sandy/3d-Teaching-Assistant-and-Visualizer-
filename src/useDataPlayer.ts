@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from './motion'
+import { loadLessonVoice } from './course/tmc203/unit-1/lessonVoice'
 import { duration, story } from './course/tmc203/unit-1/basic-terminology/dataStory'
+
+const dataRecording = { lesson: 1, video: 1 }
 
 export function englishVoice(voices: SpeechSynthesisVoice[]) {
   const en = voices.filter((v) => /^en([-_]|$)/i.test(v.lang))
@@ -12,12 +15,13 @@ export function useStoryPlayer<T extends { view: string; text: string }>(
   beats: readonly T[],
   getDuration: (beat: T) => number,
   startActive = true,
+  recording?: typeof dataRecording,
 ) {
   const [step, setStep] = useState(0)
   const [playing, setPlaying] = useState(startActive)
   const [voice, setVoice] = useState(startActive)
   const [unavailable, setUnavailable] = useState(false)
-  const [speed, setSpeed] = useState(1.1)
+  const [speed, setSpeed] = useState(recording ? 1 : 1.1)
   // A paused opening shows the same settled state as seeking back to cue zero.
   const [time, setTime] = useState(() => startActive ? 0 : getDuration(beats[0]))
   const elapsed = useRef(time)
@@ -60,10 +64,12 @@ export function useStoryPlayer<T extends { view: string; text: string }>(
     let fallback = 0,
       wait = 0
     const synth = window.speechSynthesis
+    let clip: HTMLAudioElement | undefined
     let utter: SpeechSynthesisUtterance | undefined
     function finish(failed = false) {
       if (!active || done) return
       done = true
+      if (failed) clip?.pause()
       clearTimeout(fallback)
       setUnavailable(failed)
       if (failed && utter) synth.cancel()
@@ -89,7 +95,23 @@ export function useStoryPlayer<T extends { view: string; text: string }>(
     }
     if (voice) {
       setUnavailable(false)
-      if (!synth || !window.SpeechSynthesisUtterance) finish(true)
+      if (recording) {
+        fallback = window.setTimeout(() => finish(true), 8000 + (2 * end) / speed)
+        loadLessonVoice(recording.lesson).then((lesson) => {
+          if (!active || done) return
+          const cue = lesson?.[recording.video]?.[step + 1]
+          if (!cue) return finish(true)
+          const audio = new Audio('data:audio/mpeg;base64,' + cue[1])
+          clip = audio
+          audio.playbackRate = speed
+          audio.onloadedmetadata = () => {
+            if (active) audio.currentTime = audio.duration * (elapsed.current / end)
+          }
+          audio.onended = () => finish()
+          audio.onerror = () => finish(true)
+          void audio.play().catch(() => finish(true))
+        })
+      } else if (!synth || !window.SpeechSynthesisUtterance) finish(true)
       else {
         synth.addEventListener('voiceschanged', speak)
         wait = window.setTimeout(() => finish(true), 1300)
@@ -98,7 +120,9 @@ export function useStoryPlayer<T extends { view: string; text: string }>(
     }
     function tick(now: number) {
       if (!active) return
-      const t = Math.min(end, elapsed.current + Math.max(0, Math.min(100, now - last)) * speed)
+      const t = recording && !done
+        ? clip?.duration ? Math.min(end, end * clip.currentTime / clip.duration) : elapsed.current
+        : Math.min(end, elapsed.current + Math.max(0, Math.min(100, now - last)) * speed)
       last = now
       elapsed.current = t
       setTime(t)
@@ -113,10 +137,14 @@ export function useStoryPlayer<T extends { view: string; text: string }>(
       cancelAnimationFrame(frame)
       clearTimeout(wait)
       clearTimeout(fallback)
+      if (clip) {
+        clip.onloadedmetadata = clip.onended = clip.onerror = null
+        clip.pause()
+      }
       synth?.removeEventListener('voiceschanged', speak)
       if (utter && !done) synth.cancel()
     }
-  }, [beat, beats.length, end, playing, revision, speed, step, voice])
+  }, [beat, beats.length, end, playing, recording, revision, speed, step, voice])
   return {
     step,
     beat,
@@ -134,5 +162,5 @@ export function useStoryPlayer<T extends { view: string; text: string }>(
 }
 
 export function useDataPlayer() {
-  return useStoryPlayer(story, duration)
+  return useStoryPlayer(story, duration, true, dataRecording)
 }

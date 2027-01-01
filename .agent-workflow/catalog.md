@@ -14,7 +14,7 @@ The classroom opens on Idea. Video follows in the normal section order. BasicTer
 
 | ID / date | Unit 1 feature | Type | Previous behavior | Teaching experience | Files / integration | Reason / alternative |
 |---|---|---|---|---|---|---|
-| U1-1 / 2026-12-24 | Basic Terminology | New | Generic notes | data item, field, record, key, structure and operation | src/unitOne.ts and UnitOneLesson.tsx through the subject selector | Existing general board lacked the syllabus-specific lesson. Reused its playback and per-topic storage. |
+| U1-1 / 2026-12-24 | Basic Terminology | New | Generic notes | data item, field, record, key, structure and operation | src/unitOne.ts and UnitOneLesson.tsx through the subject selector | Existing general board lacked the syllabus-specific lesson. Reused its playback and per-topic storage. Video 1 uses the approved voice in public/unit1-voice/1.json. |
 | U1-2 / 2026-12-24 | Pointer and dynamic memory allocation | New | No memory model | allocation, dereference, free, allocation failure | src/unitOne.ts and UnitOneLesson.tsx through the subject selector | Existing general board lacked the syllabus-specific lesson. Reused its playback and per-topic storage. |
 | U1-3 / 2026-12-24 | Array Representation of stack | New | Compact stack view | contiguous slots, top, push, pop | src/unitOne.ts and UnitOneLesson.tsx through the subject selector | Existing general board lacked the syllabus-specific lesson. Reused its playback and per-topic storage. |
 | U1-4 / 2026-12-24 | Linked Representation of Stack | New | No pointer stack | top, next, push, pop | src/unitOne.ts and UnitOneLesson.tsx through the subject selector | Existing general board lacked the syllabus-specific lesson. Reused its playback and per-topic storage. |

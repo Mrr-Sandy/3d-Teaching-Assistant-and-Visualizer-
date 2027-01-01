@@ -1,0 +1,8 @@
+{
+  "provider": "OpenAI Sound VoiceCaster",
+  "voice_id": "voice_vc_e73ffe29789c_e16cd0ba165f43568e60881e9ca4e5ab",
+  "reference": { "topic": 1, "video": 1, "cue": 1 },
+  "delivery": "Clean dry close microphone classroom narration. Calm, clear, natural conversational teaching pace, gently stress key terms and ask questions with curiosity. Pause silently between slide cues.",
+  "bitrate": "64k",
+  "pronunciation": { "S1": "ess one", "S2": "ess two", "ID": "I D", "91": "ninety-one" }
+}

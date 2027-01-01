@@ -4,7 +4,7 @@ Match the syllabus ID to the title using [CURRENT.md](../CURRENT.md). Implementa
 
 | Unit | Topic ID | Exact topic name | Subtopics | Learning objective | Teaching format | Implementation |
 |---|---|---|---|---|---|---|
-| 1 | 1.1 | Basic Terminology | data item, field, record, key, structure and operation | Distinguish data item, field, record, key, structure and operation | Worked record and English Data explainer | Implemented |
+| 1 | 1.1 | Basic Terminology | data item, field, record, key, structure and operation | Distinguish data item, field, record, key, structure and operation | Worked record and English Data explainer | Implemented Video 1 uses the approved voice in public/unit1-voice/1.json. |
 | 1 | 1.2 | Pointer and dynamic memory allocation | allocation, dereference, free, allocation failure | Trace allocation, dereference, free, allocation failure | Interactive trace | Implemented |
 | 1 | 1.3 | Array Representation of stack | contiguous slots, top, push, pop | Trace contiguous slots, top, push, pop | Interactive trace | Implemented |
 | 1 | 1.4 | Linked Representation of Stack | top, next, push, pop | Trace top, next, push, pop | Interactive trace | Implemented |
