@@ -12,7 +12,6 @@ import {
   addN,
   adrL,
   chainL,
-  lineNo,
   newL,
   simulateLMachine,
   tidyL,

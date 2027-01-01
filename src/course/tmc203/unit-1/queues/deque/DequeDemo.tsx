@@ -4,7 +4,7 @@ import source from '../../board-data/8.json'
 import { boardNavigation } from '../../../../../boardNavigation'
 import { useEffect, useMemo, useState } from 'react'
 import { AskModal, CodeBox, DemoFooter, ProgramView, RingFig, parseOps } from '../../../../../lessonPrimitives'
-import { DQ_CODE, DQ_SPEC, empty, trace, type DQState } from './dequeTrace'
+import { DQ_CODE, DQ_SPEC, empty, trace, type Deque } from './dequeTrace'
 import { Instruction } from './DequeVisual'
 import './deque.css'
 
@@ -12,7 +12,7 @@ const lessonSource = source as unknown as SourceLesson
 const SLIDES = sections(lessonSource)
 const sequence = SLIDES.map((s, id) => ({ ...s, id }))
 
-function seedDeleteState(): DQState {
+function seedDeleteState(): Deque {
   const ops = parseOps(DQ_SPEC, 'insertRear 2, insertRear 5, insertRear 10, insertRear 20')
   return trace(ops, empty).frames.at(-1)?.state ?? empty
 }
