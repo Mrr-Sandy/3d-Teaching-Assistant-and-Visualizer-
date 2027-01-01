@@ -1,5 +1,7 @@
 import { createElement, useLayoutEffect, useRef, type ReactNode } from 'react'
 import type { LFrame } from '../../../lessonPrimitives'
+import { FilmBoard } from './FilmBoard'
+import type { FilmSpec } from './filmEngine'
 import './unit1Board.css'
 
 export type SourceSlide = {
@@ -13,8 +15,20 @@ export type SourceSlide = {
   order?: number[]
   input?: string
   notes?: { say: string; calc: string }[]
+  cls?: string
+  full?: boolean
+  defaultVal?: string
+  ask?: { label: string; value: string; help: string }
+  film?: FilmSpec
 }
-export type SourceLesson = { paths: string[]; slides: SourceSlide[] }
+export type SourceLesson = {
+  paths: string[]
+  filmConfig?: {
+    fr: { x: number; y: number; r: number; b: number; n: number }
+    defaultVb: [number, number, number, number]
+  }
+  slides: SourceSlide[]
+}
 
 export function sections(source: SourceLesson) {
   return source.slides.map((s) => ({ n: s.name, max: s.order ? s.order.length - 1 : 0 }))
@@ -69,11 +83,15 @@ export function UnitBoard({
   slide,
   step,
   diagram,
+  lessonNo,
+  onAsk,
 }: {
   diagram?: unknown
   source: SourceLesson
   slide: number
   step: number
+  lessonNo?: number
+  onAsk?: () => void
 }) {
   const panel = useRef<HTMLDivElement>(null)
   const section = source.slides[slide]
@@ -82,6 +100,10 @@ export function UnitBoard({
     const el = panel.current
     const stage = el?.parentElement
     if (!el || !stage) return
+    if (section?.film || section?.cls === 'paper') {
+      el.style.fontSize = ''
+      return
+    }
     const size = () => {
       const style = getComputedStyle(stage)
       const extra = Array.from(stage.children)
@@ -106,7 +128,14 @@ export function UnitBoard({
       if (el.isConnected) size()
     })
     return () => observer.disconnect()
-  }, [state, step])
+  }, [section?.cls, section?.film, state, step])
+  if (!diagram && section?.film) {
+    return (
+      <div className="unit-board unit-board-film" ref={panel} data-section={section.name}>
+        <FilmBoard film={section.film} lessonNo={lessonNo} />
+      </div>
+    )
+  }
   if (!state && section?.input) return <TraceLog step={step} />
   if (!state) return null
   function draw(value: unknown, key: number): ReactNode {
@@ -114,6 +143,9 @@ export function UnitBoard({
     const [tag, attrs, ...children] = value as [string, Record<string, string | number>, ...unknown[]]
     const props = { ...attrs, key }
     if (typeof attrs.d === 'number') Object.assign(props, { d: source.paths[attrs.d] })
+    if (tag === 'button' && 'data-ask' in attrs && onAsk) {
+      Object.assign(props, { type: 'button', onClick: onAsk })
+    }
     if ('data-s' in attrs) {
       const reveal = Number(attrs['data-s'])
       Object.assign(props, {

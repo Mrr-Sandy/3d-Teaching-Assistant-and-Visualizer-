@@ -17,8 +17,10 @@ export function useClassSlides(
   const [boardZoom, onZoomChange] = useState(1)
   const [showVideo, show] = useState(false)
   const { id, n } = sequence[page]
-  const autoFilm = n === 'Program' || n === 'Time: code'
-  const hasVideo = id === 0 || autoFilm
+  const hasInlineVideos = sequence.some((s) => /^Video\b/.test(s.n))
+  const isFilmSlide = /^Video\b/.test(n)
+  const autoFilm = !hasInlineVideos && (n === 'Program' || n === 'Time: code')
+  const hasVideo = !hasInlineVideos && (id === 0 || autoFilm)
   function select(index: number) {
     stop()
     show(false)
@@ -49,7 +51,7 @@ export function useClassSlides(
         return
       }
       if (id < 0) return
-      if (showVideo && e.key === ' ') return
+      if ((showVideo || isFilmSlide) && e.key === ' ') return
       const dir = e.key === 'PageDown' || e.key === ' ' ? 1 : e.key === 'PageUp' ? -1 : 0
       if (dir) {
         e.preventDefault()
