@@ -1,13 +1,13 @@
 {
   "developer": "edc91c33-58c0-42be-a48a-b313ae694d93",
   "task": "unit4-lessons",
-  "summary": "Thirteen standalone Unit 4 lessons",
+  "summary": "Thirteen standalone lesson sources and HTML authored",
   "files": [
     "Aditya/unit-4",
     "docs/superpowers/specs/2027-01-02-unit4-design.md"
   ],
-  "state": "active",
+  "state": "done",
   "branch": "main",
   "base": "30547d69f2883b3c45c5437632e9f46ad6eb0e8d",
-  "updated": "2027-01-02T07:14:47.249Z"
+  "updated": "2027-01-02T07:33:09.134Z"
 }
