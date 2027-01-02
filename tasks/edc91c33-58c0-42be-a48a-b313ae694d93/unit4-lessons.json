@@ -1,14 +1,13 @@
 {
   "developer": "edc91c33-58c0-42be-a48a-b313ae694d93",
   "task": "unit4-lessons",
-  "summary": "Unit 4 lessons and classroom integration",
+  "summary": "Unit 4 design ready for review",
   "files": [
     "src/course/tmc203/unit-4",
-    "scripts/unit4-board.mjs",
     "docs/superpowers/specs/2027-01-02-unit4-design.md"
   ],
-  "state": "active",
+  "state": "paused",
   "branch": "main",
   "base": "30547d69f2883b3c45c5437632e9f46ad6eb0e8d",
-  "updated": "2027-01-02T07:07:23.314Z"
+  "updated": "2027-01-02T07:08:12.360Z"
 }
